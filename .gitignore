@@ -9,4 +9,4 @@ tap-gui
 *.test
 *.out
 .env
-
+*.pdf

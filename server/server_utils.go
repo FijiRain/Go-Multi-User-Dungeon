@@ -32,4 +32,5 @@ func printLaunching() {
 	}
 	fmt.Println()
 	log.Println("[SERVER IS RUNNING]")
+	fmt.Println()
 }

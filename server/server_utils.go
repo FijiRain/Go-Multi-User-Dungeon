@@ -5,6 +5,8 @@ import (
 	"net"
 	"time"
 	"fmt"
+	"utf8"
+	"strings"
 )
 
 type State string
@@ -33,4 +35,18 @@ func printLaunching() {
 	fmt.Println()
 	log.Println("[SERVER IS RUNNING]")
 	fmt.Println()
+}
+
+func parseLine(l string) (string, string, error){
+	if !utf8.ValidString(l) {
+		return "", "", ErrInvalidUTF8
+	}
+	l = strings.TrimSpace(l)
+	if l == "" {
+		return "", "", ErrOnlySpaces
+	}
+	action, msg, _ := strings.Cut(l, " ")
+	msg = strings.TrimSpace(msg)
+
+	return strings.ToUpper(action), msg, nil
 }

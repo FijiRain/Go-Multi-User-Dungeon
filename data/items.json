@@ -1,0 +1,319 @@
+{
+  "Items": {
+    "item.iron_shortsword": {
+      "ID": "item.iron_shortsword",
+      "Name": "Iron Shortsword",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 50,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 10,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.maple_shortbow": {
+      "ID": "item.maple_shortbow",
+      "Name": "Maple Shortbow",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 50,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 10,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.oak_staff": {
+      "ID": "item.oak_staff",
+      "Name": "Oak Staff",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 50,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 10,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.tempered_steel_sword": {
+      "ID": "item.tempered_steel_sword",
+      "Name": "Tempered Steel Sword",
+      "Quality": "Custom",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 175,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 20,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.recurve_hunting_bow": {
+      "ID": "item.recurve_hunting_bow",
+      "Name": "Recurve Hunting Bow",
+      "Quality": "Custom",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 175,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 20,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.runed_willow_staff": {
+      "ID": "item.runed_willow_staff",
+      "Name": "Runed Willow Staff",
+      "Quality": "Custom",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 175,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 20,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.special_sword_tbd": {
+      "ID": "item.humming_blade",
+      "Name": "HummingBlade",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 450,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 30,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.special_bow_tbd": {
+      "ID": "item.saker",
+      "Name": "Sake",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 450,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 30,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.starlight_branch": {
+      "ID": "item.starlight_branch",
+      "Name": "Starlight Branch",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 450,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 30,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.excalibur": {
+      "ID": "item.excalibur",
+      "Name": "Excalibur",
+      "Quality": "Mythical",
+      "Description": "TBD",
+      "Type": "weapon",
+      "Value": 1000,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 50,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.odd_attire": {
+      "ID": "item.odd_attire",
+      "Name": "Odd Attire",
+      "Quality": "",
+      "Description": "TBD",
+      "Type": "armor",
+      "Value": 10,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 2,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.travelers_tunic": {
+      "ID": "item.travelers_tunic",
+      "Name": "Traveler's Tunic",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "armor",
+      "Value": 50,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 4,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.wayfarers_garb": {
+      "ID": "item.wayfarers_garb",
+      "Name": "Wayfarer's Garb",
+      "Quality": "Custom",
+      "Description": "TBD",
+      "Type": "armor",
+      "Value": 175,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 9,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.heros_clothes": {
+      "ID": "item.heros_clothes",
+      "Name": "Hero's Clothes",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "armor",
+      "Value": 500,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 20,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.wolf_fang": {
+      "ID": "item.wolf_fang",
+      "Name": "Wolf Fang",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "trinket",
+      "Value": 500,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 15,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.poor_mans_shield": {
+      "ID": "item.poor_mans_shield",
+      "Name": "Poor Man's Shield",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "trinket",
+      "Value": 500,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 20,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    },
+    "item.lion_heart": {
+      "ID": "item.lion_heart",
+      "Name": "Lion Heart",
+      "Quality": "Special",
+      "Description": "TBD",
+      "Type": "trinket",
+      "Value": 500,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 0,
+        "MaxHP": 50,
+        "Heal": 0
+      }
+    },
+    "item.minor_healing_potion": {
+      "ID": "item.minor_healing_potion",
+      "Name": "Minor Healing Potion",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "consumable",
+      "Value": 50,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 25
+      }
+    },
+    "item.healing_potion": {
+      "ID": "item.healing_potion",
+      "Name": "Healing Potion",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "consumable",
+      "Value": 125,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 50
+      }
+    },
+    "item.greater_healing_potion": {
+      "ID": "item.greater_healing_potion",
+      "Name": "Greater Healing Potion",
+      "Quality": "Stock",
+      "Description": "TBD",
+      "Type": "consumable",
+      "Value": 300,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 100
+      }
+    },
+    "item.heeling_potion": {
+      "ID": "item.heeling_potion",
+      "Name": "Heeling Potion",
+      "Quality": "",
+      "Description": "TBD",
+      "Type": "consumable",
+      "Value": 25,
+      "Obtainable": true,
+      "Stats": {
+        "Attack": 0,
+        "Defense": 0,
+        "MaxHP": 0,
+        "Heal": 0
+      }
+    }
+  }
+}

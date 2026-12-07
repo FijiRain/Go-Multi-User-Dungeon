@@ -1,5 +1,4 @@
 {
-  "Items": {
     "item.iron_shortsword": {
       "ID": "item.iron_shortsword",
       "Name": "Iron Shortsword",
@@ -92,7 +91,7 @@
     },
     "item.special_sword_tbd": {
       "ID": "item.humming_blade",
-      "Name": "HummingBlade",
+      "Name": "Hummingblade",
       "Quality": "Special",
       "Description": "TBD",
       "Type": "weapon",
@@ -106,8 +105,8 @@
       }
     },
     "item.special_bow_tbd": {
-      "ID": "item.saker",
-      "Name": "Sake",
+      "ID": "item.kestrel",
+      "Name": "Kestrel",
       "Quality": "Special",
       "Description": "TBD",
       "Type": "weapon",
@@ -315,5 +314,4 @@
         "Heal": 0
       }
     }
-  }
 }

@@ -1,5 +1,4 @@
 {
-  "NPCs": {
     "npc.greeter": {
       "ID": "npc.greeter",
       "Name": "Monument Greeter (TBD)",
@@ -358,5 +357,4 @@
       "DropID": "",
       "ShopItemIDs": []
     }
-  }
 }

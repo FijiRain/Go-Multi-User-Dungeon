@@ -1,5 +1,5 @@
 {
-  "StartRoom": "loc.city_square",
+  "StartRoomID": "loc.city_square",
   "Rooms": {
     "loc.city_square": {
       "ID": "loc.city_square",

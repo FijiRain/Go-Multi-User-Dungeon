@@ -10,28 +10,43 @@ import (
 	"sync"
 )
 
-func parseLine(l string) (string, string, error){
-	// attention aux lignes plein d'espaces
-	// virer le \n et \r en fin de ligne
-	// action doit etre return en majuscule, msg en minuscule
-	// entrees invalides (hors UTF-8)
+func dispatcher(action string, msg string, client *Client, 
+	allClients map[net.Conn]*Client, mu *sync.Mutex) error {
+	if action == "QUIT" {
+		return nil // a voir ce qu'on fait
+	}
+	if client.state == C {
+		if action == "CONNECT" {
+			for _, c := range allClients { // mutex pendant lecture ?
+				if msg == c.pseudo {
+					fmt.Fprintf(client.clientCon, "ERR '%s' is already taken\n", msg)
+				} else {
+					client.pseudo = msg
+					fmt.Fprint(client.clientCon, "OK connected\n")
+				}
+			}
+		}
+	}
+	return nil
 }
 
-func dispatcher(action string, msg string) error {
-
-}
-
-func handleConnection(
-	con net.Conn, 
-	client *Client, 
+func clientConnection(
+	con net.Conn, client *Client, 
 	allClients map[net.Conn]*Client,
-	mu *sync.Mutex, // jsp pq mais il faut une virgule
-) {
+	mu *sync.Mutex){
+
 	defer con.Close()
+	defer func(){
+		mu.Lock()
+		delete(allClients, con)
+		mu.Unlock()
+	}()
 	defer log.Printf("[DISCONNECTED] - %v\n", con.RemoteAddr())
+
 
 	log.Printf("[NEW CONNECTION] - %v", con.RemoteAddr())	
 	reader := bufio.NewReader(con)
+	// authenticated := false
 	for {
 		line, err := reader.ReadBytes(byte('\n'))
 		if err != nil {  // attention aux erreurs commencant par 900 qui doivent exit
@@ -42,14 +57,14 @@ func handleConnection(
 		}
 		action, msg, parseErr := parseLine(string(line))
 		if parseErr != nil{
-			// faire un truc malin
+			fmt.Fprintf(con, "%v\n", parseErr)
+			continue
 		}
-		cmd_err := dispatcher(action, msg)
+
+		cmd_err := dispatcher(action, msg, client, allClients, mu)
 		if cmd_err != nil{
-			fmt.Fprint(con, "ERROR - %v\n", err)
+			fmt.Fprintf(con, "ERR - %v\n", cmd_err)
 		}
-		fmt.Printf("Connection %v said: %s", con.RemoteAddr(), line)
-		fmt.Fprintf(con, "Server received your message: %s", line)
 	}
 }
 
@@ -71,11 +86,13 @@ func main() {
 			continue
 		}
 
-		client := &Client{state: C, con: con}
-		fmt.Fprint(con, "S: OK hello proto=1\n")
+		client := &Client{state: C, clientCon: con}
+		fmt.Fprint(con, "OK hello proto=1\n")
+		mu.Lock()
 		allClients[con] = client
+		mu.Unlock()
 
 		// gerer la connexion de plusieurs clients
-		go handleConnection(con, client, allClients, &mu)
+		go clientConnection(con, client, allClients, &mu)
 	}
 }

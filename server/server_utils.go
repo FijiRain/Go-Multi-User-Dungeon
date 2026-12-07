@@ -5,8 +5,9 @@ import (
 	"net"
 	"time"
 	"fmt"
-	"utf8"
 	"strings"
+	"errors"
+	"unicode/utf8"
 )
 
 type State string
@@ -20,9 +21,9 @@ const (
 )
 
 type Client struct {
-	state   State
-	con 	net.Conn
-	pseudo  string
+	state   	State
+	clientCon 	net.Conn
+	pseudo  	string
 }
 
 func printLaunching() {
@@ -36,6 +37,11 @@ func printLaunching() {
 	log.Println("[SERVER IS RUNNING]")
 	fmt.Println()
 }
+
+var (
+	ErrInvalidUTF8 = errors.New("ERR Invalid UTF-8 format")
+	ErrOnlySpaces = errors.New("ERR Empty line")
+)
 
 func parseLine(l string) (string, string, error){
 	if !utf8.ValidString(l) {

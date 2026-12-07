@@ -25,10 +25,10 @@ type Client struct {
 
 func printLaunching() {
 	log.Println("[LAUNCHING TAP SERVER]")
-	time.Sleep(1 * time.Second)
+	time.Sleep(500 * time.Millisecond)
 	for range 3 {
 		fmt.Print(".")
-		time.Sleep(1 * time.Second)
+		time.Sleep(500 * time.Millisecond)
 	}
 	fmt.Println()
 	log.Println("[SERVER IS RUNNING]")

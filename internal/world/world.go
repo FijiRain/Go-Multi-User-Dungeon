@@ -2,8 +2,7 @@ package world
 
 
 type World struct {
-	StartRoomID string
-	Rooms map[string]*Room
+	MapContent RoomData
 	NPCs map[string]*NPC
 	Quests map[string]*Quest
 	Items map[string]*Item

@@ -18,3 +18,8 @@ type Path struct {
 	Activity float64
 	Safety float64
 }
+
+type RoomData struct {
+	StartRoomID string
+	Rooms map[string]*Room
+}

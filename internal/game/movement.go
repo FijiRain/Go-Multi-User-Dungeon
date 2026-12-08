@@ -40,7 +40,7 @@ func (g *Game) MovePlayer(playerID string, target string) error {
 	return nil
 }
 
-func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RoomInfo, error) {
+func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -70,8 +70,8 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RoomInfo, error) {
 	}
 
 	// Output room information in the format defined by the RFC protocol
-	roomSummary := world.RoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
-	roomInfo := world.RoomInfo{Room: roomSummary, Players: players, Items: room.ItemIDs, NPCs: room.NPCIDs}
+	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
+	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: room.ItemIDs, NPCs: room.NPCIDs}
 
 	return &roomInfo, nil
 }

@@ -5,7 +5,7 @@ import (
 	"tap/internal/world"
 )
 
-func (g *Game) MovePlayer(playerID string, dir string) error {
+func (g *Game) MovePlayer(playerID string, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -15,9 +15,18 @@ func (g *Game) MovePlayer(playerID string, dir string) error {
 	}
 	currentRoom := g.World.Rooms[p.CurrentRoomID]
 
-	exit, ok := currentRoom.Exits[dir]
+	exit, ok := currentRoom.Exits[target]
 	if !ok {
-		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, dir)
+		for _, candidate := range currentRoom.Exits {
+			if candidate.DestinationID == target {
+				exit = candidate
+				ok = true
+				break
+			}
+		}
+	}
+	if !ok {
+		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, target)
 	}
 
 	targetRoomID := exit.DestinationID

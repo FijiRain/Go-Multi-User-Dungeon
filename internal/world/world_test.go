@@ -1,0 +1,525 @@
+package world
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func validWorld() *World {
+	return &World{
+		RoomData: RoomData{
+			StartRoomID: "room.a",
+			Rooms: map[string]*Room{
+				"room.a": {
+					ID:     "room.a",
+					Name:   "Room A",
+					NPCIDs: []string{"npc.guide"},
+					Exits: map[string]Path{
+						"north": {DestinationID: "room.b", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.b": {
+					ID:      "room.b",
+					Name:    "Room B",
+					ItemIDs: []string{"item.sword"},
+					Exits: map[string]Path{
+						"south": {DestinationID: "room.a", Activity: 0.1, Safety: 0.9},
+					},
+				},
+			},
+		},
+		NPCs: map[string]*NPC{
+			"npc.guide": {
+				ID:           "npc.guide",
+				Name:         "Guide",
+				Behavior:     "friendly",
+				IsQuestGiver: true,
+				Stats:        EntityStats{MaxHP: 20, CurrentHP: 20},
+			},
+		},
+		Items: map[string]*Item{
+			"item.sword": {
+				ID:    "item.sword",
+				Name:  "Sword",
+				Type:  "weapon",
+				Value: 10,
+				Stats: ItemStats{Attack: 5},
+			},
+		},
+		Quests: map[string]*Quest{
+			"quest.explore": {
+				ID:         "quest.explore",
+				Name:       "Explore",
+				Type:       "explore",
+				GiverNPCID: "npc.guide",
+				Target:     QuestTarget{ID: "room.b", Count: 1},
+			},
+		},
+	}
+}
+
+func TestValidWorld(t *testing.T) {
+	w := validWorld()
+
+	if err := w.Validate(); err != nil {
+		t.Fatalf("A valid world flagged as invalid:\n%v", err)
+	}
+}
+
+func TestMissingSpawn(t *testing.T) {
+	w := validWorld()
+	w.StartRoomID = "I don't exist :D"
+
+	if err := w.Validate(); err == nil {
+		t.Fatal("A world with a missing StartRoom passed validation")
+	}
+}
+
+func TestInvalidGraph(t *testing.T) {
+	w := validWorld()
+	path := w.Rooms["room.a"].Exits["north"]
+	path.DestinationID = "room.z"
+	w.Rooms["room.a"].Exits["north"] = path
+
+	if err := w.Validate(); err == nil {
+		t.Fatal("A world with an invalid graph passed validation")
+	}
+}
+
+func TestValidateRooms(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(w *World)
+		wantErr string
+	}{
+		{
+			name: "map key does not match room ID",
+			mutate: func(w *World) {
+				w.Rooms["room.b"].ID = "room.wrong"
+			},
+			wantErr: "does not match its ID",
+		},
+		{
+			name: "undefined item in room",
+			mutate: func(w *World) {
+				w.Rooms["room.a"].ItemIDs = append(w.Rooms["room.a"].ItemIDs, "item.missing")
+			},
+			wantErr: "Undefined item",
+		},
+		{
+			name: "undefined NPC in room",
+			mutate: func(w *World) {
+				w.Rooms["room.a"].NPCIDs = append(w.Rooms["room.a"].NPCIDs, "npc.missing")
+			},
+			wantErr: "Undefined NPC",
+		},
+		{
+			name: "invalid exit direction",
+			mutate: func(w *World) {
+				w.Rooms["room.a"].Exits["up"] = Path{DestinationID: "room.b", Activity: 0.1, Safety: 0.9}
+			},
+			wantErr: "Invalid exit direction",
+		},
+		{
+			name: "exit activity out of bounds",
+			mutate: func(w *World) {
+				p := w.Rooms["room.a"].Exits["north"]
+				p.Activity = 1.5
+				w.Rooms["room.a"].Exits["north"] = p
+			},
+			wantErr: "Invalid Path activity",
+		},
+		{
+			name: "exit safety out of bounds",
+			mutate: func(w *World) {
+				p := w.Rooms["room.a"].Exits["north"]
+				p.Safety = -0.2
+				w.Rooms["room.a"].Exits["north"] = p
+			},
+			wantErr: "Invalid Path safety",
+		},
+		{
+			name: "unreachable room",
+			mutate: func(w *World) {
+				w.Rooms["room.island"] = &Room{
+					ID:   "room.island",
+					Name: "Unreachable Island",
+				}
+			},
+			wantErr: "is unreachable",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			w := validWorld()
+			tc.mutate(w)
+
+			err := w.Validate()
+			if err == nil {
+				t.Fatalf("expected error containing %q, got nil", tc.wantErr)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("expected error containing %q, got:\n%v", tc.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestValidateNPCs(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(w *World)
+		wantErr string
+	}{
+		{
+			name: "map key does not match NPC ID",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].ID = "npc.wrong"
+			},
+			wantErr: "does not match its ID",
+		},
+		{
+			name: "invalid behavior",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].Behavior = "chaotic"
+			},
+			wantErr: "Invalid behavior",
+		},
+		{
+			name: "MaxHP must be > 0",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].Stats.MaxHP = 0
+				w.NPCs["npc.guide"].Stats.CurrentHP = 0
+			},
+			wantErr: "Invalid MaxHP",
+		},
+		{
+			name: "CurrentHP exceeds MaxHP",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].Stats.CurrentHP = 999
+			},
+			wantErr: "Invalid CurrentHP",
+		},
+		{
+			name: "negative Attack",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].Stats.Attack = -5
+			},
+			wantErr: "Invalid Attack",
+		},
+		{
+			name: "negative Defense",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].Stats.Defense = -1
+			},
+			wantErr: "Invalid Defense",
+		},
+		{
+			name: "undefined DropID",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].DropID = "item.missing"
+			},
+			wantErr: "Undefined drop item",
+		},
+		{
+			name: "undefined ShopItemID",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].IsMerchant = true
+				w.NPCs["npc.guide"].ShopItemIDs = []string{"item.missing"}
+			},
+			wantErr: "Undefined shop item",
+		},
+		{
+			name: "merchant with no shop items",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].IsMerchant = true
+			},
+			wantErr: "no ShopItemIDs",
+		},
+		{
+			name: "non-merchant with shop items",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].ShopItemIDs = []string{"item.sword"}
+			},
+			wantErr: "IsMerchant is false",
+		},
+		{
+			name: "quest giver with no quest referencing it",
+			mutate: func(w *World) {
+				w.NPCs["npc.unused_giver"] = &NPC{
+					ID:           "npc.unused_giver",
+					Name:         "Unused Giver",
+					Behavior:     "friendly",
+					IsQuestGiver: true,
+					Stats:        EntityStats{MaxHP: 10, CurrentHP: 10},
+				}
+			},
+			wantErr: "no quest references it",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			w := validWorld()
+			tc.mutate(w)
+
+			err := w.Validate()
+			if err == nil {
+				t.Fatalf("expected error containing %q, got nil", tc.wantErr)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("expected error containing %q, got:\n%v", tc.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestValidateItems(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(w *World)
+		wantErr string
+	}{
+		{
+			name: "map key does not match item ID",
+			mutate: func(w *World) {
+				w.Items["item.sword"].ID = "item.wrong"
+			},
+			wantErr: "does not match its ID",
+		},
+		{
+			name: "invalid item type",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Type = "banana"
+			},
+			wantErr: "Invalid item type",
+		},
+		{
+			name: "negative value",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Value = -10
+			},
+			wantErr: "Invalid Value",
+		},
+		{
+			name: "negative attack stat",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Stats.Attack = -1
+			},
+			wantErr: "Invalid Attack",
+		},
+		{
+			name: "negative defense stat",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Stats.Defense = -1
+			},
+			wantErr: "Invalid Defense",
+		},
+		{
+			name: "negative MaxHP stat",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Stats.MaxHP = -1
+			},
+			wantErr: "Invalid MaxHP",
+		},
+		{
+			name: "negative heal stat",
+			mutate: func(w *World) {
+				w.Items["item.sword"].Stats.Heal = -1
+			},
+			wantErr: "Invalid Heal",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			w := validWorld()
+			tc.mutate(w)
+
+			err := w.Validate()
+			if err == nil {
+				t.Fatalf("expected error containing %q, got nil", tc.wantErr)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("expected error containing %q, got:\n%v", tc.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestValidateQuests(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(w *World)
+		wantErr string
+	}{
+		{
+			name: "map key does not match quest ID",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].ID = "quest.wrong"
+			},
+			wantErr: "does not match its ID",
+		},
+		{
+			name: "undefined quest giver",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].GiverNPCID = "npc.missing"
+			},
+			wantErr: "Undefined quest giver",
+		},
+		{
+			name: "quest giver has IsQuestGiver false",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].IsQuestGiver = false
+			},
+			wantErr: "IsQuestGiver set to false",
+		},
+		{
+			name: "invalid Target.Count",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Target.Count = 0
+			},
+			wantErr: "Invalid Target.Count",
+		},
+		{
+			name: "explore quest targets missing room",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Target.ID = "room.missing"
+			},
+			wantErr: "undefined room",
+		},
+		{
+			name: "defeat quest targets missing NPC",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "defeat"
+				w.Quests["quest.explore"].Target.ID = "npc.missing"
+			},
+			wantErr: "undefined NPC",
+		},
+		{
+			name: "fetch quest targets missing item",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "fetch"
+				w.Quests["quest.explore"].Target.ID = "item.missing"
+			},
+			wantErr: "undefined item",
+		},
+		{
+			name: "invalid quest type",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "dance"
+			},
+			wantErr: "Invalid quest type",
+		},
+		{
+			name: "undefined prerequisite quest",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].PrerequisiteIDs = []string{"quest.missing"}
+			},
+			wantErr: "Undefined prerequisite",
+		},
+		{
+			name: "circular prerequisite dependency",
+			mutate: func(w *World) {
+				w.Quests["quest.second"] = &Quest{
+					ID:              "quest.second",
+					Name:            "Second",
+					Type:            "explore",
+					GiverNPCID:      "npc.guide",
+					PrerequisiteIDs: []string{"quest.explore"},
+					Target:          QuestTarget{ID: "room.b", Count: 1},
+				}
+				w.Quests["quest.explore"].PrerequisiteIDs = []string{"quest.second"}
+			},
+			wantErr: "Circular prerequisite",
+		},
+		{
+			name: "undefined reward item",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].RewardItemIDs = []string{"item.missing"}
+			},
+			wantErr: "Undefined reward item",
+		},
+		{
+			name: "negative reward currency",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].RewardCurrency = -50
+			},
+			wantErr: "Invalid RewardCurrency",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			w := validWorld()
+			tc.mutate(w)
+
+			err := w.Validate()
+			if err == nil {
+				t.Fatalf("expected error containing %q, got nil", tc.wantErr)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("expected error containing %q, got:\n%v", tc.wantErr, err)
+			}
+		})
+	}
+}
+
+func TestLoadWorld_ValidJSON(t *testing.T) {
+	dir := t.TempDir()
+
+	files := map[string]string{
+		"rooms.json": `{
+			"StartRoomID": "room.a",
+			"Rooms": {
+				"room.a": {
+					"ID": "room.a",
+					"Name": "Room A",
+					"NPCIDs": [],
+					"ItemIDs": [],
+					"Exits": {}
+				}
+			}
+		}`,
+		"npcs.json":   `{}`,
+		"items.json":  `{}`,
+		"quests.json": `{}`,
+	}
+
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0644); err != nil {
+			t.Fatalf("failed to write %s: %v", name, err)
+		}
+	}
+
+	w, err := LoadWorld(dir)
+	if err != nil {
+		t.Fatalf("LoadWorld failed on valid JSON: %v", err)
+	}
+	if err := w.Validate(); err != nil {
+		t.Fatalf("loaded world failed validation:\n%v", err)
+	}
+}
+
+func TestLoadWorld_UnknownField(t *testing.T) {
+	dir := t.TempDir()
+	badJSON := `{"StartRoomID": "room.a", "NotARealField": 123, "Rooms": {}}`
+	if err := os.WriteFile(filepath.Join(dir, "rooms.json"), []byte(badJSON), 0644); err != nil {
+		t.Fatalf("failed to write rooms.json: %v", err)
+	}
+
+	if _, err := LoadWorld(dir); err == nil {
+		t.Fatal("expected LoadWorld to reject unknown JSON field, got nil")
+	}
+}
+
+func TestLoadWorld_MissingFile(t *testing.T) {
+	dir := t.TempDir() // Empty folder, no JSON files
+
+	if _, err := LoadWorld(dir); err == nil {
+		t.Fatal("expected LoadWorld to fail on missing JSON files, got nil")
+	}
+}

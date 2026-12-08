@@ -9,7 +9,7 @@ import (
 func main() {
 	// tcp socket
 	con, err := net.Dial("tcp", "localhost:6767")
-	if err != nil{
+	if err != nil {
 		log.Fatalln(err)
 	}
 	con.Close()

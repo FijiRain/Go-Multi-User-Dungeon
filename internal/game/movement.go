@@ -17,6 +17,7 @@ func (g *Game) MovePlayer(playerID string, target string) error {
 
 	exit, ok := currentRoom.Exits[target]
 	if !ok {
+		// Check if the target is a valid RoomID instead of a direction
 		for _, candidate := range currentRoom.Exits {
 			if candidate.DestinationID == target {
 				exit = candidate
@@ -29,6 +30,7 @@ func (g *Game) MovePlayer(playerID string, target string) error {
 		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, target)
 	}
 
+	// Move the player
 	targetRoomID := exit.DestinationID
 	p.CurrentRoomID = targetRoomID
 	if g.World.Rooms[targetRoomID].SafeZone {

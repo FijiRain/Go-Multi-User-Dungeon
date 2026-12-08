@@ -10,6 +10,26 @@ import (
 	"sync"
 )
 
+func login(msg string, client *Client, 
+	allClients map[net.Conn]*Client, mu *sync.Mutex) error {
+	if msg != "" {
+		defer mu.Unlock()
+		mu.Lock()
+		for _, c := range allClients {
+			if msg == c.pseudo {
+				return ErrNameInUse
+			}
+		}
+		client.pseudo = msg
+		client.state = A
+		fmt.Fprint(client.clientCon, "OK connected\n")
+	} else {
+		fmt.Fprint(client.clientCon, "ERR Please login with a pseudo\n")
+	}
+	return nil
+} 
+
+
 func dispatcher(action string, msg string, client *Client, 
 	allClients map[net.Conn]*Client, mu *sync.Mutex) error {
 	if action == "QUIT" {
@@ -19,21 +39,14 @@ func dispatcher(action string, msg string, client *Client,
 	}
 	if client.state == C {
 		if action == "CONNECT" {
-			mu.Lock()
-			for _, c := range allClients {
-				if msg == c.pseudo {
-					fmt.Fprintf(client.clientCon, "ERR '%s' is already taken\n", msg)
-					return nil
-				}
+			err := login(msg, client, allClients, mu)
+			if err != nil {
+				return err
 			}
-			client.pseudo = msg
-			client.state = A
-			fmt.Fprint(client.clientCon, "OK connected\n")
-			mu.Unlock()
-		}
-	} else {
+		} else {
 		fmt.Fprintf(client.clientCon, "ERR Please login first\n")
 		return nil
+		}
 	}
 	return nil
 }

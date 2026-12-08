@@ -7,12 +7,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -24,12 +22,10 @@
       "IsMerchant": false,
       "IsQuestGiver": true,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -41,12 +37,10 @@
       "IsMerchant": false,
       "IsQuestGiver": true,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 30,
-        "CurrentHP": 30,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 30,
+      "CurrentHP": 30,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -58,12 +52,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": [
         "item.minor_healing_potion",
@@ -79,12 +71,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 30,
-        "CurrentHP": 30,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 30,
+      "CurrentHP": 30,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": [
         "item.iron_shortsword",
@@ -99,12 +89,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 30,
-        "CurrentHP": 30,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 30,
+      "CurrentHP": 30,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": [
         "item.travelers_tunic",
@@ -119,12 +107,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 25,
-        "CurrentHP": 25,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 25,
+      "CurrentHP": 25,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": [
         "item.maple_shortbow",
@@ -139,12 +125,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": [
         "item.oak_staff",
@@ -159,12 +143,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -176,12 +158,10 @@
       "IsMerchant": false,
       "IsQuestGiver": true,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 25,
-        "CurrentHP": 25,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 25,
+      "CurrentHP": 25,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -193,12 +173,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 15,
-        "CurrentHP": 15,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 15,
+      "CurrentHP": 15,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -210,12 +188,10 @@
       "IsMerchant": true,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 40,
-        "CurrentHP": 40,
-        "Attack": 8,
-        "Defense": 4
-      },
+      "MaxHP": 40,
+      "CurrentHP": 40,
+      "Attack": 8,
+      "Defense": 4,
       "DropID": "",
       "ShopItemIDs": [
         "item.heeling_potion"
@@ -229,12 +205,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 50,
-        "CurrentHP": 50,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 50,
+      "CurrentHP": 50,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -246,12 +220,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 50,
-        "CurrentHP": 50,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 50,
+      "CurrentHP": 50,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -263,12 +235,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -280,12 +250,10 @@
       "IsMerchant": false,
       "IsQuestGiver": true,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 20,
-        "CurrentHP": 20,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 20,
+      "CurrentHP": 20,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -297,12 +265,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 80,
-        "CurrentHP": 80,
-        "Attack": 14,
-        "Defense": 6
-      },
+      "MaxHP": 80,
+      "CurrentHP": 80,
+      "Attack": 14,
+      "Defense": 6,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -314,12 +280,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 30,
-        "CurrentHP": 30,
-        "Attack": 7,
-        "Defense": 2
-      },
+      "MaxHP": 30,
+      "CurrentHP": 30,
+      "Attack": 7,
+      "Defense": 2,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -331,12 +295,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 15,
-        "CurrentHP": 15,
-        "Attack": 0,
-        "Defense": 0
-      },
+      "MaxHP": 15,
+      "CurrentHP": 15,
+      "Attack": 0,
+      "Defense": 0,
       "DropID": "",
       "ShopItemIDs": []
     },
@@ -348,12 +310,10 @@
       "IsMerchant": false,
       "IsQuestGiver": false,
       "Dialogue": [],
-      "Stats": {
-        "MaxHP": 50,
-        "CurrentHP": 50,
-        "Attack": 12,
-        "Defense": 5
-      },
+      "MaxHP": 50,
+      "CurrentHP": 50,
+      "Attack": 12,
+      "Defense": 5,
       "DropID": "",
       "ShopItemIDs": []
     }

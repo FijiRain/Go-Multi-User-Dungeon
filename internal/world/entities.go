@@ -39,23 +39,40 @@ type Player struct {
 	EntityStats
 
 	CurrentRoomID string
+	LastSafeRoomID string
 
-	OngoingQuests []string
+	OngoingQuests map[string]int
 	CompletedQuests []string
 }
 
 
-func CreatePlayer(playerID string, playerName string) Player {
-	return Player {
+func CreatePlayer(playerID, playerName, startRoomID string) *Player {
+	return &Player{
 		ID: playerID,
 		Name: playerName,
 		Inventory: make(map[string]int),
 		Level: 1,
-		Armor: "odd_attire",
+		Armor: "item.odd_attire",
 		MaxHP: 100,
 		CurrentHP: 100,
 		Attack: 5,
 		Defense: 2,
-		CurrentRoomID: "loc.city_square",
+		CurrentRoomID: startRoomID,
+		LastSafeRoomID: startRoomID,
+		OngoingQuests:  make(map[string]int),
 	}
+}
+
+
+func (p *Player) TotalStats(items map[string]*Item) EntityStats {
+	total := p.EntityStats
+
+	for _, itemID := range []string{p.Weapon, p.Armor, p.Trinket} {
+		if item, ok := items[itemID]; ok {
+			total.Attack += item.Attack
+			total.Defense += item.Defense
+			total.MaxHP += item.MaxHP
+		}
+	}
+	return total
 }

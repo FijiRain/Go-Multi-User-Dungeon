@@ -13,19 +13,27 @@ import (
 func dispatcher(action string, msg string, client *Client, 
 	allClients map[net.Conn]*Client, mu *sync.Mutex) error {
 	if action == "QUIT" {
-		return nil // a voir ce qu'on fait
+		fmt.Fprintf(client.clientCon, "OK bye\n")
+		client.state = T
+		return nil
 	}
 	if client.state == C {
 		if action == "CONNECT" {
-			for _, c := range allClients { // mutex pendant lecture ?
+			mu.Lock()
+			for _, c := range allClients {
 				if msg == c.pseudo {
 					fmt.Fprintf(client.clientCon, "ERR '%s' is already taken\n", msg)
-				} else {
-					client.pseudo = msg
-					fmt.Fprint(client.clientCon, "OK connected\n")
+					return nil
 				}
 			}
+			client.pseudo = msg
+			client.state = A
+			fmt.Fprint(client.clientCon, "OK connected\n")
+			mu.Unlock()
 		}
+	} else {
+		fmt.Fprintf(client.clientCon, "ERR Please login first\n")
+		return nil
 	}
 	return nil
 }
@@ -46,7 +54,6 @@ func clientConnection(
 
 	log.Printf("[NEW CONNECTION] - %v", con.RemoteAddr())	
 	reader := bufio.NewReader(con)
-	// authenticated := false
 	for {
 		line, err := reader.ReadBytes(byte('\n'))
 		if err != nil {  // attention aux erreurs commencant par 900 qui doivent exit
@@ -63,7 +70,10 @@ func clientConnection(
 
 		cmd_err := dispatcher(action, msg, client, allClients, mu)
 		if cmd_err != nil{
-			fmt.Fprintf(con, "ERR - %v\n", cmd_err)
+			fmt.Fprintf(con, "%v\n", cmd_err)
+		}
+		if client.state == T {
+			return
 		}
 	}
 }

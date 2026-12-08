@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"tap/internal/world"
+	"tap/internal/game"
 )
 
 func main () {
@@ -27,4 +28,10 @@ func main () {
 	gameWorld.DisplayWorldInfo()
 	fmt.Printf("World Stats: %d rooms, %d NPCs, %d items, %d quests\n",
 		len(gameWorld.Rooms), len(gameWorld.NPCs), len(gameWorld.Items), len(gameWorld.Quests))
+
+	// Create Game instance
+	fmt.Print("Creating gamestate instance...\n")
+	gameData := game.NewGame(gameWorld)
+	fmt.Println(gameData)
+	fmt.Print("Gamestate created successfully.\n")
 }

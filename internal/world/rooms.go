@@ -1,6 +1,5 @@
 package world
 
-
 type Room struct {
 	ID string
 	Name string

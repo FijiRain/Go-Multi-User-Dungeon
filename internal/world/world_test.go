@@ -88,7 +88,8 @@ func validWorld() *World {
 				Name:         "Guide",
 				Behavior:     "friendly",
 				IsQuestGiver: true,
-				Stats:        EntityStats{MaxHP: 20, CurrentHP: 20},
+				MaxHP: 20,
+				CurrentHP: 20,
 			},
 			"npc.merchant": {
 				ID:          "npc.merchant",
@@ -96,13 +97,17 @@ func validWorld() *World {
 				Behavior:    "friendly",
 				IsMerchant:  true,
 				ShopItemIDs: []string{"item.potion"},
-				Stats:       EntityStats{MaxHP: 20, CurrentHP: 20},
+				MaxHP: 20,
+				CurrentHP: 20,
 			},
 			"npc.goblin": {
 				ID:       "npc.goblin",
 				Name:     "Goblin",
 				Behavior: "hostile",
-				Stats:    EntityStats{MaxHP: 30, CurrentHP: 30, Attack: 5, Defense: 2},
+				MaxHP: 30,
+				CurrentHP: 30,
+				Attack: 5,
+				Defense: 2,
 			},
 		},
 		Items: map[string]*Item{
@@ -292,29 +297,29 @@ func TestValidateNPCs(t *testing.T) {
 		{
 			name: "MaxHP must be > 0",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].Stats.MaxHP = 0
-				w.NPCs["npc.guide"].Stats.CurrentHP = 0
+				w.NPCs["npc.guide"].MaxHP = 0
+				w.NPCs["npc.guide"].CurrentHP = 0
 			},
 			wantErr: "Invalid MaxHP",
 		},
 		{
 			name: "CurrentHP exceeds MaxHP",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].Stats.CurrentHP = 999
+				w.NPCs["npc.guide"].CurrentHP = 999
 			},
 			wantErr: "Invalid CurrentHP",
 		},
 		{
 			name: "negative Attack",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].Stats.Attack = -5
+				w.NPCs["npc.guide"].Attack = -5
 			},
 			wantErr: "Invalid Attack",
 		},
 		{
 			name: "negative Defense",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].Stats.Defense = -1
+				w.NPCs["npc.guide"].Defense = -1
 			},
 			wantErr: "Invalid Defense",
 		},
@@ -355,7 +360,8 @@ func TestValidateNPCs(t *testing.T) {
 					Name:         "Unused Giver",
 					Behavior:     "friendly",
 					IsQuestGiver: true,
-					Stats:        EntityStats{MaxHP: 10, CurrentHP: 10},
+					MaxHP: 10,
+					CurrentHP: 10,
 				}
 			},
 			wantErr: "no quest references it",

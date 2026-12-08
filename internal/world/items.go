@@ -1,6 +1,5 @@
 package world
 
-
 type ItemStats struct {
 	Attack int
 	Defense int

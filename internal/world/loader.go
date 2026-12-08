@@ -133,10 +133,9 @@ func (w *World) validateRooms() error {
 	}
 
 	// Check that the map has at least one loop (no line-only maps)
-	// Collapse A->B and B->A into one undirected edge; a connected graph with V rooms
-	// has a real loop (3+ rooms) iff it has at least V undirected edges.
-	type edge struct{ a, b string }
-	edges := make(map[edge]bool)
+	// A connected graph with N rooms has a loop iff it has an least N connections
+	type connection struct{ a, b string }
+	connections := make(map[connection]bool)
 	hasJunction := false
 	hasBranchEnd := false
 	for id, room := range w.Rooms {
@@ -152,12 +151,12 @@ func (w *World) validateRooms() error {
 				a, b = b, a
 			}
 			if a != b {
-				edges[edge{a, b}] = true
+				connections[connection{a, b}] = true
 			}
 		}
 	}
-	if len(edges) < len(w.Rooms) {
-		errs = append(errs, fmt.Errorf("Room graph has no loops (found %d undirected connections across %d rooms)", len(edges), len(w.Rooms)))
+	if len(connections) < len(w.Rooms) {
+		errs = append(errs, fmt.Errorf("Room graph has no loops (found %d undirected connections across %d rooms)", len(connections), len(w.Rooms)))
 	}
 	// Check that the map has at least one optional branch
 	if !hasJunction || !hasBranchEnd {
@@ -203,17 +202,17 @@ func (w *World) validateNPCs() error {
 			errs = append(errs, fmt.Errorf("Invalid behavior %q for NPC %q", npc.Behavior, key))
 		}
 		// Check that all NPC Stats are valid
-		if npc.Stats.MaxHP <= 0 {
-			errs = append(errs, fmt.Errorf("Invalid MaxHP %d for NPC %q (must be > 0)", npc.Stats.MaxHP, key))
+		if npc.MaxHP <= 0 {
+			errs = append(errs, fmt.Errorf("Invalid MaxHP %d for NPC %q (must be > 0)", npc.MaxHP, key))
 		}
-		if npc.Stats.CurrentHP < 0 || npc.Stats.CurrentHP > npc.Stats.MaxHP {
-			errs = append(errs, fmt.Errorf("Invalid CurrentHP %d for NPC %q (must be between 0 and MaxHP %d)", npc.Stats.CurrentHP, key, npc.Stats.MaxHP))
+		if npc.CurrentHP < 0 || npc.CurrentHP > npc.MaxHP {
+			errs = append(errs, fmt.Errorf("Invalid CurrentHP %d for NPC %q (must be between 0 and MaxHP %d)", npc.CurrentHP, key, npc.MaxHP))
 		}
-		if npc.Stats.Attack < 0 {
-			errs = append(errs, fmt.Errorf("Invalid Attack %d for NPC %q (must be >= 0)", npc.Stats.Attack, key))
+		if npc.Attack < 0 {
+			errs = append(errs, fmt.Errorf("Invalid Attack %d for NPC %q (must be >= 0)", npc.Attack, key))
 		}
-		if npc.Stats.Defense < 0 {
-			errs = append(errs, fmt.Errorf("Invalid Defense %d for NPC %q (must be >= 0)", npc.Stats.Defense, key))
+		if npc.Defense < 0 {
+			errs = append(errs, fmt.Errorf("Invalid Defense %d for NPC %q (must be >= 0)", npc.Defense, key))
 		}
 		// Check that all NPC DropIDs exist
 		if npc.DropID != "" {

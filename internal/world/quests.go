@@ -1,6 +1,5 @@
 package world
 
-
 type QuestTarget struct {
 	ID string
 	Count int

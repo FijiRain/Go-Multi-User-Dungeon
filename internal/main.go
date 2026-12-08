@@ -5,7 +5,6 @@ import (
 	"tap/internal/world"
 )
 
-
 func main () {
 	// Load world
 	fmt.Println("Loading world data...")
@@ -26,6 +25,6 @@ func main () {
 
 	// Display world information
 	gameWorld.DisplayWorldInfo()
-	fmt.Printf("World loaded successfully!\nContent: %d rooms, %d NPCs, %d items, %d quests\n",
+	fmt.Printf("World Stats: %d rooms, %d NPCs, %d items, %d quests\n",
 		len(gameWorld.Rooms), len(gameWorld.NPCs), len(gameWorld.Items), len(gameWorld.Quests))
 }

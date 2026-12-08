@@ -61,6 +61,10 @@ func (w *World) validateRooms() error {
 	if _, ok := w.Rooms[w.StartRoomID]; !ok {
 		errs = append(errs, fmt.Errorf("Start room ID %q not found in graph", w.StartRoomID))
 	}
+	// Check that the world has at least 8 rooms (subject requirement)
+	if len(w.Rooms) < 8 {
+		errs = append(errs, fmt.Errorf("World has only %d rooms (subject requires at least 8)", len(w.Rooms)))
+	}
 	// Verify room object content
 	for key, r := range w.Rooms {
 		// Check that every room's map key matches its ID field
@@ -128,6 +132,38 @@ func (w *World) validateRooms() error {
 		}
 	}
 
+	// Check that the map has at least one loop (no line-only maps)
+	// Collapse A->B and B->A into one undirected edge; a connected graph with V rooms
+	// has a real loop (3+ rooms) iff it has at least V undirected edges.
+	type edge struct{ a, b string }
+	edges := make(map[edge]bool)
+	hasJunction := false
+	hasBranchEnd := false
+	for id, room := range w.Rooms {
+		if len(room.Exits) >= 3 {
+			hasJunction = true
+		}
+		if len(room.Exits) == 1 {
+			hasBranchEnd = true
+		}
+		for _, path := range room.Exits {
+			a, b := id, path.DestinationID
+			if a > b {
+				a, b = b, a
+			}
+			if a != b {
+				edges[edge{a, b}] = true
+			}
+		}
+	}
+	if len(edges) < len(w.Rooms) {
+		errs = append(errs, fmt.Errorf("Room graph has no loops (found %d undirected connections across %d rooms)", len(edges), len(w.Rooms)))
+	}
+	// Check that the map has at least one optional branch
+	if !hasJunction || !hasBranchEnd {
+		errs = append(errs, fmt.Errorf("Room graph must have at least one optional branch (hasJunction=%v, hasBranchEnd=%v)", hasJunction, hasBranchEnd))
+	}
+
 	return errors.Join(errs...)
 }
 
@@ -140,8 +176,24 @@ func (w *World) validateNPCs() error {
 	for _, q := range w.Quests {
 		questGivers[q.GiverNPCID] = true
 	}
+
+	// Track distinct NPC roles (subject requires at least 3)
+	roles := make(map[string]bool)
+
 	// Verify NPC object content
 	for key, npc := range w.NPCs {
+		if npc.IsQuestGiver {
+			roles["quest_giver"] = true
+		}
+		if npc.IsMerchant {
+			roles["merchant"] = true
+		}
+		if npc.Behavior == "hostile" {
+			roles["enemy"] = true
+		}
+		if !npc.IsQuestGiver && !npc.IsMerchant && npc.Behavior != "hostile" {
+			roles["dialogue"] = true
+		}
 		// Check that every NPC's map key matches its ID field
 		if key != npc.ID {
 			errs = append(errs, fmt.Errorf("NPC map key %q does not match its ID %q", key, npc.ID))
@@ -188,6 +240,11 @@ func (w *World) validateNPCs() error {
 		}
 	}
 
+	// Check that there are at least 3 distinct NPC roles (subject requirement)
+	if len(roles) < 3 {
+		errs = append(errs, fmt.Errorf("World has only %d distinct NPC roles (subject requires at least 3)", len(roles)))
+	}
+
 	return errors.Join(errs...)
 }
 
@@ -195,8 +252,18 @@ func (w *World) validateItems() error {
 	var errs []error
 	validTypes := []string{"weapon", "armor", "trinket", "consumable"}
 
+	// Check that there are at least 4 distinct items (subject requirement)
+	if len(w.Items) < 4 {
+		errs = append(errs, fmt.Errorf("World has only %d items (subject requires at least 4)", len(w.Items)))
+	}
+
+	obtainable := 0
+
 	// Verify item object content
 	for key, item := range w.Items {
+		if item.Obtainable {
+			obtainable++
+		}
 		// Check that every item's map key matches its ID field
 		if key != item.ID {
 			errs = append(errs, fmt.Errorf("Item map key %q does not match its ID %q", key, item.ID))
@@ -223,11 +290,21 @@ func (w *World) validateItems() error {
 		}
 	}
 
+	// Check that at least 2 items are obtainable (subject requirement)
+	if obtainable < 2 {
+		errs = append(errs, fmt.Errorf("World has only %d obtainable items (subject requires at least 2)", obtainable))
+	}
+
 	return errors.Join(errs...)
 }
 
 func (w *World) validateQuests() error {
 	var errs []error
+
+	// Check that there are at least 2 quests (subject requirement)
+	if len(w.Quests) < 2 {
+		errs = append(errs, fmt.Errorf("World has only %d quests (subject requires at least 2)", len(w.Quests)))
+	}
 
 	// Verify quest object content
 	for key, q := range w.Quests {

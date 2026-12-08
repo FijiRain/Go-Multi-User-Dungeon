@@ -18,6 +18,8 @@ func validWorld() *World {
 					NPCIDs: []string{"npc.guide"},
 					Exits: map[string]Path{
 						"north": {DestinationID: "room.b", Activity: 0.1, Safety: 0.9},
+						"west":  {DestinationID: "room.g", Activity: 0.1, Safety: 0.9},
+						"east":  {DestinationID: "room.h", Activity: 0.1, Safety: 0.9},
 					},
 				},
 				"room.b": {
@@ -26,6 +28,56 @@ func validWorld() *World {
 					ItemIDs: []string{"item.sword"},
 					Exits: map[string]Path{
 						"south": {DestinationID: "room.a", Activity: 0.1, Safety: 0.9},
+						"north": {DestinationID: "room.c", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.c": {
+					ID:     "room.c",
+					Name:   "Room C",
+					NPCIDs: []string{"npc.merchant"},
+					Exits: map[string]Path{
+						"south": {DestinationID: "room.b", Activity: 0.1, Safety: 0.9},
+						"west":  {DestinationID: "room.d", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.d": {
+					ID:   "room.d",
+					Name: "Room D",
+					Exits: map[string]Path{
+						"east":  {DestinationID: "room.c", Activity: 0.1, Safety: 0.9},
+						"south": {DestinationID: "room.e", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.e": {
+					ID:     "room.e",
+					Name:   "Room E",
+					NPCIDs: []string{"npc.goblin"},
+					Exits: map[string]Path{
+						"north": {DestinationID: "room.d", Activity: 0.1, Safety: 0.9},
+						"south": {DestinationID: "room.f", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.f": {
+					ID:   "room.f",
+					Name: "Room F",
+					Exits: map[string]Path{
+						"north": {DestinationID: "room.e", Activity: 0.1, Safety: 0.9},
+						"east":  {DestinationID: "room.g", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.g": {
+					ID:   "room.g",
+					Name: "Room G",
+					Exits: map[string]Path{
+						"west": {DestinationID: "room.f", Activity: 0.1, Safety: 0.9},
+						"east": {DestinationID: "room.a", Activity: 0.1, Safety: 0.9},
+					},
+				},
+				"room.h": {
+					ID:   "room.h",
+					Name: "Room H (Optional Branch)",
+					Exits: map[string]Path{
+						"west": {DestinationID: "room.a", Activity: 0.1, Safety: 0.9},
 					},
 				},
 			},
@@ -38,14 +90,53 @@ func validWorld() *World {
 				IsQuestGiver: true,
 				Stats:        EntityStats{MaxHP: 20, CurrentHP: 20},
 			},
+			"npc.merchant": {
+				ID:          "npc.merchant",
+				Name:        "Merchant",
+				Behavior:    "friendly",
+				IsMerchant:  true,
+				ShopItemIDs: []string{"item.potion"},
+				Stats:       EntityStats{MaxHP: 20, CurrentHP: 20},
+			},
+			"npc.goblin": {
+				ID:       "npc.goblin",
+				Name:     "Goblin",
+				Behavior: "hostile",
+				Stats:    EntityStats{MaxHP: 30, CurrentHP: 30, Attack: 5, Defense: 2},
+			},
 		},
 		Items: map[string]*Item{
 			"item.sword": {
-				ID:    "item.sword",
-				Name:  "Sword",
-				Type:  "weapon",
-				Value: 10,
-				Stats: ItemStats{Attack: 5},
+				ID:         "item.sword",
+				Name:       "Sword",
+				Type:       "weapon",
+				Value:      10,
+				Obtainable: true,
+				Stats:      ItemStats{Attack: 5},
+			},
+			"item.shield": {
+				ID:         "item.shield",
+				Name:       "Shield",
+				Type:       "armor",
+				Value:      10,
+				Obtainable: true,
+				Stats:      ItemStats{Defense: 5},
+			},
+			"item.ring": {
+				ID:         "item.ring",
+				Name:       "Ring",
+				Type:       "trinket",
+				Value:      20,
+				Obtainable: true,
+				Stats:      ItemStats{MaxHP: 10},
+			},
+			"item.potion": {
+				ID:         "item.potion",
+				Name:       "Potion",
+				Type:       "consumable",
+				Value:      5,
+				Obtainable: true,
+				Stats:      ItemStats{Heal: 25},
 			},
 		},
 		Quests: map[string]*Quest{
@@ -56,11 +147,19 @@ func validWorld() *World {
 				GiverNPCID: "npc.guide",
 				Target:     QuestTarget{ID: "room.b", Count: 1},
 			},
+			"quest.defeat": {
+				ID:         "quest.defeat",
+				Name:       "Defeat Goblin",
+				Type:       "defeat",
+				GiverNPCID: "npc.guide",
+				Target:     QuestTarget{ID: "npc.goblin", Count: 1},
+			},
 		},
 	}
 }
 
 func TestValidWorld(t *testing.T) {
+	t.Log("Check that a valid world passes validation")
 	w := validWorld()
 
 	if err := w.Validate(); err != nil {
@@ -69,6 +168,7 @@ func TestValidWorld(t *testing.T) {
 }
 
 func TestMissingSpawn(t *testing.T) {
+	t.Log("Check that a missing StartRoomID fails validation")
 	w := validWorld()
 	w.StartRoomID = "I don't exist :D"
 
@@ -78,6 +178,7 @@ func TestMissingSpawn(t *testing.T) {
 }
 
 func TestInvalidGraph(t *testing.T) {
+	t.Log("Check that an exit pointing to a missing destination room fails validation")
 	w := validWorld()
 	path := w.Rooms["room.a"].Exits["north"]
 	path.DestinationID = "room.z"
@@ -499,8 +600,8 @@ func TestLoadWorld_ValidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadWorld failed on valid JSON: %v", err)
 	}
-	if err := w.Validate(); err != nil {
-		t.Fatalf("loaded world failed validation:\n%v", err)
+	if w.StartRoomID != "room.a" || len(w.Rooms) != 1 {
+		t.Errorf("unexpected parsed world: StartRoomID=%q, len(Rooms)=%d", w.StartRoomID, len(w.Rooms))
 	}
 }
 
@@ -521,5 +622,16 @@ func TestLoadWorld_MissingFile(t *testing.T) {
 
 	if _, err := LoadWorld(dir); err == nil {
 		t.Fatal("expected LoadWorld to fail on missing JSON files, got nil")
+	}
+}
+
+func TestSubjectConstraints(t *testing.T) {
+	t.Log("Check that the real world in data/ loads and passes all validation and subject constraints")
+	w, err := LoadWorld("../../data")
+	if err != nil {
+		t.Fatalf("failed to load real world data: %v", err)
+	}
+	if err := w.Validate(); err != nil {
+		t.Fatalf("real world failed validation:\n%v", err)
 	}
 }

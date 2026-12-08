@@ -10,8 +10,8 @@ import (
 func login(msg string, client *Client,
 	allClients map[net.Conn]*Client, mu *sync.Mutex) error {
 	if msg != "" {
-		defer mu.Unlock()
 		mu.Lock()
+		defer mu.Unlock()
 		for _, c := range allClients {
 			if msg == c.pseudo {
 				return protocol.ErrNameInUse
@@ -39,10 +39,29 @@ func dispatcher(action string, msg string, client *Client,
 			if err != nil {
 				return err
 			}
+			return nil
 		} else {
 			fmt.Fprintf(client.clientCon, "ERR Please login first\n")
 			return nil
 		}
+	}
+
+	switch action {
+	case "WHO":
+		count := 0
+		mu.Lock()
+		for _, c := range allClients {
+			if c.state == A {
+				count++
+			}
+		}
+		mu.Unlock()
+		fmt.Fprintf(client.clientCon, "OK players=%d\n", count)
+		return nil
+	case "INFO":
+		fmt.Fprintln(client.clientCon, "TODO")
+	default:
+		fmt.Fprintln(client.clientCon, "ERR Unknown command")
 	}
 	return nil
 }

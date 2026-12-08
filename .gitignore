@@ -10,3 +10,4 @@ tap-gui
 *.out
 .env
 *.pdf
+TODO.*

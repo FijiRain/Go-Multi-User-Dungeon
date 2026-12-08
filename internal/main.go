@@ -26,12 +26,39 @@ func main () {
 
 	// Display world information
 	gameWorld.DisplayWorldInfo()
-	fmt.Printf("World Stats: %d rooms, %d NPCs, %d items, %d quests\n",
+	fmt.Printf("World Stats:\n%d rooms, %d NPCs, %d items, %d quests\n\n",
 		len(gameWorld.Rooms), len(gameWorld.NPCs), len(gameWorld.Items), len(gameWorld.Quests))
 
 	// Create Game instance
 	fmt.Print("Creating gamestate instance...\n")
 	gameData := game.NewGame(gameWorld)
-	fmt.Println(gameData)
-	fmt.Print("Gamestate created successfully.\n")
+	fmt.Print("Gamestate created successfully.\n\n")
+
+	// Add Player
+	player := world.CreatePlayer("player_1", "Odysseus", gameData.World.StartRoomID)
+	gameData.AddPlayer(player)
+	fmt.Printf("Connected players: %d\n\n", len(gameData.Players))
+
+	// Move Player
+	fmt.Print("Player movement showcase:\n")
+	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
+	fmt.Print("Moving player to the north...\n")
+	if err = gameData.MovePlayer(player.ID, "north"); err != nil {
+		fmt.Printf("%v\n", err)
+	}
+	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
+
+	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
+	fmt.Print("Moving player to target 'loc.city_square'...\n")
+	if err = gameData.MovePlayer(player.ID, "loc.city_square"); err != nil {
+		fmt.Printf("%v\n", err)
+	}
+	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
+
+	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
+	fmt.Print("Moving player to invalid location 'loc.fake_room'...\n")
+	if err = gameData.MovePlayer(player.ID, "loc.fake_room"); err != nil {
+		fmt.Printf("%v\n", err)
+	}
+	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
 }

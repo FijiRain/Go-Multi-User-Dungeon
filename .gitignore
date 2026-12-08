@@ -11,3 +11,4 @@ tap-gui
 .env
 *.pdf
 TODO.*
+protocol-rfc.html

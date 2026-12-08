@@ -117,7 +117,7 @@ func validWorld() *World {
 				Type:       "weapon",
 				Value:      10,
 				Obtainable: true,
-				Stats:      ItemStats{Attack: 5},
+				Attack:     5,
 			},
 			"item.shield": {
 				ID:         "item.shield",
@@ -125,7 +125,7 @@ func validWorld() *World {
 				Type:       "armor",
 				Value:      10,
 				Obtainable: true,
-				Stats:      ItemStats{Defense: 5},
+				Defense:    5,
 			},
 			"item.ring": {
 				ID:         "item.ring",
@@ -133,7 +133,7 @@ func validWorld() *World {
 				Type:       "trinket",
 				Value:      20,
 				Obtainable: true,
-				Stats:      ItemStats{MaxHP: 10},
+				MaxHP:      10,
 			},
 			"item.potion": {
 				ID:         "item.potion",
@@ -141,7 +141,7 @@ func validWorld() *World {
 				Type:       "consumable",
 				Value:      5,
 				Obtainable: true,
-				Stats:      ItemStats{Heal: 25},
+				Heal:       25,
 			},
 		},
 		Quests: map[string]*Quest{
@@ -414,28 +414,28 @@ func TestValidateItems(t *testing.T) {
 		{
 			name: "negative attack stat",
 			mutate: func(w *World) {
-				w.Items["item.sword"].Stats.Attack = -1
+				w.Items["item.sword"].Attack = -1
 			},
 			wantErr: "Invalid Attack",
 		},
 		{
 			name: "negative defense stat",
 			mutate: func(w *World) {
-				w.Items["item.sword"].Stats.Defense = -1
+				w.Items["item.sword"].Defense = -1
 			},
 			wantErr: "Invalid Defense",
 		},
 		{
 			name: "negative MaxHP stat",
 			mutate: func(w *World) {
-				w.Items["item.sword"].Stats.MaxHP = -1
+				w.Items["item.sword"].MaxHP = -1
 			},
 			wantErr: "Invalid MaxHP",
 		},
 		{
 			name: "negative heal stat",
 			mutate: func(w *World) {
-				w.Items["item.sword"].Stats.Heal = -1
+				w.Items["item.sword"].Heal = -1
 			},
 			wantErr: "Invalid Heal",
 		},

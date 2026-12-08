@@ -7,12 +7,10 @@
       "Type": "weapon",
       "Value": 50,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 10,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 10,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.maple_shortbow": {
       "ID": "item.maple_shortbow",
@@ -22,12 +20,10 @@
       "Type": "weapon",
       "Value": 50,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 10,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 10,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.oak_staff": {
       "ID": "item.oak_staff",
@@ -37,12 +33,10 @@
       "Type": "weapon",
       "Value": 50,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 10,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 10,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.tempered_steel_sword": {
       "ID": "item.tempered_steel_sword",
@@ -52,12 +46,10 @@
       "Type": "weapon",
       "Value": 175,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 20,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 20,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.recurve_hunting_bow": {
       "ID": "item.recurve_hunting_bow",
@@ -67,12 +59,10 @@
       "Type": "weapon",
       "Value": 175,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 20,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 20,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.runed_willow_staff": {
       "ID": "item.runed_willow_staff",
@@ -82,12 +72,10 @@
       "Type": "weapon",
       "Value": 175,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 20,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 20,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.humming_blade": {
       "ID": "item.humming_blade",
@@ -97,12 +85,10 @@
       "Type": "weapon",
       "Value": 450,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 30,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 30,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.kestrel": {
       "ID": "item.kestrel",
@@ -112,12 +98,10 @@
       "Type": "weapon",
       "Value": 450,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 30,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 30,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.starlight_branch": {
       "ID": "item.starlight_branch",
@@ -127,12 +111,10 @@
       "Type": "weapon",
       "Value": 450,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 30,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 30,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.excalibur": {
       "ID": "item.excalibur",
@@ -142,12 +124,10 @@
       "Type": "weapon",
       "Value": 1000,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 50,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 50,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.odd_attire": {
       "ID": "item.odd_attire",
@@ -157,12 +137,10 @@
       "Type": "armor",
       "Value": 10,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 2,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 2,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.travelers_tunic": {
       "ID": "item.travelers_tunic",
@@ -172,12 +150,10 @@
       "Type": "armor",
       "Value": 50,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 4,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 4,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.wayfarers_garb": {
       "ID": "item.wayfarers_garb",
@@ -187,12 +163,10 @@
       "Type": "armor",
       "Value": 175,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 9,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 9,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.heros_clothes": {
       "ID": "item.heros_clothes",
@@ -202,12 +176,10 @@
       "Type": "armor",
       "Value": 500,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 20,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 20,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.wolf_fang": {
       "ID": "item.wolf_fang",
@@ -217,12 +189,10 @@
       "Type": "trinket",
       "Value": 500,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 15,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 15,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.poor_mans_shield": {
       "ID": "item.poor_mans_shield",
@@ -232,12 +202,10 @@
       "Type": "trinket",
       "Value": 500,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 20,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 20,
+      "MaxHP": 0,
+      "Heal": 0
     },
     "item.lion_heart": {
       "ID": "item.lion_heart",
@@ -247,12 +215,10 @@
       "Type": "trinket",
       "Value": 500,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 0,
-        "MaxHP": 50,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 50,
+      "Heal": 0
     },
     "item.minor_healing_potion": {
       "ID": "item.minor_healing_potion",
@@ -262,12 +228,10 @@
       "Type": "consumable",
       "Value": 50,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 25
-      }
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 25
     },
     "item.healing_potion": {
       "ID": "item.healing_potion",
@@ -277,12 +241,10 @@
       "Type": "consumable",
       "Value": 125,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 50
-      }
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 50
     },
     "item.greater_healing_potion": {
       "ID": "item.greater_healing_potion",
@@ -292,12 +254,10 @@
       "Type": "consumable",
       "Value": 300,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 100
-      }
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 100
     },
     "item.heeling_potion": {
       "ID": "item.heeling_potion",
@@ -307,11 +267,35 @@
       "Type": "consumable",
       "Value": 25,
       "Obtainable": true,
-      "Stats": {
-        "Attack": 0,
-        "Defense": 0,
-        "MaxHP": 0,
-        "Heal": 0
-      }
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
+    },
+    "item.goblin_ear_tbd": {
+      "ID": "item.goblin_ear_tbd",
+      "Name": "Goblin Ear (TBD)",
+      "Quality": "",
+      "Description": "TBD",
+      "Type": "quest",
+      "Value": 0,
+      "Obtainable": true,
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
+    },
+    "item.barkeep_quest_item_tbd": {
+      "ID": "item.barkeep_quest_item_tbd",
+      "Name": "Barkeep's Item (TBD)",
+      "Quality": "",
+      "Description": "TBD",
+      "Type": "quest",
+      "Value": 0,
+      "Obtainable": true,
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     }
 }

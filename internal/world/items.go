@@ -15,5 +15,6 @@ type Item struct {
 	Type string
 	Value int
 	Obtainable bool
-	Stats ItemStats
+
+	ItemStats
 }

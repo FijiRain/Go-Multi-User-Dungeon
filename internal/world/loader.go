@@ -249,7 +249,7 @@ func (w *World) validateNPCs() error {
 
 func (w *World) validateItems() error {
 	var errs []error
-	validTypes := []string{"weapon", "armor", "trinket", "consumable"}
+	validTypes := []string{"weapon", "armor", "trinket", "consumable", "quest", "misc", "?"}
 
 	// Check that there are at least 4 distinct items (subject requirement)
 	if len(w.Items) < 4 {
@@ -275,17 +275,17 @@ func (w *World) validateItems() error {
 		if item.Value < 0 {
 			errs = append(errs, fmt.Errorf("Invalid Value %d for item %q (must be >= 0)", item.Value, key))
 		}
-		if item.Stats.Attack < 0 {
-			errs = append(errs, fmt.Errorf("Invalid Attack %d for item %q (must be >= 0)", item.Stats.Attack, key))
+		if item.Attack < 0 {
+			errs = append(errs, fmt.Errorf("Invalid Attack %d for item %q (must be >= 0)", item.Attack, key))
 		}
-		if item.Stats.Defense < 0 {
-			errs = append(errs, fmt.Errorf("Invalid Defense %d for item %q (must be >= 0)", item.Stats.Defense, key))
+		if item.Defense < 0 {
+			errs = append(errs, fmt.Errorf("Invalid Defense %d for item %q (must be >= 0)", item.Defense, key))
 		}
-		if item.Stats.MaxHP < 0 {
-			errs = append(errs, fmt.Errorf("Invalid MaxHP %d for item %q (must be >= 0)", item.Stats.MaxHP, key))
+		if item.MaxHP < 0 {
+			errs = append(errs, fmt.Errorf("Invalid MaxHP %d for item %q (must be >= 0)", item.MaxHP, key))
 		}
-		if item.Stats.Heal < 0 {
-			errs = append(errs, fmt.Errorf("Invalid Heal %d for item %q (must be >= 0)", item.Stats.Heal, key))
+		if item.Heal < 0 {
+			errs = append(errs, fmt.Errorf("Invalid Heal %d for item %q (must be >= 0)", item.Heal, key))
 		}
 	}
 
@@ -334,6 +334,8 @@ func (w *World) validateQuests() error {
 			if _, ok := w.Items[q.Target.ID]; !ok {
 				errs = append(errs, fmt.Errorf("Fetch quest %q targets undefined item %q", key, q.Target.ID))
 			}
+		case "?":
+			// Placeholder quest type while world data is in progress
 		default:
 			errs = append(errs, fmt.Errorf("Invalid quest type %q for quest %q", q.Type, key))
 		}

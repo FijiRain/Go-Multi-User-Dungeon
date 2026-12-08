@@ -1,0 +1,66 @@
+package game
+
+import (
+	"fmt"
+	"tap/internal/world"
+)
+
+func (g *Game) MovePlayer(playerID string, dir string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	p, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	currentRoom := g.World.Rooms[p.CurrentRoomID]
+
+	exit, ok := currentRoom.Exits[dir]
+	if !ok {
+		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, dir)
+	}
+
+	targetRoomID := exit.DestinationID
+	p.CurrentRoomID = targetRoomID
+	if g.World.Rooms[targetRoomID].SafeZone {
+		p.LastSafeRoomID = targetRoomID
+	}
+
+	return nil
+}
+
+func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RoomInfo, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, fmt.Errorf("Player %q not found", playerID)
+	}
+
+	// Get the player's current location
+	roomID := player.CurrentRoomID
+	room, ok := g.World.Rooms[roomID]
+	if !ok {
+		return nil, fmt.Errorf("Room %q not found", roomID)
+	}
+
+	// Get room exit directions
+	exits := make(map[string]string, len(room.Exits))
+	for dir, path := range room.Exits {
+		exits[dir] = path.DestinationID
+	}
+	// Get players present in room
+	players := []string{}
+	for _, p := range g.Players {
+		if p.CurrentRoomID == roomID {
+			players = append(players, p.Name)
+		}
+	}
+
+	// Output room information in the format defined by the RFC protocol
+	roomSummary := world.RoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
+	roomInfo := world.RoomInfo{Room: roomSummary, Players: players, Items: room.ItemIDs, NPCs: room.NPCIDs}
+
+	return &roomInfo, nil
+}

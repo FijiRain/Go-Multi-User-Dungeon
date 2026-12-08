@@ -89,7 +89,7 @@
         "Heal": 0
       }
     },
-    "item.special_sword_tbd": {
+    "item.humming_blade": {
       "ID": "item.humming_blade",
       "Name": "Hummingblade",
       "Quality": "Special",
@@ -104,7 +104,7 @@
         "Heal": 0
       }
     },
-    "item.special_bow_tbd": {
+    "item.kestrel": {
       "ID": "item.kestrel",
       "Name": "Kestrel",
       "Quality": "Special",

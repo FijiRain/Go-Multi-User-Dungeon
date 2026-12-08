@@ -1,2 +1,174 @@
 {
+  "quest.main_1_magical_forest": {
+    "ID": "quest.main_1_magical_forest",
+    "Name": "Into the Magical Forest (TBD)",
+    "Description": "Investigate the Magical Forest to the north of the Main City.",
+    "Type": "explore",
+    "GiverNPCID": "npc.guild_receptionist",
+    "Repeatable": false,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "loc.z2_forest_9",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.main_2_ancient_automaton": {
+    "ID": "quest.main_2_ancient_automaton",
+    "Name": "The Ancient Automaton (TBD)",
+    "Description": "Travel east to the Ancient City Ruins and defeat the Ancient Automaton to claim an item that will aid in the final battle.",
+    "Type": "defeat",
+    "GiverNPCID": "npc.guild_receptionist",
+    "Repeatable": false,
+    "PrerequisiteIDs": [
+      "quest.main_1_magical_forest"
+    ],
+    "Target": {
+      "ID": "npc.ancient_automaton_tbd",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.main_3_final_boss": {
+    "ID": "quest.main_3_final_boss",
+    "Name": "The Source of Corruption (TBD)",
+    "Description": "Venture into the Dark Area north of the Magical Forest and defeat the corrupted automaton.",
+    "Type": "defeat",
+    "GiverNPCID": "npc.guild_receptionist",
+    "Repeatable": false,
+    "PrerequisiteIDs": [
+      "quest.main_2_ancient_automaton"
+    ],
+    "Target": {
+      "ID": "npc.final_boss_tbd",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.goblin_ears": {
+    "ID": "quest.goblin_ears",
+    "Name": "Goblin Ears (TBD)",
+    "Description": "Collect goblin ears from the Goblin Camp in the northern outskirts and bring them to the Goblin Hater in the Guild Hall.",
+    "Type": "fetch",
+    "GiverNPCID": "npc.goblin_hater",
+    "Repeatable": true,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "item.goblin_ear_tbd",
+      "Count": 3
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 50,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.barkeep_shady_merchant": {
+    "ID": "quest.barkeep_shady_merchant",
+    "Name": "Barkeep's Request (TBD)",
+    "Description": "Recover the item carried by the Shady Merchant in the Alleys and return it to the Barkeep.",
+    "Type": "fetch",
+    "GiverNPCID": "npc.barkeep",
+    "Repeatable": false,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "item.barkeep_quest_item_tbd",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 75,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.hunt_cave_troll": {
+    "ID": "quest.hunt_cave_troll",
+    "Name": "Cave Troll Hunt (TBD)",
+    "Description": "Defeat the Cave Troll in the cave east of the Village.",
+    "Type": "defeat",
+    "GiverNPCID": "npc.troll_quest_villager",
+    "Repeatable": false,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "npc.troll",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 100,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.forest_hunting": {
+    "ID": "quest.forest_hunting",
+    "Name": "Forest Hunt (TBD)",
+    "Description": "Hunt non-aggressive animals in the Magical Forest. Doing so will lock out access to the Hidden Ent Village.",
+    "Type": "defeat",
+    "GiverNPCID": "npc.forest_hunter_tbd",
+    "Repeatable": false,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "npc.forest_animal_tbd",
+      "Count": 3
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  },
+  "quest.ent_village": {
+    "ID": "quest.ent_village",
+    "Name": "Ent Village Quest (TBD)",
+    "Description": "Unique quest available in the Hidden Ent Village (requires never having killed a non-aggressive forest mob).",
+    "Type": "?",
+    "GiverNPCID": "npc.ent_elder_tbd",
+    "Repeatable": false,
+    "PrerequisiteIDs": [],
+    "Target": {
+      "ID": "TBD",
+      "Count": 1
+    },
+    "RewardItemIDs": [],
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
+  }
 }

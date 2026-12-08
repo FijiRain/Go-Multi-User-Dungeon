@@ -185,9 +185,9 @@
       "DropID": "",
       "ShopItemIDs": []
     },
-    "npc.drunk_old_man": {
-      "ID": "npc.drunk_old_man",
-      "Name": "Drunk Old Man (TBD)",
+    "npc.drunkard": {
+      "ID": "npc.drunkard",
+      "Name": "Drunkard (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,

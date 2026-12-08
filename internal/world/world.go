@@ -6,9 +6,9 @@ import (
 
 type World struct {
 	RoomData
-	NPCs   map[string]*NPC
+	NPCs map[string]*NPC
 	Quests map[string]*Quest
-	Items  map[string]*Item
+	Items map[string]*Item
 }
 
 func (w *World) DisplayWorldInfo() {

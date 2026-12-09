@@ -76,7 +76,7 @@ func (g *Game) SimulateEnemyAttack(playerID, enemyID string) error {
 	damage := CalculateDamage(enemy.EntityStats, player.EntityStats)
 	playerDied := player.TakeDamage(damage)
 	if playerDied {
-		g.RespawnPlayer(playerID)
+		player.Respawn()
 	}
 
 	return nil

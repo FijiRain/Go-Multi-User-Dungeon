@@ -22,6 +22,14 @@ type NPC struct {
 	ShopItemIDs []string
 }
 
+func (n *NPC) TakeDamage(damage int) bool {
+	if n.Behavior == "neutral" {
+		n.Behavior = "hostile"
+	}
+	n.CurrentHP = max(0, n.CurrentHP - damage)
+	return n.CurrentHP == 0
+}
+
 type RFCPlayerStatus struct {
 	MaxHP int     `json:"max_hp"`
 	CurrentHP int `json:"hp"`
@@ -74,15 +82,13 @@ func CreatePlayer(playerID, playerName, startRoomID string) *Player {
 	}
 }
 
-func (n *NPC) TakeDamage(damage int) bool {
-	if n.Behavior == "neutral" {
-		n.Behavior = "hostile"
-	}
-	n.CurrentHP = max(0, n.CurrentHP - damage)
-	return n.CurrentHP == 0
-}
-
 func (p *Player) TakeDamage(damage int) bool {
 	p.CurrentHP = max(0, p.CurrentHP - damage)
 	return p.CurrentHP == 0
+}
+
+func (p *Player) Respawn() {
+	// Spawn player at the last safe room with lowered HP
+	p.CurrentHP = p.MaxHP / 2
+	p.CurrentRoomID = p.LastSafeRoomID
 }

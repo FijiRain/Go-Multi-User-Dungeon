@@ -56,23 +56,6 @@ func (g *Game) calculateStats(p *world.Player) {
 	p.CurrentHP = min(p.CurrentHP, p.MaxHP)
 }
 
-func (g *Game) RespawnPlayer(playerID string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find player
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
-
-	// Spawn player at the last safe room with lowered HP
-	player.CurrentHP = player.MaxHP / 2
-	player.CurrentRoomID = player.LastSafeRoomID
-
-	return nil
-}
-
 func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()

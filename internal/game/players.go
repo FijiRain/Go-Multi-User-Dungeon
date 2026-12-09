@@ -16,6 +16,7 @@ func (g *Game) AddPlayer(p *world.Player) error {
 		return fmt.Errorf("Player %q current location %q is invalid", p.ID, p.CurrentRoomID)
 	}
 
+	g.calculateStats(p)
 	g.Players[p.ID] = p
 	return nil
 }
@@ -38,4 +39,68 @@ func (g *Game) GetLocalPlayers(roomID string) []*world.Player {
 		}
 	}
 	return present
+}
+
+func (g *Game) calculateStats(p *world.Player) {
+	total := p.BaseStats
+	for _, itemID := range []string{p.Weapon, p.Armor, p.Trinket} {
+		if item, ok := g.World.Items[itemID]; ok {
+			total.Attack += item.Attack
+			total.Defense += item.Defense
+			total.MaxHP += item.MaxHP
+		}
+	}
+	p.Attack = total.Attack
+	p.Defense = total.Defense
+	p.MaxHP = total.MaxHP
+	p.CurrentHP = min(p.CurrentHP, p.MaxHP)
+}
+
+func (g *Game) RespawnPlayer(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+
+	// Spawn player at the last safe room with lowered HP
+	player.CurrentHP = player.MaxHP / 2
+	player.CurrentRoomID = player.LastSafeRoomID
+
+	return nil
+}
+
+func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, fmt.Errorf("Player %q not found", playerID)
+	}
+
+	// Get player info
+	var pStatus string
+	percentageHP := (player.CurrentHP * 100) / player.MaxHP
+	switch {
+	case percentageHP == 0:
+		pStatus = "Dead"
+	case percentageHP <= 25:
+		pStatus = "Dying"
+	case percentageHP <= 50:
+		pStatus = "Injured"
+	case percentageHP <= 75:
+		pStatus = "Tired"
+	default:
+		pStatus = "Healthy"
+	}
+
+	// Return the data in RFC format
+	status := world.RFCPlayerStatus{MaxHP: player.MaxHP, CurrentHP: player.CurrentHP, Status: pStatus}
+
+	return &status, nil
 }

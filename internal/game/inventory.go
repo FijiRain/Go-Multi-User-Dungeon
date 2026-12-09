@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"tap/internal/world"
 )
 
@@ -122,7 +123,7 @@ func (g *Game) UnequipItem(playerID, target string) error {
 
 	// Find item to unequip
 	var slot *string
-	switch target {
+	switch strings.ToLower(target) {
 	case "weapon", player.Weapon:
 		slot = &player.Weapon
 	case "armor", player.Armor:

@@ -79,6 +79,12 @@
 - **Currency & Shops:** The world uses **gold** as currency. Players spend gold to buy items from merchants and to sleep at inns (10 gold per night).
 - **Health & Healing:** There is no passive health regeneration by default. Sleeping at inns (which are dedicated rooms) restores the player to full health (10 gold). Healing potions are expensive compared to inns (e.g., Minor Healing Potion = 50 gold).
 - **Progression:** Purely equipment-based (weapons, armor, trinket).
+- **Combat & Encounters:**
+  - **Unified `Encounter` model:** Both room fights and road ambushes use a per-player `Encounter` (`Enemies`, `PendingDestID`). While an encounter is active, `MOVE` is blocked (players must win or `FLEE`) and `STATUS` reports combat.
+  - **Instanced enemies vs. shared bosses:** Regular room enemies are cloned per player so players can't steal kills/loot or aggro neutral NPCs for bystanders; bosses point to the shared world NPC instance so groups can fight them together.
+  - **Road ambushes:** Triggered on `MOVE` via `Path.Activity`/`Path.Safety`; `PendingDestID` stores the target room while the player stays in the source room. Winning moves the player to `PendingDestID`; fleeing clears the encounter and leaves them in the source room.
+  - **Damage formula:** `attack` with `±20%` random variance, scaled by diminishing-returns armor (`damage = max(1, (attack * 20) / (20 + defense))`).
+  - **Death & loot:** Defeated enemies grant their `DropID` directly to the player (preventing loot-stealing). Players reaching `0 HP` clear their encounter and respawn at `LastSafeRoomID` with 50% `MaxHP`.
 
 ## Factions & NPCs
 - **NPC Schema (`data/npcs.json`):**

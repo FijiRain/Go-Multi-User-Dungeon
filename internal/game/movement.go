@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"strings"
 	"tap/internal/world"
 )
 
@@ -15,11 +16,15 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	}
 	currentRoom := g.World.Rooms[p.CurrentRoomID]
 
-	exit, ok := currentRoom.Exits[target]
+	exit, ok := currentRoom.Exits[strings.ToLower(target)]
 	if !ok {
-		// Check if the target is a valid RoomID instead of a direction
+		// Check if the target is a valid RoomID, Room Name, or Path Name instead of a direction
 		for _, candidate := range currentRoom.Exits {
-			if candidate.DestinationID == target {
+			destRoom := g.World.Rooms[candidate.DestinationID]
+			matches := (strings.EqualFold(candidate.DestinationID, target) ||
+						strings.EqualFold(candidate.Name, target)  ||
+						strings.EqualFold(destRoom.Name, target))
+			if matches {
 				exit = candidate
 				ok = true
 				break

@@ -63,7 +63,6 @@ func CreatePlayer(playerID, playerName, startRoomID string) *Player {
 	}
 }
 
-
 func (p *Player) TotalStats(items map[string]*Item) EntityStats {
 	total := p.EntityStats
 

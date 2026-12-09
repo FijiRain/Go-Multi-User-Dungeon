@@ -100,8 +100,8 @@ func (g *Game) EquipItem(playerID, itemID string) error {
 	// Remove equipped item from inventory
 	removeFromInventory(player, itemID)
 
-	// Cap CurrentHP at TotalStats.MaxHP, in case changing equipment lowered MaxHP
-	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP)
+	// Recalculate total stats and cap CurrentHP at MaxHP
+	g.calculateStats(player)
 
 	return nil
 }
@@ -138,8 +138,8 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	// Unequip the selected item
 	unequipSlot(player, slot)
 
-	// Cap CurrentHP at TotalStats.MaxHP, in case removing an item lowered MaxHP
-	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP)
+	// Recalculate total stats and cap CurrentHP at MaxHP
+	g.calculateStats(player)
 
 	return nil
 }
@@ -163,10 +163,31 @@ func (g *Game) UseItem(playerID, itemID string) error {
 	}
 
 	// Apply item effect and cap health at MaxHP
-	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP + item.Heal)
+	player.CurrentHP = min(player.MaxHP, player.CurrentHP + item.Heal)
 
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, itemID)
 
 	return nil
+}
+
+func (g *Game) ListInventory(playerID string) ([]string, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, fmt.Errorf("Player %q not found", playerID)
+	}
+	// Format player inventory items
+	inv := []string{}
+	for itemID, count := range player.Inventory {
+		for range count {
+			inv = append(inv, itemID)
+		}
+	}
+	slices.Sort(inv)
+
+	return inv, nil
 }

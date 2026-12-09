@@ -3,12 +3,30 @@ package game
 import (
 	"fmt"
 	"slices"
+	"tap/internal/world"
 )
+
+func removeFromInventory(player *world.Player, itemID string) {
+	player.Inventory[itemID]--
+	if player.Inventory[itemID] < 1 {
+		delete(player.Inventory, itemID)
+	}
+}
+
+func unequipSlot(player *world.Player, slot *string) {
+	if *slot == "" {
+		return
+	}
+	player.Inventory[*slot]++
+	*slot = ""
+	
+}
 
 func (g *Game) TakeItem(playerID, itemID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
+	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
@@ -34,6 +52,7 @@ func (g *Game) DropItem(playerID, itemID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
+	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
@@ -45,14 +64,109 @@ func (g *Game) DropItem(playerID, itemID string) error {
 
 	location := g.World.Rooms[player.CurrentRoomID]
 	location.ItemIDs = append(location.ItemIDs, itemID)
-	player.Inventory[itemID]--
-	if player.Inventory[itemID] == 0 {
-		delete(player.Inventory, itemID)
-	}
+	removeFromInventory(player, itemID)
 	return nil
 }
 
-// EquipItem, UnequipItem, UseItem
-// EquipItem -> Check if item exists and its type, equip it to correct slot, unequip previous gear if needed
-// UnequipItem -> Check if item is currenly equipped in a slot, remove it and place it in the player's inventory
-// UseItem -> Check if item is consumable, check its effect, apply the effect and remove it from inventory
+func (g *Game) EquipItem(playerID, itemID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Find item
+	_, ok = player.Inventory[itemID]
+	if !ok {
+		return fmt.Errorf("Player %q does not have %q in their inventory", playerID, itemID)
+	}
+	item := g.World.Items[itemID]
+	// Check item type and equip it if possible
+	switch item.Type {
+	case "weapon":
+		unequipSlot(player, &player.Weapon)
+		player.Weapon = itemID
+	case "armor":
+		unequipSlot(player, &player.Armor)
+		player.Armor = itemID
+	case "trinket":
+		unequipSlot(player, &player.Trinket)
+		player.Trinket = itemID
+	default:
+		return fmt.Errorf("Item %q cannot be equipped", itemID)
+	}
+	// Remove equipped item from inventory
+	removeFromInventory(player, itemID)
+
+	// Cap CurrentHP at TotalStats.MaxHP, in case changing equipment lowered MaxHP
+	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP)
+
+	return nil
+}
+
+func (g *Game) UnequipItem(playerID, target string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+
+	if target == "" {
+		return fmt.Errorf("No target item specified")
+	}
+
+	// Find item to unequip
+	var slot *string
+	switch target {
+	case "weapon", player.Weapon:
+		slot = &player.Weapon
+	case "armor", player.Armor:
+		slot = &player.Armor
+	case "trinket", player.Trinket:
+		slot = &player.Trinket
+	default:
+		return fmt.Errorf("%q is not currently equipped", target)
+	}
+	if *slot == "" {
+		return fmt.Errorf("No %q is currently equipped", target)
+	}
+	// Unequip the selected item
+	unequipSlot(player, slot)
+
+	// Cap CurrentHP at TotalStats.MaxHP, in case removing an item lowered MaxHP
+	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP)
+
+	return nil
+}
+
+func (g *Game) UseItem(playerID, itemID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Find and validate item
+	if itemCount := player.Inventory[itemID]; itemCount == 0 {
+		return fmt.Errorf("Player %q has no %q in their inventory", playerID, itemID)
+	}
+	item := g.World.Items[itemID]
+	if item.Type != "consumable" {
+		return fmt.Errorf("Item %q is not consumable", itemID)
+	}
+
+	// Apply item effect and cap health at MaxHP
+	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP + item.Heal)
+
+	// Remove the consumed item from player inventory
+	removeFromInventory(player, itemID)
+
+	return nil
+}

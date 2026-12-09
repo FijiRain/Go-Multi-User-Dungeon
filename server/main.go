@@ -21,18 +21,13 @@ func main() {
 
 	gameWorld, err := world.LoadWorld("data/")
 	if err != nil {
-		fmt.Printf("Failed to load world: %v\n", err)
-		return
+		log.Fatalf("ERR Failed to load world: %v\n", err)
 	}
 	if err := gameWorld.Validate(); err != nil {
-		fmt.Printf("World validation failed:\n%v\n", err)
-		return
+		log.Fatalf("ERR World validation failed:\n%v\n", err)
 	}
 
-	s := &Server{
-		allClients: make(map[net.Conn]*Client),
-		game:       game.NewGame(gameWorld),
-	}
+	s := &Server{allClients: make(map[net.Conn]*Client), game: game.NewGame(gameWorld)}
 
 	l, err := net.Listen("tcp", "localhost:6767")
 	if err != nil {

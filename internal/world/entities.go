@@ -22,6 +22,12 @@ type NPC struct {
 	ShopItemIDs []string
 }
 
+type RFCPlayerStatus struct {
+	MaxHP int     `json:"max_hp"`
+	CurrentHP int `json:"hp"`
+	Status string `json:"status"`
+}
+
 type Player struct {
 	ID string
 	Name string
@@ -36,6 +42,7 @@ type Player struct {
 	Armor string
 	Trinket string
 
+	BaseStats EntityStats
 	EntityStats
 
 	CurrentRoomID string
@@ -47,31 +54,35 @@ type Player struct {
 
 
 func CreatePlayer(playerID, playerName, startRoomID string) *Player {
-	return &Player{
-		ID: playerID,
-		Name: playerName,
-		Inventory: make(map[string]int),
-		Level: 1,
-		Armor: "item.odd_attire",
-		MaxHP: 100,
+	base := EntityStats{
+		MaxHP:     100,
 		CurrentHP: 100,
-		Attack: 5,
-		Defense: 2,
-		CurrentRoomID: startRoomID,
+		Attack:    5,
+		Defense:   2,
+	}
+	return &Player{
+		ID:             playerID,
+		Name:           playerName,
+		Inventory:      make(map[string]int),
+		Level:          1,
+		Armor:          "item.odd_attire",
+		BaseStats:      base,
+		EntityStats:    base,
+		CurrentRoomID:  startRoomID,
 		LastSafeRoomID: startRoomID,
 		OngoingQuests:  make(map[string]int),
 	}
 }
 
-func (p *Player) TotalStats(items map[string]*Item) EntityStats {
-	total := p.EntityStats
-
-	for _, itemID := range []string{p.Weapon, p.Armor, p.Trinket} {
-		if item, ok := items[itemID]; ok {
-			total.Attack += item.Attack
-			total.Defense += item.Defense
-			total.MaxHP += item.MaxHP
-		}
+func (n *NPC) TakeDamage(damage int) bool {
+	if n.Behavior == "neutral" {
+		n.Behavior = "hostile"
 	}
-	return total
+	n.CurrentHP = max(0, n.CurrentHP - damage)
+	return n.CurrentHP == 0
+}
+
+func (p *Player) TakeDamage(damage int) bool {
+	p.CurrentHP = max(0, p.CurrentHP - damage)
+	return p.CurrentHP == 0
 }

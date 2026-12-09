@@ -9,4 +9,6 @@ tap-gui
 *.test
 *.out
 .env
-
+*.pdf
+TODO.*
+protocol-rfc.html

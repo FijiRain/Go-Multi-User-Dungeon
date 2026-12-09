@@ -1,0 +1,1159 @@
+{
+  "StartRoomID": "loc.city_square",
+  "Rooms": {
+    "loc.city_square": {
+      "ID": "loc.city_square",
+      "Name": "City Square",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.greeter"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.tavern",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "east": {
+          "DestinationID": "loc.eastern_gate",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "south": {
+          "DestinationID": "loc.guild",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "west": {
+          "DestinationID": "loc.market",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.market": {
+      "ID": "loc.market",
+      "Name": "Market",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.potion_brewer",
+        "npc.bladesmith",
+        "npc.armorer",
+        "npc.bow_maker",
+        "npc.wizard"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.northern_gate",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "east": {
+          "DestinationID": "loc.city_square",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "south": {
+          "DestinationID": "loc.alleys",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "west": {
+          "DestinationID": "loc.inn",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.inn": {
+      "ID": "loc.inn",
+      "Name": "Inn",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.innkeeper"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.market",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.tavern": {
+      "ID": "loc.tavern",
+      "Name": "Tavern",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.barkeep",
+        "npc.drunkard"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "south": {
+          "DestinationID": "loc.city_square",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "west": {
+          "DestinationID": "loc.northern_gate",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.guild": {
+      "ID": "loc.guild",
+      "Name": "Guild Hall",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.guild_receptionist",
+        "npc.goblin_hater"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.city_square",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "west": {
+          "DestinationID": "loc.alleys",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.alleys": {
+      "ID": "loc.alleys",
+      "Name": "Alleys",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.shady_merchant"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.market",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "east": {
+          "DestinationID": "loc.guild",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.northern_gate": {
+      "ID": "loc.northern_gate",
+      "Name": "Northern Security Gate",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.north_gate_guard"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z1_north_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.05,
+          "Safety": 0.9
+        },
+        "east": {
+          "DestinationID": "loc.tavern",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "south": {
+          "DestinationID": "loc.market",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.eastern_gate": {
+      "ID": "loc.eastern_gate",
+      "Name": "Eastern Security Gate",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.east_gate_guard"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z1_east_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.05,
+          "Safety": 0.9
+        },
+        "west": {
+          "DestinationID": "loc.city_square",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z1_north_outskirts_1": {
+      "ID": "loc.z1_north_outskirts_1",
+      "Name": "Village",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [
+        "npc.village_innkeeper",
+        "npc.troll_quest_villager"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z1_north_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        },
+        "east": {
+          "DestinationID": "loc.z1_north_branch_1",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        },
+        "south": {
+          "DestinationID": "loc.northern_gate",
+          "Name": "TBD",
+          "Activity": 0.05,
+          "Safety": 0.9
+        }
+      }
+    },
+    "loc.z1_north_branch_1": {
+      "ID": "loc.z1_north_branch_1",
+      "Name": "Cave",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [
+        "npc.troll"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "west": {
+          "DestinationID": "loc.z1_north_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        }
+      }
+    },
+    "loc.z1_north_outskirts_2": {
+      "ID": "loc.z1_north_outskirts_2",
+      "Name": "Prairie",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_1",
+          "Name": "TBD",
+          "Activity": 0.2,
+          "Safety": 0.65
+        },
+        "south": {
+          "DestinationID": "loc.z1_north_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        },
+        "west": {
+          "DestinationID": "loc.z1_north_branch_2",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.75
+        }
+      }
+    },
+    "loc.z1_north_branch_2": {
+      "ID": "loc.z1_north_branch_2",
+      "Name": "Goblin Camp",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [
+        "npc.goblin"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z1_north_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.75
+        }
+      }
+    },
+    "loc.z1_east_outskirts_1": {
+      "ID": "loc.z1_east_outskirts_1",
+      "Name": "Abandoned Road",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z1_east_branch_1",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        },
+        "east": {
+          "DestinationID": "loc.z1_east_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.75
+        },
+        "west": {
+          "DestinationID": "loc.eastern_gate",
+          "Name": "TBD",
+          "Activity": 0.05,
+          "Safety": 0.9
+        }
+      }
+    },
+    "loc.z1_east_branch_1": {
+      "ID": "loc.z1_east_branch_1",
+      "Name": "Old Shack",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [
+        "npc.shack_old_man"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z1_east_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.7
+        },
+        "south": {
+          "DestinationID": "loc.z1_east_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.1,
+          "Safety": 0.8
+        }
+      }
+    },
+    "loc.z1_east_outskirts_2": {
+      "ID": "loc.z1_east_outskirts_2",
+      "Name": "Ruined Wall",
+      "Area": "zone_1",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [
+        "npc.ruined_wall_enemy"
+      ],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z1_east_branch_1",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.7
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_1",
+          "Name": "TBD",
+          "Activity": 0.3,
+          "Safety": 0.45
+        },
+        "west": {
+          "DestinationID": "loc.z1_east_outskirts_1",
+          "Name": "TBD",
+          "Activity": 0.15,
+          "Safety": 0.75
+        }
+      }
+    },
+    "loc.z2_forest_1": {
+      "ID": "loc.z2_forest_1",
+      "Name": "Magical Forest 1 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_2",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "east": {
+          "DestinationID": "loc.z2_forest_3",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "south": {
+          "DestinationID": "loc.z1_north_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.2,
+          "Safety": 0.65
+        },
+        "west": {
+          "DestinationID": "loc.z2_forest_4",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        }
+      }
+    },
+    "loc.z2_forest_2": {
+      "ID": "loc.z2_forest_2",
+      "Name": "Magical Forest 2 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_7",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "east": {
+          "DestinationID": "loc.z2_forest_5",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.55
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_1",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "west": {
+          "DestinationID": "loc.z2_forest_6",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        }
+      }
+    },
+    "loc.z2_forest_3": {
+      "ID": "loc.z2_forest_3",
+      "Name": "Magical Forest 3 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_5",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.55
+        },
+        "west": {
+          "DestinationID": "loc.z2_forest_1",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        }
+      }
+    },
+    "loc.z2_forest_4": {
+      "ID": "loc.z2_forest_4",
+      "Name": "Magical Forest 4 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_6",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "east": {
+          "DestinationID": "loc.z2_forest_1",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        }
+      }
+    },
+    "loc.z2_forest_5": {
+      "ID": "loc.z2_forest_5",
+      "Name": "Magical Forest 5 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_8",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_3",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.55
+        },
+        "west": {
+          "DestinationID": "loc.z2_forest_2",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.55
+        }
+      }
+    },
+    "loc.z2_forest_6": {
+      "ID": "loc.z2_forest_6",
+      "Name": "Magical Forest 6 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z2_forest_2",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_4",
+          "Name": "TBD",
+          "Activity": 0.25,
+          "Safety": 0.6
+        },
+        "west": {
+          "DestinationID": "loc.z2_ent_village",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z2_ent_village": {
+      "ID": "loc.z2_ent_village",
+      "Name": "Hidden Ent Village (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z2_forest_6",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z2_forest_7": {
+      "ID": "loc.z2_forest_7",
+      "Name": "Corrupted Forest 1 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z2_forest_9",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "east": {
+          "DestinationID": "loc.z2_forest_8",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.3
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_2",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        }
+      }
+    },
+    "loc.z2_forest_8": {
+      "ID": "loc.z2_forest_8",
+      "Name": "Corrupted Forest 2 (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "south": {
+          "DestinationID": "loc.z2_forest_5",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "west": {
+          "DestinationID": "loc.z2_forest_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.3
+        }
+      }
+    },
+    "loc.z2_forest_9": {
+      "ID": "loc.z2_forest_9",
+      "Name": "Corrupted Forest Border (TBD)",
+      "Area": "zone_2",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z4_dark_1",
+          "Name": "TBD",
+          "Activity": 0.45,
+          "Safety": 0.2
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        }
+      }
+    },
+    "loc.z3_ruins_1": {
+      "ID": "loc.z3_ruins_1",
+      "Name": "Ancient Ruins 1 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_2",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_3",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_4",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "west": {
+          "DestinationID": "loc.z1_east_outskirts_2",
+          "Name": "TBD",
+          "Activity": 0.3,
+          "Safety": 0.45
+        }
+      }
+    },
+    "loc.z3_ruins_2": {
+      "ID": "loc.z3_ruins_2",
+      "Name": "Ancient Ruins 2 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "east": {
+          "DestinationID": "loc.z3_ruins_5",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_1",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        }
+      }
+    },
+    "loc.z3_ruins_3": {
+      "ID": "loc.z3_ruins_3",
+      "Name": "Ancient Ruins 3 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_5",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.2
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_6",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_1",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        }
+      }
+    },
+    "loc.z3_ruins_4": {
+      "ID": "loc.z3_ruins_4",
+      "Name": "Ancient Ruins 4 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_1",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.35
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_6",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        }
+      }
+    },
+    "loc.z3_ruins_5": {
+      "ID": "loc.z3_ruins_5",
+      "Name": "Ancient Ruins 5 - Sky Perch (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_floating_island_1",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_8",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_3",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_2",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        }
+      }
+    },
+    "loc.z3_ruins_6": {
+      "ID": "loc.z3_ruins_6",
+      "Name": "Ancient Ruins 6 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_3",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_9",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_4",
+          "Name": "TBD",
+          "Activity": 0.35,
+          "Safety": 0.3
+        }
+      }
+    },
+    "loc.z3_ruins_7": {
+      "ID": "loc.z3_ruins_7",
+      "Name": "Ancient Ruins 7 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_8",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "east": {
+          "DestinationID": "loc.z3_ruins_10",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.2
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_9",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_3",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        }
+      }
+    },
+    "loc.z3_ruins_8": {
+      "ID": "loc.z3_ruins_8",
+      "Name": "Ancient Ruins 8 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "south": {
+          "DestinationID": "loc.z3_ruins_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_5",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        }
+      }
+    },
+    "loc.z3_ruins_9": {
+      "ID": "loc.z3_ruins_9",
+      "Name": "Ancient Ruins 9 (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_ruins_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        },
+        "west": {
+          "DestinationID": "loc.z3_ruins_6",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.25
+        }
+      }
+    },
+    "loc.z3_ruins_10": {
+      "ID": "loc.z3_ruins_10",
+      "Name": "Ancient Ruins 10 - Automaton Boss (TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "west": {
+          "DestinationID": "loc.z3_ruins_7",
+          "Name": "TBD",
+          "Activity": 0.4,
+          "Safety": 0.2
+        }
+      }
+    },
+    "loc.z3_floating_island_1": {
+      "ID": "loc.z3_floating_island_1",
+      "Name": "Floating Island 1 (Hidden - TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_floating_island_2",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "south": {
+          "DestinationID": "loc.z3_ruins_5",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z3_floating_island_2": {
+      "ID": "loc.z3_floating_island_2",
+      "Name": "Floating Island 2 - Secret Passage (Hidden - TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z3_floating_island_3",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        },
+        "south": {
+          "DestinationID": "loc.z3_floating_island_1",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z3_floating_island_3": {
+      "ID": "loc.z3_floating_island_3",
+      "Name": "Floating Island 3 - Inner Chamber (Hidden - TBD)",
+      "Area": "zone_3",
+      "Description": "TBD",
+      "SafeZone": true,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "south": {
+          "DestinationID": "loc.z3_floating_island_2",
+          "Name": "TBD",
+          "Activity": 0.0,
+          "Safety": 1.0
+        }
+      }
+    },
+    "loc.z4_dark_1": {
+      "ID": "loc.z4_dark_1",
+      "Name": "Dark Area 1 (TBD)",
+      "Area": "zone_4",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z4_dark_4",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "east": {
+          "DestinationID": "loc.z4_dark_3",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "south": {
+          "DestinationID": "loc.z2_forest_9",
+          "Name": "TBD",
+          "Activity": 0.45,
+          "Safety": 0.2
+        },
+        "west": {
+          "DestinationID": "loc.z4_dark_2",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        }
+      }
+    },
+    "loc.z4_dark_2": {
+      "ID": "loc.z4_dark_2",
+      "Name": "Dark Area 2 (TBD)",
+      "Area": "zone_4",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z4_dark_4",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "east": {
+          "DestinationID": "loc.z4_dark_1",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        }
+      }
+    },
+    "loc.z4_dark_3": {
+      "ID": "loc.z4_dark_3",
+      "Name": "Dark Area 3 (TBD)",
+      "Area": "zone_4",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z4_dark_4",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "west": {
+          "DestinationID": "loc.z4_dark_1",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        }
+      }
+    },
+    "loc.z4_dark_4": {
+      "ID": "loc.z4_dark_4",
+      "Name": "Dark Area 4 (TBD)",
+      "Area": "zone_4",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "north": {
+          "DestinationID": "loc.z4_boss_room",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.05
+        },
+        "east": {
+          "DestinationID": "loc.z4_dark_3",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "south": {
+          "DestinationID": "loc.z4_dark_1",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        },
+        "west": {
+          "DestinationID": "loc.z4_dark_2",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.1
+        }
+      }
+    },
+    "loc.z4_boss_room": {
+      "ID": "loc.z4_boss_room",
+      "Name": "Dark Area 5 - Final Boss (TBD)",
+      "Area": "zone_4",
+      "Description": "TBD",
+      "SafeZone": false,
+      "NPCIDs": [],
+      "ItemIDs": [],
+      "Exits": {
+        "south": {
+          "DestinationID": "loc.z4_dark_4",
+          "Name": "TBD",
+          "Activity": 0.5,
+          "Safety": 0.05
+        }
+      }
+    }
+  }
+}

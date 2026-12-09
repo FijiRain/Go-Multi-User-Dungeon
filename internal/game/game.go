@@ -26,6 +26,9 @@ func (g *Game) AddPlayer(p *world.Player) error {
 	if _, ok := g.Players[p.ID]; ok {
 		return fmt.Errorf("A player with the ID %q already exists", p.ID)
 	}
+	if _, ok := g.World.Rooms[p.CurrentRoomID]; !ok {
+		return fmt.Errorf("Player %q current location %q is invalid", p.ID, p.CurrentRoomID)
+	}
 
 	g.Players[p.ID] = p
 	return nil

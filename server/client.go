@@ -1,14 +1,13 @@
 package main
 
 import (
-	"tap/protocol"
 	"bufio"
 	"errors"
 	"fmt"
 	"io"
 	"log"
 	"net"
-	"sync"
+	"tap/protocol"
 )
 
 type State string
@@ -27,16 +26,19 @@ type Client struct {
 	pseudo    string
 }
 
-func clientConnection(
-	con net.Conn, client *Client,
-	allClients map[net.Conn]*Client,
-	mu *sync.Mutex) {
+func (s *Server) clientConnection(client *Client) {
+	con := client.clientCon
 
 	defer con.Close()
 	defer func() {
-		mu.Lock()
-		delete(allClients, con)
-		mu.Unlock()
+		s.mu.Lock()
+		delete(s.allClients, con)
+		s.mu.Unlock()
+	}()
+	defer func() {
+		if client.pseudo != "" {
+			s.game.RemovePlayer(client.pseudo)
+		}
 	}()
 	defer log.Printf("[DISCONNECTED] - %v\n", con.RemoteAddr())
 
@@ -56,7 +58,7 @@ func clientConnection(
 			continue
 		}
 
-		cmd_err := dispatcher(action, msg, client, allClients, mu)
+		cmd_err := s.dispatcher(action, msg, client)
 		if cmd_err != nil {
 			fmt.Fprintf(con, "%v\n", cmd_err)
 		}

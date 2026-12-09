@@ -22,9 +22,10 @@ func main () {
 		fmt.Printf("World validation failed:\n%v\n", err)
 		return
 	}
-	fmt.Println("World is valid!")
+	fmt.Println("World is valid!\n")
 
 	// Display world information
+	fmt.Printf("World Content:\n")
 	gameWorld.DisplayWorldInfo()
 	fmt.Printf("World Stats:\n%d rooms, %d NPCs, %d items, %d quests\n\n",
 		len(gameWorld.Rooms), len(gameWorld.NPCs), len(gameWorld.Items), len(gameWorld.Quests))

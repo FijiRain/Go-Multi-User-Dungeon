@@ -21,28 +21,30 @@ func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	return max(1, damageDealt)
 }
 
+// Finds player and enemy instances from their IDs and makes sure they are both in an encounter together
+func (g *Game) findEncounterEnemy(playerID, enemyID string) (*world.Player, *world.NPC, error) {
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, nil, fmt.Errorf("Player %q not found", playerID)
+	}
+	if player.ActiveEncounter == nil {
+		return nil, nil, fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	for _, e := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(e.ID, enemyID) {
+			return player, e, nil
+		}
+	}
+	return nil, nil, fmt.Errorf("Enemy %q not found in encounter", enemyID)
+}
+
 func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	// Find player and target
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
-	// Check if player is in an Encounter with the target
-	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
-	}
-	var target *world.NPC
-	for _, e := range player.ActiveEncounter.Enemies {
-		if strings.EqualFold(e.ID, targetID) {
-			target = e
-			break
-		}
-	}
-	if target == nil {
-		return fmt.Errorf("Invalid attack target %q", targetID)
+	player, target, err := g.findEncounterEnemy(playerID, targetID)
+	if err != nil {
+		return err
 	}
 
 	// Calculate and apply damage
@@ -59,24 +61,9 @@ func (g *Game) SimulateEnemyAttack(playerID, enemyID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	// Find player and enemy
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
-	// Check if player is in an Encounter with the target
-	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
-	}
-	var enemy *world.NPC
-	for _, e := range player.ActiveEncounter.Enemies {
-		if strings.EqualFold(e.ID, enemyID) {
-			enemy = e
-			break
-		}
-	}
-	if enemy == nil {
-		return fmt.Errorf("Invalid attack target %q", enemyID)
+	player, enemy, err := g.findEncounterEnemy(playerID, enemyID)
+	if err != nil {
+		return err
 	}
 
 	// Calculate and apply damage

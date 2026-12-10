@@ -89,7 +89,7 @@
 ## Factions & NPCs
 - **NPC Schema (`data/npcs.json`):**
   - `Behavior`: `"friendly"` | `"neutral"` | `"hostile"`
-  - Role flags: `IsMerchant` (bool), `IsQuestGiver` (bool)
+  - Role flags: `IsMerchant` (bool), `IsQuestGiver` (bool), `IsBoss` (bool)
   - Combat & loot (on all NPCs): `Stats` (`MaxHP`, `CurrentHP`, `Attack`, `Defense`), `DropID` (at most one item ID string, always drops when defeated; `""` if none)
   - Merchants store their stock list directly on the NPC (`ShopItemIDs`: array of item IDs).
   - Plus `ID`, `Name`, `Description`, `Dialogue`.

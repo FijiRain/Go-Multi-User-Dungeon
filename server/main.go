@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net"
+	"os"
 	"sync"
 	"tap/internal/game"
 	"tap/internal/world"
@@ -20,24 +21,27 @@ func main() {
 
 	gameWorld, err := world.LoadWorld("data/")
 	if err != nil {
-		ErrLog.Fatalf("Failed to load world: %v\n", err)
+		ErrLogger.Error("failed to load world", "error", err)
+		os.Exit(1)
 	}
 	if err := gameWorld.Validate(); err != nil {
-		ErrLog.Fatalf("World validation failed: %v\n", err)
+		ErrLogger.Error("world validation failed", "error", err)
+		os.Exit(1)
 	}
 
 	s := &Server{allClients: make(map[net.Conn]*Client), game: game.NewGame(gameWorld)}
 
 	l, err := net.Listen("tcp", "localhost:6767")
 	if err != nil {
-		ErrLog.Fatalln(err)
+		ErrLogger.Error("failed to listen", "error", err)
+		os.Exit(1)
 	}
 	defer l.Close()
 
 	for {
 		con, err := l.Accept() // handshake tcp + accepte les connexions entrantes
 		if err != nil {
-			ErrLog.Println(err) // eventuellement erreur 900 si trop de joueur dans serveur?
+			ErrLogger.Error("accept failed", "error", err) // eventuellement erreur 900 si trop de joueur dans serveur?
 			continue
 		}
 

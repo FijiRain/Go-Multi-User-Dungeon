@@ -39,27 +39,34 @@ func (s *Server) clientConnection(client *Client) {
 	}()
 	defer func() {
 		if client.pseudo == "" {
-			InfoLog.Printf("[DISCONNECTED] - %v\n", client.clientCon.RemoteAddr())
+			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
 		} else {
-			InfoLog.Printf("[DISCONNECTED] - %v\n", client.pseudo)	
+			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		}
 	}()
 
-	InfoLog.Printf("[NEW CONNECTION] - %v", client.clientCon.RemoteAddr())
+	InfLogger.Info("client connected", "ip", client.clientCon.RemoteAddr().String())
 	reader := bufio.NewReader(client.clientCon)
 	for {
 		line, err := reader.ReadBytes(byte('\n'))
 		if err != nil {
 			if !errors.Is(err, io.EOF) {
-				WarnLog.Println(err)
+				ErrLogger.Warn("read error", "ip", client.clientCon.RemoteAddr().String(), "error", err)
 			}
 			return
 		}
+		player := client.pseudo
+		if player == "" {
+			player = "unauthenticated"
+		}
+
 		action, msg, parseErr := protocol.ParseLine(string(line))
 		if parseErr != nil {
+			ErrLogger.Warn("invalid line", "ip", client.clientCon.RemoteAddr().String(), "player", player, "error", parseErr)
 			fmt.Fprintf(client.clientCon, "%v\n", parseErr)
 			continue
 		}
+		InfLogger.Info("command received", "ip", client.clientCon.RemoteAddr().String(), "player", player, "action", action, "args", msg)
 
 		cmd_err := s.dispatcher(action, msg, client)
 		if cmd_err != nil {

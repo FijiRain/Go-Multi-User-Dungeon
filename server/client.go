@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net"
 	"tap/protocol"
 )
@@ -27,12 +26,10 @@ type Client struct {
 }
 
 func (s *Server) clientConnection(client *Client) {
-	con := client.clientCon
-
-	defer con.Close()
+	defer client.clientCon.Close()
 	defer func() {
 		s.mu.Lock()
-		delete(s.allClients, con)
+		delete(s.allClients, client.clientCon)
 		s.mu.Unlock()
 	}()
 	defer func() {
@@ -40,27 +37,33 @@ func (s *Server) clientConnection(client *Client) {
 			s.game.RemovePlayer(client.pseudo)
 		}
 	}()
-	defer log.Printf("[DISCONNECTED] - %v\n", con.RemoteAddr())
+	defer func() {
+		if client.pseudo == "" {
+			InfoLog.Printf("[DISCONNECTED] - %v\n", client.clientCon.RemoteAddr())
+		} else {
+			InfoLog.Printf("[DISCONNECTED] - %v\n", client.pseudo)	
+		}
+	}()
 
-	log.Printf("[NEW CONNECTION] - %v", con.RemoteAddr())
-	reader := bufio.NewReader(con)
+	InfoLog.Printf("[NEW CONNECTION] - %v", client.clientCon.RemoteAddr())
+	reader := bufio.NewReader(client.clientCon)
 	for {
 		line, err := reader.ReadBytes(byte('\n'))
 		if err != nil {
 			if !errors.Is(err, io.EOF) {
-				log.Println(err)
+				WarnLog.Println(err)
 			}
 			return
 		}
 		action, msg, parseErr := protocol.ParseLine(string(line))
 		if parseErr != nil {
-			fmt.Fprintf(con, "%v\n", parseErr)
+			fmt.Fprintf(client.clientCon, "%v\n", parseErr)
 			continue
 		}
 
 		cmd_err := s.dispatcher(action, msg, client)
 		if cmd_err != nil {
-			fmt.Fprintf(con, "%v\n", cmd_err)
+			fmt.Fprintf(client.clientCon, "%v\n", cmd_err)
 		}
 		if client.state == T {
 			return

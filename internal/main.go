@@ -22,7 +22,7 @@ func main () {
 		fmt.Printf("World validation failed:\n%v\n", err)
 		return
 	}
-	fmt.Println("World is valid!\n")
+	fmt.Print("World is valid!\n\n")
 
 	// Display world information
 	fmt.Printf("World Content:\n")

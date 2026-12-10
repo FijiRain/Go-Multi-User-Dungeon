@@ -14,6 +14,7 @@ type NPC struct {
 	Behavior string
 	IsMerchant bool
 	IsQuestGiver bool
+	IsBoss bool
 	Dialogue []string
 
 	EntityStats
@@ -36,6 +37,11 @@ type RFCPlayerStatus struct {
 	Status string `json:"status"`
 }
 
+type Encounter struct {
+	Enemies []*NPC
+	DestinationID string
+}
+
 type Player struct {
 	ID string
 	Name string
@@ -55,6 +61,8 @@ type Player struct {
 
 	CurrentRoomID string
 	LastSafeRoomID string
+
+	ActiveEncounter *Encounter `json:"-"`
 
 	OngoingQuests map[string]int
 	CompletedQuests []string
@@ -91,4 +99,5 @@ func (p *Player) Respawn() {
 	// Spawn player at the last safe room with lowered HP
 	p.CurrentHP = p.MaxHP / 2
 	p.CurrentRoomID = p.LastSafeRoomID
+	p.ActiveEncounter = nil
 }

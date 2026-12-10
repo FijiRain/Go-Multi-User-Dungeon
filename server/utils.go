@@ -3,7 +3,17 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 	"time"
+)
+
+// Logging format
+const logFlags = log.Ldate | log.Ltime
+
+var (
+	InfoLog = log.New(os.Stdout, "INFO: ", logFlags)
+	WarnLog = log.New(os.Stderr, "WARN: ", logFlags)
+	ErrLog = log.New(os.Stderr, "ERR: ", logFlags)
 )
 
 func printLaunching() {

@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"slices"
 	"strings"
 	"tap/internal/world"
@@ -21,7 +20,7 @@ func (s *Server) login(msg string, client *Client) error {
 		}
 		client.pseudo = msg
 		client.state = A
-		log.Printf("[CLIENT AUTHENTICATED] - %v -> %v\n", client.clientCon.RemoteAddr(), client.pseudo)
+		InfLogger.Info("client authenticated", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		player := world.CreatePlayer(client.pseudo, client.pseudo, s.game.World.StartRoomID)
 		s.game.AddPlayer(player)
 		fmt.Fprint(client.clientCon, "OK connected\n")

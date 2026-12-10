@@ -2,8 +2,8 @@ package game
 
 import (
 	"fmt"
+	"strings"
 	"math/rand"
-	"slices"
 	"tap/internal/world"
 )
 
@@ -13,10 +13,8 @@ func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	// Apply damage formula
 	baseAttack := attackerStats.Attack
 	variance := baseAttack / 5
-	maxDamage := baseAttack + variance
-	minDamage := baseAttack - variance
+	minDamage, maxDamage := baseAttack - variance, baseAttack + variance
 	attackDamage := rand.Intn(maxDamage - minDamage + 1) + minDamage
-
 	// Apply damage scaling
 	damageDealt := (attackDamage * damageScale) / (damageScale + defenderStats.Defense)
 
@@ -32,16 +30,19 @@ func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
-	target, ok := g.World.NPCs[targetID]
-	if !ok {
-		return fmt.Errorf("NPC %q not found", targetID)
+	// Check if player is in an Encounter with the target
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
 	}
-	// Check if target is attackable
-	if !slices.Contains(g.World.Rooms[player.CurrentRoomID].NPCIDs, targetID) {
+	var target *world.NPC
+	for _, e := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(e.ID, targetID) {
+			target = e
+			break
+		}
+	}
+	if target == nil {
 		return fmt.Errorf("Invalid attack target %q", targetID)
-	}
-	if target.Behavior == "friendly" {
-		return fmt.Errorf("Cannot attack friendly NPC %q", targetID)
 	}
 
 	// Calculate and apply damage
@@ -63,13 +64,19 @@ func (g *Game) SimulateEnemyAttack(playerID, enemyID string) error {
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
-	enemy, ok := g.World.NPCs[enemyID]
-	if !ok {
-		return fmt.Errorf("NPC %q not found", enemyID)
+	// Check if player is in an Encounter with the target
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
 	}
-	// Check if player and enemy are in the same room
-	if !slices.Contains(g.World.Rooms[player.CurrentRoomID].NPCIDs, enemyID) {
-		return fmt.Errorf("Enemy %q cannot reach player %q", enemyID, playerID)
+	var enemy *world.NPC
+	for _, e := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(e.ID, enemyID) {
+			enemy = e
+			break
+		}
+	}
+	if enemy == nil {
+		return fmt.Errorf("Invalid attack target %q", enemyID)
 	}
 
 	// Calculate and apply damage

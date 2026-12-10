@@ -22,8 +22,8 @@ func NewGame(w *world.World) *Game {
 
 // Find item ID from item name
 func (g *Game) FindItem(target string) (string, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Check if target is a valid item ID
 	if _, ok := g.World.Items[target]; ok {
@@ -40,8 +40,8 @@ func (g *Game) FindItem(target string) (string, error) {
 
 // Find NPC ID from NPC name
 func (g *Game) FindNPC(target string) (string, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Check if target is a valid NPC ID
 	if _, ok := g.World.NPCs[target]; ok {

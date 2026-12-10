@@ -173,8 +173,8 @@ func (g *Game) UseItem(playerID, itemID string) error {
 }
 
 func (g *Game) ListInventory(playerID string) ([]string, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Find player
 	player, ok := g.Players[playerID]

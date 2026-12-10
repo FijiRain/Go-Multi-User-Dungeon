@@ -46,8 +46,8 @@ func (g *Game) MovePlayer(playerID, target string) error {
 }
 
 func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	player, ok := g.Players[playerID]
 	if !ok {

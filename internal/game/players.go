@@ -29,8 +29,8 @@ func (g *Game) RemovePlayer(playerID string) {
 }
 
 func (g *Game) GetLocalPlayers(roomID string) []*world.Player {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	var present []*world.Player
 	for _, p := range g.Players {
@@ -57,8 +57,8 @@ func (g *Game) calculateStats(p *world.Player) {
 }
 
 func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
@@ -70,7 +70,7 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	var pStatus string
 	percentageHP := (player.CurrentHP * 100) / player.MaxHP
 	switch {
-	case percentageHP == 0:
+	case player.CurrentHP == 0:
 		pStatus = "Dead"
 	case percentageHP <= 25:
 		pStatus = "Dying"

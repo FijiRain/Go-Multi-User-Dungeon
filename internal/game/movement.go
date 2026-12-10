@@ -2,19 +2,27 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"tap/internal/world"
 )
+
+func ChangePlayerLocation(player *world.Player, destination *world.Room) {
+	player.CurrentRoomID = destination.ID
+	if destination.SafeZone {
+		player.LastSafeRoomID = destination.ID
+	}
+}
 
 func (g *Game) MovePlayer(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	p, ok := g.Players[playerID]
+	player, ok := g.Players[playerID]
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
-	currentRoom := g.World.Rooms[p.CurrentRoomID]
+	currentRoom := g.World.Rooms[player.CurrentRoomID]
 
 	exit, ok := currentRoom.Exits[strings.ToLower(target)]
 	if !ok {
@@ -22,8 +30,8 @@ func (g *Game) MovePlayer(playerID, target string) error {
 		for _, candidate := range currentRoom.Exits {
 			destRoom := g.World.Rooms[candidate.DestinationID]
 			matches := (strings.EqualFold(candidate.DestinationID, target) ||
-						strings.EqualFold(candidate.Name, target)  ||
-						strings.EqualFold(destRoom.Name, target))
+				strings.EqualFold(candidate.Name, target) ||
+				strings.EqualFold(destRoom.Name, target))
 			if matches {
 				exit = candidate
 				ok = true
@@ -34,13 +42,12 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	if !ok {
 		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, target)
 	}
-
-	// Move the player
-	targetRoomID := exit.DestinationID
-	p.CurrentRoomID = targetRoomID
-	if g.World.Rooms[targetRoomID].SafeZone {
-		p.LastSafeRoomID = targetRoomID
+	// Check if player is in combat
+	if player.ActiveEncounter != nil {
+		return fmt.Errorf("Player %q cannot move while in combat", playerID)
 	}
+	// Move the player
+	ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
 
 	return nil
 }
@@ -60,7 +67,6 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	if !ok {
 		return nil, fmt.Errorf("Room %q not found", roomID)
 	}
-
 	// Get room exit directions
 	exits := make(map[string]string, len(room.Exits))
 	for dir, path := range room.Exits {
@@ -73,10 +79,28 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 			players = append(players, p.Name)
 		}
 	}
+	// Get present friendly NPCs and living enemies
+	roomNPCs := []string{}
+	for _, NPCID := range room.NPCIDs {
+		NPC := g.World.NPCs[NPCID]
+		if player.IsNPCAlive(NPC) {
+			roomNPCs = append(roomNPCs, NPCID)
+		}
+	}
+	// Get enemies from player encounter (without duplicating)
+	if player.ActiveEncounter != nil {
+		for _, enemy := range player.ActiveEncounter.Enemies {
+			if !slices.Contains(roomNPCs, enemy.ID) {
+				roomNPCs = append(roomNPCs, enemy.ID)
+			}
+		}
+	}
+	// Get item list
+	roomItems := slices.Clone(room.ItemIDs)
 
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
-	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: room.ItemIDs, NPCs: room.NPCIDs}
+	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}
 
 	return &roomInfo, nil
 }

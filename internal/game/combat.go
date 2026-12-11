@@ -1,29 +1,13 @@
 package game
 
 import (
+	"errors"
 	"fmt"
+	"math/rand"
 	"slices"
 	"strings"
-	"math/rand"
 	"tap/internal/world"
 )
-
-// Finds player and enemy instances from their IDs and makes sure they are both in an encounter together
-func (g *Game) findEncounterEnemy(playerID, enemyID string) (*world.Player, *world.NPC, error) {
-	player, ok := g.Players[playerID]
-	if !ok {
-		return nil, nil, fmt.Errorf("Player %q not found", playerID)
-	}
-	if player.ActiveEncounter == nil {
-		return nil, nil, fmt.Errorf("Player %q is not in combat", playerID)
-	}
-	for _, e := range player.ActiveEncounter.Enemies {
-		if strings.EqualFold(e.ID, enemyID) {
-			return player, e, nil
-		}
-	}
-	return nil, nil, fmt.Errorf("Enemy %q not found in encounter", enemyID)
-}
 
 func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	const damageScale = 20
@@ -43,10 +27,23 @@ func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	// Validate encounter
-	player, target, err := g.findEncounterEnemy(playerID, targetID)
-	if err != nil {
-		return err
+	// Find player and target in active encounter
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	var target *world.NPC
+	for _, e := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(e.ID, targetID) {
+			target = e
+			break
+		}
+	}
+	if target == nil {
+		return fmt.Errorf("Enemy %q not found in encounter", targetID)
 	}
 	// Calculate and apply damage
 	damage := CalculateDamage(player.EntityStats, target.EntityStats)
@@ -73,20 +70,73 @@ func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 	return nil
 }
 
-func (g *Game) SimulateEnemyAttack(playerID, enemyID string) error {
+func (g *Game) ApplyPlayerBlock(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
+	// Find the player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Verify that the player is in combat
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	player.ActiveEncounter.PlayerDefending = true
+
+	return nil
+}
+
+func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
 	// Validate encounter
-	player, enemy, err := g.findEncounterEnemy(playerID, enemyID)
-	if err != nil {
-		return err
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", player.ID)
 	}
 	// Calculate and apply damage
 	damage := CalculateDamage(enemy.EntityStats, player.EntityStats)
+	if player.ActiveEncounter.PlayerDefending {
+		damage = max(1, damage / 2)
+	}
 	playerDied := player.TakeDamage(damage)
 	if playerDied {
 		player.Respawn()
+	}
+
+	return nil
+}
+
+func (g *Game) RunEnemyTurn(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find the player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Verify that the player is in combat
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+
+	// Simulate each enemy's turn
+	errs := []error{}
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		if err := g.simulateEnemyAttack(player, enemy); err != nil {
+			errs = append(errs, err)
+		}
+		if player.ActiveEncounter == nil {
+			break
+		}
+	}
+	// Remove player block
+	if player.ActiveEncounter != nil && player.ActiveEncounter.PlayerDefending {
+		player.ActiveEncounter.PlayerDefending = false
+	}
+	// Return any errors that may have occurred during enemy turn
+	if len(errs) != 0 {
+		return errors.Join(errs...)
 	}
 
 	return nil
@@ -133,7 +183,6 @@ func (g *Game) StartEncounter(playerID string, enemyIDs []string, destination st
 				clone.Attackers = append(clone.Attackers, player)
 			}
 		}
-		
 	}
 	if len(encounter.Enemies) == 0 {
 		return fmt.Errorf("No living enemies present")

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net"
 	"os"
 	"sync"
@@ -13,7 +14,7 @@ type Server struct {
 	allClients map[net.Conn]*Client // Sinon le dict n'a qu'une copie de la struct
 	mu         sync.Mutex
 	game       *game.Game
-	GlobChat   chan string
+	chatStream chan Chat
 }
 
 func main() {
@@ -51,8 +52,9 @@ func main() {
 		s.allClients[con] = client
 		s.mu.Unlock()
 		go s.clientConnection(client)
-		// gmsg := <-s.GlobChat
-		// fmt.Printf("Test: %s\n", gmsg)
-		// close(s.GlobChat)
+		go func(){
+			fmt.Printf()
+		}()
+
 	}
 }

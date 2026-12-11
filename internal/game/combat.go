@@ -9,6 +9,11 @@ import (
 	"tap/internal/world"
 )
 
+// TODO: 
+// Update encounters to use GROUPs of players instead of individual players
+// Implement resolveNPCReference (like resolveItemReference in inventory.go)
+
+
 func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	const damageScale = 20
 
@@ -21,71 +26,6 @@ func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	damageDealt := (attackDamage * damageScale) / (damageScale + defenderStats.Defense)
 
 	return max(1, damageDealt)
-}
-
-func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find player and target in active encounter
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
-	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
-	}
-	var target *world.NPC
-	for _, e := range player.ActiveEncounter.Enemies {
-		if strings.EqualFold(e.ID, targetID) {
-			target = e
-			break
-		}
-	}
-	if target == nil {
-		return fmt.Errorf("Enemy %q not found in encounter", targetID)
-	}
-	// Calculate and apply damage
-	damage := CalculateDamage(player.EntityStats, target.EntityStats)
-	targetDied := target.TakeDamage(player, damage)
-	if targetDied {
-		// Update player encounters
-		for _, p := range target.Attackers {
-			if p.ActiveEncounter == nil {
-				continue
-			}
-			i := slices.Index(p.ActiveEncounter.Enemies, target)
-			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i + 1)
-			// Check if the encounter is over
-			if len(p.ActiveEncounter.Enemies) == 0 {
-				if destID := p.ActiveEncounter.DestinationID; destID != "" {
-					ChangePlayerLocation(p, g.World.Rooms[destID])
-				}
-				p.ActiveEncounter = nil
-			}
-		}
-		// Set the target as dead
-		target.PlayDead()
-	}
-	return nil
-}
-
-func (g *Game) ApplyPlayerBlock(playerID string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find the player
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
-	// Verify that the player is in combat
-	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
-	}
-	player.ActiveEncounter.PlayerDefending = true
-
-	return nil
 }
 
 func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
@@ -191,3 +131,105 @@ func (g *Game) StartEncounter(playerID string, enemyIDs []string, destination st
 
 	return nil
 }
+
+func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player and target in active encounter
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	var target *world.NPC
+	for _, e := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(e.ID, targetID) {
+			target = e
+			break
+		}
+	}
+	if target == nil {
+		return fmt.Errorf("Enemy %q not found in encounter", targetID)
+	}
+	// Calculate and apply damage
+	damage := CalculateDamage(player.EntityStats, target.EntityStats)
+	targetDied := target.TakeDamage(player, damage)
+	if targetDied {
+		// Update player encounters
+		for _, p := range target.Attackers {
+			if p.ActiveEncounter == nil {
+				continue
+			}
+			i := slices.Index(p.ActiveEncounter.Enemies, target)
+			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i + 1)
+			// Check if the encounter is over
+			if len(p.ActiveEncounter.Enemies) == 0 {
+				if destID := p.ActiveEncounter.DestinationID; destID != "" {
+					ChangePlayerLocation(p, g.World.Rooms[destID])
+				}
+				p.ActiveEncounter = nil
+			}
+		}
+		// Set the target as dead
+		target.PlayDead()
+	}
+	return nil
+}
+
+func (g *Game) ApplyPlayerBlock(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find the player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Verify that the player is in combat
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	player.ActiveEncounter.PlayerDefending = true
+
+	return nil
+}
+
+func (g *Game) PlayerFleeAttempt(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find the player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Verify that the player is in combat
+	if player.ActiveEncounter == nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	// Random chance for player to succeed in fleeing (50%)
+	if r := rand.Intn(100); r < 50 {
+		return fmt.Errorf("Player %q failed to escape combat", playerID)
+	}
+	// If successful, player flees in random direction
+	var fleeDirection string
+	switch r := rand.Intn(4); r {
+	case 0:
+		fleeDirection = "north"
+	case 1:
+		fleeDirection = "east"
+	case 2:
+		fleeDirection = "south"
+	default:
+		fleeDirection = "west"
+	}
+	// Move the player
+	destinationRoom := g.World.Rooms[g.World.Rooms[player.CurrentRoomID].Exits[fleeDirection].DestinationID]
+	ChangePlayerLocation(player, destinationRoom)
+
+	return nil
+}
+ 

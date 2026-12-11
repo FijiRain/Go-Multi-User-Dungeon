@@ -25,11 +25,11 @@ type NPC struct {
 
 	EntityStats
 
-	DropID      string
-	ShopItemIDs []string
+	DropID       string
+	ShopItemIDs  []string
 
-	Attackers []*Player `json:"-"`
-	RespawnTime int
+	Attackers    []*Player `json:"-"`
+	RespawnTime  int
 }
 
 func (n *NPC) TakeDamage(player *Player, damage int) bool {

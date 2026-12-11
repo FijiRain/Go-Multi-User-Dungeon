@@ -4,7 +4,7 @@ type QuestTarget struct {
 	ID string
 	Count int
 }
-	
+
 type QuestDialogue struct {
 	Available string
 	Ongoing string

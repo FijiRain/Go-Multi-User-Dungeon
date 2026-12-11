@@ -24,6 +24,18 @@ func printLaunching() {
 	fmt.Println()
 }
 
-func (c *Client) clientSend(flag string, msg string){
+func (c *Client) logAndClient(flag string, msg string){
+	switch flag{
+	case "ok":
+		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "OK", msg)
+		if msg != ""{
+			fmt.Fprintf(c.clientCon, "OK %s\n", msg)
+		} else {
+			fmt.Fprintf(c.clientCon, "OK\n")
+		}
 
+	default:
+		ErrLogger.Warn("server response", "ip", c.clientCon.RemoteAddr().String(), "WARN", msg)
+		fmt.Fprintf(c.clientCon, "ERR %s\n", msg)
+	}
 }

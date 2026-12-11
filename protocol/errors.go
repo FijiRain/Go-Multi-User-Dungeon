@@ -8,6 +8,7 @@ import (
 var (
 	ErrInvalidUTF8      = errors.New("Invalid UTF-8 format")
 	ErrOnlySpaces       = errors.New("Empty line")
+	ErrScope			= errors.New("Invalid Scope - Scopes: GLOBAL, GROUP, ROOM")
 	ErrNameInUse        = errors.New("201 NAME_IN_USE")
 	ErrNoExit        	= errors.New("301 NO_EXIT")
 	ErrNotInGroup		= errors.New("401 NOT_IN_GROUP")

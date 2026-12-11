@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"errors"
-	"fmt"
 	"io"
 	"net"
 	"tap/protocol"
@@ -63,14 +62,14 @@ func (s *Server) clientConnection(client *Client) {
 		action, msg, parseErr := protocol.ParseLine(string(line))
 		if parseErr != nil {
 			ErrLogger.Warn("invalid line", "ip", client.clientCon.RemoteAddr().String(), "player", player, "error", parseErr)
-			fmt.Fprintf(client.clientCon, "%v\n", parseErr)
+			client.logAndClient("err", parseErr.Error())
 			continue
 		}
 		InfLogger.Info("command received", "ip", client.clientCon.RemoteAddr().String(), "player", player, "action", action, "args", msg)
 
 		cmd_err := s.dispatcher(action, msg, client)
 		if cmd_err != nil {
-			fmt.Fprintf(client.clientCon, "%v\n", cmd_err)
+			client.logAndClient("err", cmd_err.Error())
 		}
 		if client.state == T {
 			return

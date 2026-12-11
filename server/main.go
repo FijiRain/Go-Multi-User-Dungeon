@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"net"
 	"os"
 	"sync"
@@ -14,6 +13,7 @@ type Server struct {
 	allClients map[net.Conn]*Client // Sinon le dict n'a qu'une copie de la struct
 	mu         sync.Mutex
 	game       *game.Game
+	GlobChat   chan string
 }
 
 func main() {
@@ -44,13 +44,15 @@ func main() {
 			ErrLogger.Error("accept failed", "error", err) // eventuellement erreur 900 si trop de joueur dans serveur?
 			continue
 		}
-
 		client := &Client{state: C, clientCon: con}
-		fmt.Fprint(con, "OK hello proto=1\n")
+		client.logAndClient("ok", "hello proto=1")
+
 		s.mu.Lock()
 		s.allClients[con] = client
 		s.mu.Unlock()
-
 		go s.clientConnection(client)
+		// gmsg := <-s.GlobChat
+		// fmt.Printf("Test: %s\n", gmsg)
+		// close(s.GlobChat)
 	}
 }

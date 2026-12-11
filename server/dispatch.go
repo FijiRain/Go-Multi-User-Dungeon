@@ -23,16 +23,16 @@ func (s *Server) login(msg string, client *Client) error {
 		InfLogger.Info("client authenticated", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		player := world.CreatePlayer(client.pseudo, client.pseudo, s.game.World.StartRoomID)
 		s.game.AddPlayer(player)
-		fmt.Fprint(client.clientCon, "OK connected\n")
+		client.logAndClient("ok", "connected")
 	} else {
-		fmt.Fprint(client.clientCon, "ERR Please login with a pseudo\n")
+		client.logAndClient("err", "Please login with a pseudo")
 	}
 	return nil
 }
 
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	if action == "QUIT" {
-		fmt.Fprintf(client.clientCon, "OK bye\n")
+		client.logAndClient("ok", "bye")
 		s.mu.Lock()
 		client.state = T
 		s.mu.Unlock()
@@ -46,7 +46,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		} else {
-			fmt.Fprintf(client.clientCon, "ERR Please login first\n")
+			client.logAndClient("err", "Please login first")
 			return nil
 		}
 	}
@@ -62,62 +62,65 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 		}
 		s.mu.Unlock()
-		fmt.Fprintf(client.clientCon, "OK players=%d\n", count)
+		client.logAndClient("ok", fmt.Sprintf("players=%d", count))
 		return nil
 
 	case "LOOK":
 		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
 		if err != nil {
-			fmt.Fprintf(client.clientCon, "ERR %v\n", err)
+			client.logAndClient("err", err.Error())
 			return nil
 		}
 		data, err := json.Marshal(info)
 		if err != nil {
-			fmt.Fprintf(client.clientCon, "ERR %v\n", err)
+			client.logAndClient("err", err.Error())
 			return nil
 		}
-		fmt.Fprintf(client.clientCon, "OK %s\n", data) // degueulasse mais pas le choix pour RFC
+		client.logAndClient("ok", string(data)) // degueulasse mais pas le choix pour RFC
 
 	case "MOVE":
 		dirs := []string{"north", "south", "east", "west"}
 		curDir := strings.ToLower(msg)
 		if msg == "" {
-			fmt.Fprint(client.clientCon, "ERR Precise a direction\n")
+			client.logAndClient("err", "Precise a direction")
 			return nil
 		} else if !slices.Contains(dirs, curDir) {
-			fmt.Fprint(client.clientCon, "ERR Unknown direction\n")
+			client.logAndClient("err", "Unknown direction")
 			return nil
 		} else {
 			err := s.game.MovePlayer(client.pseudo, curDir)
 			if err != nil {
-				fmt.Fprintf(client.clientCon, "ERR %v\n", err) // Attention, erreur pas a la norme RFC
+				client.logAndClient("err", err.Error()) // Attention, erreur pas a la norme RFC
 				return nil
 			}
 		}
 		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
 		if err != nil {
-			fmt.Fprintf(client.clientCon, "ERR %v\n", err)
+			client.logAndClient("err", err.Error())
 			return nil
 		}
-		fmt.Fprintf(client.clientCon, "OK room=%v\n", info.Room.ID)
+		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
 
-	case "INFO":
-		fmt.Fprintln(client.clientCon, "TODO")
+	case "CHAT":
+		// verifier si msg n'est pas un mot interdit
+		// defer close(s.GlobChat)
+		// s.GlobChat <- msg
+		client.logAndClient("ok", "TODO")
 
 	case "TAKE":
-		fmt.Fprintln(client.clientCon, "TODO")
+		client.logAndClient("ok", "TODO")
 
 	case "DROP":
-		fmt.Fprintln(client.clientCon, "TODO")
+		client.logAndClient("ok", "TODO")
 
 	case "INVENTORY":
-		fmt.Fprintln(client.clientCon, "TODO")
+		client.logAndClient("ok", "TODO")
 
 	case "PENIS":
-		fmt.Fprintln(client.clientCon, "ERR haha c'est malin ca")
+		client.logAndClient("err", "haha c'est malin ca")
 
 	default:
-		fmt.Fprintln(client.clientCon, "ERR Unknown command")
+		client.logAndClient("err", "Unknown command")
 	}
 	return nil
 }

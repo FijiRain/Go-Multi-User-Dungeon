@@ -59,8 +59,9 @@ type RFCPlayerStatus struct {
 }
 
 type Encounter struct {
-	Enemies       []*NPC
-	DestinationID string
+	Enemies         []*NPC
+	DestinationID   string
+	PlayerDefending bool
 }
 
 type Player struct {

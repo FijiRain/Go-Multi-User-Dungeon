@@ -52,7 +52,6 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	}
 
 	switch action {
-
 	case "WHO":
 		count := 0
 		s.mu.Lock()
@@ -76,7 +75,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			client.logAndClient("err", err.Error())
 			return nil
 		}
-		client.logAndClient("ok", string(data)) // degueulasse mais pas le choix pour RFC
+		client.logAndClient("ok", string(data))
 
 	case "MOVE":
 		dirs := []string{"north", "south", "east", "west"}
@@ -102,10 +101,12 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
 
 	case "CHAT":
-		// verifier si msg n'est pas un mot interdit
-		// defer close(s.GlobChat)
-		// s.GlobChat <- msg
-		client.logAndClient("ok", "TODO")
+		err := s.chatDiffusion(client, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", "")
 
 	case "TAKE":
 		client.logAndClient("ok", "TODO")

@@ -11,7 +11,7 @@ import (
 // Useful to pass args to function
 type Server struct {
 	allClients map[net.Conn]*Client // Sinon le dict n'a qu'une copie de la struct
-	mu         sync.Mutex
+	mu         sync.RWMutex
 	game       *game.Game
 	chatStream chan Chat
 }

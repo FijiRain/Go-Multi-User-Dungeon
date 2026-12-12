@@ -5,44 +5,49 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.guild_receptionist": {
       "ID": "npc.guild_receptionist",
       "Name": "Guild Receptionist (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.main_1_magical_forest",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.goblin_hater": {
       "ID": "npc.goblin_hater",
       "Name": "Goblin Hater (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.goblin_ears",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 30,
       "CurrentHP": 30,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.potion_brewer": {
       "ID": "npc.potion_brewer",
@@ -50,8 +55,8 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
@@ -61,7 +66,8 @@
         "item.minor_healing_potion",
         "item.healing_potion",
         "item.greater_healing_potion"
-      ]
+      ],
+      "RespawnTime": 0
     },
     "npc.bladesmith": {
       "ID": "npc.bladesmith",
@@ -69,8 +75,8 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 30,
       "CurrentHP": 30,
       "Attack": 0,
@@ -79,7 +85,8 @@
       "ShopItemIDs": [
         "item.iron_shortsword",
         "item.tempered_steel_sword"
-      ]
+      ],
+      "RespawnTime": 0
     },
     "npc.armorer": {
       "ID": "npc.armorer",
@@ -87,8 +94,8 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 30,
       "CurrentHP": 30,
       "Attack": 0,
@@ -97,7 +104,8 @@
       "ShopItemIDs": [
         "item.travelers_tunic",
         "item.wayfarers_garb"
-      ]
+      ],
+      "RespawnTime": 0
     },
     "npc.bow_maker": {
       "ID": "npc.bow_maker",
@@ -105,8 +113,8 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 25,
       "CurrentHP": 25,
       "Attack": 0,
@@ -115,7 +123,8 @@
       "ShopItemIDs": [
         "item.maple_shortbow",
         "item.recurve_hunting_bow"
-      ]
+      ],
+      "RespawnTime": 0
     },
     "npc.wizard": {
       "ID": "npc.wizard",
@@ -123,8 +132,8 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
@@ -133,7 +142,8 @@
       "ShopItemIDs": [
         "item.oak_staff",
         "item.runed_willow_staff"
-      ]
+      ],
+      "RespawnTime": 0
     },
     "npc.innkeeper": {
       "ID": "npc.innkeeper",
@@ -141,29 +151,32 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.barkeep": {
       "ID": "npc.barkeep",
       "Name": "Barkeep (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.barkeep_shady_merchant",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 25,
       "CurrentHP": 25,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.drunkard": {
       "ID": "npc.drunkard",
@@ -171,14 +184,15 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 15,
       "CurrentHP": 15,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.shady_merchant": {
       "ID": "npc.shady_merchant",
@@ -186,8 +200,8 @@
       "Description": "TBD",
       "Behavior": "neutral",
       "IsMerchant": true,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 40,
       "CurrentHP": 40,
       "Attack": 8,
@@ -195,7 +209,8 @@
       "DropID": "",
       "ShopItemIDs": [
         "item.heeling_potion"
-      ]
+      ],
+      "RespawnTime": 180
     },
     "npc.north_gate_guard": {
       "ID": "npc.north_gate_guard",
@@ -203,14 +218,15 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 50,
       "CurrentHP": 50,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.east_gate_guard": {
       "ID": "npc.east_gate_guard",
@@ -218,14 +234,15 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 50,
       "CurrentHP": 50,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.village_innkeeper": {
       "ID": "npc.village_innkeeper",
@@ -233,29 +250,32 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.troll_quest_villager": {
       "ID": "npc.troll_quest_villager",
       "Name": "Villager (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.hunt_cave_troll",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 20,
       "CurrentHP": 20,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.troll": {
       "ID": "npc.troll",
@@ -263,14 +283,15 @@
       "Description": "TBD",
       "Behavior": "hostile",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 80,
       "CurrentHP": 80,
       "Attack": 14,
       "Defense": 6,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 180
     },
     "npc.goblin": {
       "ID": "npc.goblin",
@@ -278,14 +299,15 @@
       "Description": "TBD",
       "Behavior": "hostile",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 30,
       "CurrentHP": 30,
       "Attack": 7,
       "Defense": 2,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 60
     },
     "npc.shack_old_man": {
       "ID": "npc.shack_old_man",
@@ -293,14 +315,15 @@
       "Description": "TBD",
       "Behavior": "friendly",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 15,
       "CurrentHP": 15,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.ruined_wall_enemy": {
       "ID": "npc.ruined_wall_enemy",
@@ -308,29 +331,32 @@
       "Description": "TBD",
       "Behavior": "hostile",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 50,
       "CurrentHP": 50,
       "Attack": 12,
       "Defense": 5,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 60
     },
     "npc.ent_elder_tbd": {
       "ID": "npc.ent_elder_tbd",
       "Name": "Ent Elder (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.ent_village",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 50,
       "CurrentHP": 50,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.ancient_automaton_tbd": {
       "ID": "npc.ancient_automaton_tbd",
@@ -338,14 +364,15 @@
       "Description": "TBD",
       "Behavior": "hostile",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": true,
+      "Dialogue": {},
       "MaxHP": 150,
       "CurrentHP": 150,
       "Attack": 25,
       "Defense": 12,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 300
     },
     "npc.final_boss_tbd": {
       "ID": "npc.final_boss_tbd",
@@ -353,29 +380,32 @@
       "Description": "TBD",
       "Behavior": "hostile",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": true,
+      "Dialogue": {},
       "MaxHP": 250,
       "CurrentHP": 250,
       "Attack": 35,
       "Defense": 15,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 300
     },
     "npc.forest_hunter_tbd": {
       "ID": "npc.forest_hunter_tbd",
       "Name": "Forest Hunter (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
+      "QuestID": "quest.forest_hunting",
       "IsMerchant": false,
-      "IsQuestGiver": true,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 40,
       "CurrentHP": 40,
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 0
     },
     "npc.forest_animal_tbd": {
       "ID": "npc.forest_animal_tbd",
@@ -383,13 +413,14 @@
       "Description": "TBD",
       "Behavior": "neutral",
       "IsMerchant": false,
-      "IsQuestGiver": false,
-      "Dialogue": [],
+      "IsBoss": false,
+      "Dialogue": {},
       "MaxHP": 25,
       "CurrentHP": 25,
       "Attack": 5,
       "Defense": 2,
       "DropID": "",
-      "ShopItemIDs": []
+      "ShopItemIDs": [],
+      "RespawnTime": 60
     }
 }

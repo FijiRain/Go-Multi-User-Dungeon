@@ -70,27 +70,33 @@
    - *(Optional / low-priority mechanic idea)*: Monsters from the corruption could eventually overrun the Main City if players don't kill them.
 
 ## Gameplay Systems (World-Relevant)
-- **Data Format:** Static world split across 4 JSON files in `data/`, using keys that match the Go structs in [world.go](file:///wsl.localhost/Ubuntu/home/caelan/TAP/internal/world/world.go):
-  - [rooms.json](file:///wsl.localhost/Ubuntu/home/caelan/TAP/data/rooms.json) (`StartRoom`, `Rooms`)
-  - [items.json](file:///wsl.localhost/Ubuntu/home/caelan/TAP/data/items.json) (`Items`)
-  - [npcs.json](file:///wsl.localhost/Ubuntu/home/caelan/TAP/data/npcs.json) (`NPCs`)
-  - [quests.json](file:///wsl.localhost/Ubuntu/home/caelan/TAP/data/quests.json) (`Quests`)
+- **Data Format:** Static world split across 4 JSON files in `data/`, using keys that match the Go structs in [world.go](../internal/world/world.go):
+  - [rooms.json](../data/rooms.json) (`StartRoom`, `Rooms`)
+  - [items.json](../data/items.json) (`Items`)
+  - [npcs.json](../data/npcs.json) (`NPCs`)
+  - [quests.json](../data/quests.json) (`Quests`)
 - **Exits & Travel Events:** Each exit (`Path`) has `DestinationID`, `Name`, `Activity` (float `0.0`–`1.0`, chance of an event occurring on travel), and `Safety` (float `0.0`–`1.0`, influences whether the event is positive or negative).
 - **Currency & Shops:** The world uses **gold** as currency. Players spend gold to buy items from merchants and to sleep at inns (10 gold per night).
 - **Health & Healing:** There is no passive health regeneration by default. Sleeping at inns (which are dedicated rooms) restores the player to full health (10 gold). Healing potions are expensive compared to inns (e.g., Minor Healing Potion = 50 gold).
 - **Progression:** Purely equipment-based (weapons, armor, trinket).
+- **Combat & Encounters:**
+  - **Unified `Encounter` model:** Both room fights and road ambushes use a per-player `Encounter` (`Enemies`, `PendingDestID`). While an encounter is active, `MOVE` is blocked (players must win or `FLEE`) and `STATUS` reports combat.
+  - **Instanced enemies vs. shared bosses:** Regular room enemies are cloned per player so players can't steal kills/loot or aggro neutral NPCs for bystanders; bosses point to the shared world NPC instance so groups can fight them together.
+  - **Road ambushes:** Triggered on `MOVE` via `Path.Activity`/`Path.Safety`; `PendingDestID` stores the target room while the player stays in the source room. Winning moves the player to `PendingDestID`; fleeing clears the encounter and leaves them in the source room.
+  - **Damage formula:** `attack` with `±20%` random variance, scaled by diminishing-returns armor (`damage = max(1, (attack * 20) / (20 + defense))`).
+  - **Death & loot:** Defeated enemies grant their `DropID` directly to the player (preventing loot-stealing). Players reaching `0 HP` clear their encounter and respawn at `LastSafeRoomID` with 50% `MaxHP`.
 
 ## Factions & NPCs
 - **NPC Schema (`data/npcs.json`):**
   - `Behavior`: `"friendly"` | `"neutral"` | `"hostile"`
-  - Role flags: `IsMerchant` (bool), `IsQuestGiver` (bool)
+  - Role flags: `IsMerchant` (bool), `IsQuestGiver` (bool), `IsBoss` (bool)
   - Combat & loot (on all NPCs): `Stats` (`MaxHP`, `CurrentHP`, `Attack`, `Defense`), `DropID` (at most one item ID string, always drops when defeated; `""` if none)
   - Merchants store their stock list directly on the NPC (`ShopItemIDs`: array of item IDs).
   - Plus `ID`, `Name`, `Description`, `Dialogue`.
 - **Zone 1 - Main City NPCs (14 total):**
   - **City Square:** Greeter (welcomes summoned outsiders by the Ancient City monument, points to Guild Hall).
   - **Guild Hall:** Guild Receptionist (main quest), Goblin Hater (repeatable quest: submit goblin ears for gold).
-  - **Market:** Potion Brewer (Stock potions), Bladesmith (Stock/Custom swords), Armorer (Stock/Custom armor), Bow Maker (Stock/Custom bows), Wizard (Stock/Custom staves).
+  - **Market:** Potion Brewer (Common potions), Bladesmith (Common/Premium swords), Armorer (Common/Premium armor), Bow Maker (Common/Premium bows), Wizard (Common/Premium staves).
   - **Inn:** Innkeeper (10g full heal).
   - **Tavern:** Barkeep (quest-giver), Drunk Old Man (insults the player).
   - **Alleys:** Shady Merchant (`neutral`; sells "Heeling Potion" for 25g; attacking him turns him `hostile`, killing him drops an item related to the Barkeep's quest).
@@ -99,27 +105,27 @@
 ## Items
 - **Item Schema (`data/items.json`):**
   - `Type`: `"weapon"` | `"armor"` | `"trinket"` | `"consumable"` | `"quest"` | `"misc"` | `"?"`
-  - `Quality`: `"Stock"` | `"Custom"` | `"Special"` | `"Mythical"` (may be left blank `""` for misc/non-tiered items)
+  - `Quality`: `"Common"` | `"Premium"` | `"Special"` | `"Mythical"` (may be left blank `""` for misc/non-tiered items)
   - Equipment rules:
     - `weapon`: modifies `Attack`
     - `armor`: modifies `Defense`
     - `trinket`: can modify any stat; only one can be equipped at a time
   - All items have a `Value` (in gold) and an `Obtainable` boolean flag.
   - **Weapons (10 total):** Only **swords**, **bows**, and **staves** exist.
-    - `Stock`: Iron Shortsword, Maple Shortbow, Oak Staff (~9 Atk, 50g)
-    - `Custom`: Tempered Steel Sword, Recurve Hunting Bow, Runed Willow Staff (~17 Atk, 175g)
+    - `Common`: Iron Shortsword, Maple Shortbow, Oak Staff (~9 Atk, 50g)
+    - `Premium`: Tempered Steel Sword, Recurve Hunting Bow, Runed Willow Staff (~17 Atk, 175g)
     - `Special`: *(Sword TBD)*, *(Bow TBD)*, Starlight Branch (~27–30 Atk, 450g)
     - `Mythical`: Excalibur *(placeholder name; 50 Atk, 1000g)*
   - **Armor (4 total, no Mythical armor):** Class-agnostic outfits.
     - *(Starting)*: Odd Attire (2 Def, 10g)
-    - `Stock`: Traveler's Tunic (4 Def, 50g)
-    - `Custom`: Wayfarer's Garb (9 Def, 175g)
+    - `Common`: Traveler's Tunic (4 Def, 50g)
+    - `Premium`: Wayfarer's Garb (9 Def, 175g)
     - `Special`: Hero's Clothes (20 Def, 500g)
   - **Trinkets (3 total, all `Special`):**
     - Wolf Fang (+15 Attack, 500g)
     - Poor Man's Shield (+20 Defense, 500g)
     - Lion Heart (+50 MaxHP, 500g)
-  - **Consumables (3 potions, all `Stock`):** *(Potion brewers are clearly swindlers — bigger bottles cost more gold per HP!)*
+  - **Consumables (3 potions, all `Common`):** *(Potion brewers are clearly swindlers — bigger bottles cost more gold per HP!)*
     - Minor Healing Potion (+25 HP, 50g)
     - Healing Potion (+50 HP, 125g)
     - Greater Healing Potion (+100 HP, 300g)

@@ -2,7 +2,7 @@
     "item.iron_shortsword": {
       "ID": "item.iron_shortsword",
       "Name": "Iron Shortsword",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 50,
@@ -15,7 +15,7 @@
     "item.maple_shortbow": {
       "ID": "item.maple_shortbow",
       "Name": "Maple Shortbow",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 50,
@@ -28,7 +28,7 @@
     "item.oak_staff": {
       "ID": "item.oak_staff",
       "Name": "Oak Staff",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 50,
@@ -41,7 +41,7 @@
     "item.tempered_steel_sword": {
       "ID": "item.tempered_steel_sword",
       "Name": "Tempered Steel Sword",
-      "Quality": "Custom",
+      "Quality": "Premium",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 175,
@@ -54,7 +54,7 @@
     "item.recurve_hunting_bow": {
       "ID": "item.recurve_hunting_bow",
       "Name": "Recurve Hunting Bow",
-      "Quality": "Custom",
+      "Quality": "Premium",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 175,
@@ -67,7 +67,7 @@
     "item.runed_willow_staff": {
       "ID": "item.runed_willow_staff",
       "Name": "Runed Willow Staff",
-      "Quality": "Custom",
+      "Quality": "Premium",
       "Description": "TBD",
       "Type": "weapon",
       "Value": 175,
@@ -145,7 +145,7 @@
     "item.travelers_tunic": {
       "ID": "item.travelers_tunic",
       "Name": "Traveler's Tunic",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "armor",
       "Value": 50,
@@ -158,7 +158,7 @@
     "item.wayfarers_garb": {
       "ID": "item.wayfarers_garb",
       "Name": "Wayfarer's Garb",
-      "Quality": "Custom",
+      "Quality": "Premium",
       "Description": "TBD",
       "Type": "armor",
       "Value": 175,
@@ -223,7 +223,7 @@
     "item.minor_healing_potion": {
       "ID": "item.minor_healing_potion",
       "Name": "Minor Healing Potion",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "consumable",
       "Value": 50,
@@ -236,7 +236,7 @@
     "item.healing_potion": {
       "ID": "item.healing_potion",
       "Name": "Healing Potion",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "consumable",
       "Value": 125,
@@ -249,7 +249,7 @@
     "item.greater_healing_potion": {
       "ID": "item.greater_healing_potion",
       "Name": "Greater Healing Potion",
-      "Quality": "Stock",
+      "Quality": "Common",
       "Description": "TBD",
       "Type": "consumable",
       "Value": 300,

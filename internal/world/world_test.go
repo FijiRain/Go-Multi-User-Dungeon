@@ -84,11 +84,11 @@ func validWorld() *World {
 		},
 		NPCs: map[string]*NPC{
 			"npc.guide": {
-				ID:           "npc.guide",
-				Name:         "Guide",
-				Behavior:     "friendly",
-				IsQuestGiver: true,
-				MaxHP: 20,
+				ID:        "npc.guide",
+				Name:      "Guide",
+				Behavior:  "friendly",
+				QuestID:   "quest.explore",
+				MaxHP:     20,
 				CurrentHP: 20,
 			},
 			"npc.merchant": {
@@ -97,17 +97,17 @@ func validWorld() *World {
 				Behavior:    "friendly",
 				IsMerchant:  true,
 				ShopItemIDs: []string{"item.potion"},
-				MaxHP: 20,
-				CurrentHP: 20,
+				MaxHP:       20,
+				CurrentHP:   20,
 			},
 			"npc.goblin": {
-				ID:       "npc.goblin",
-				Name:     "Goblin",
-				Behavior: "hostile",
-				MaxHP: 30,
+				ID:        "npc.goblin",
+				Name:      "Goblin",
+				Behavior:  "hostile",
+				MaxHP:     30,
 				CurrentHP: 30,
-				Attack: 5,
-				Defense: 2,
+				Attack:    5,
+				Defense:   2,
 			},
 		},
 		Items: map[string]*Item{
@@ -356,15 +356,22 @@ func TestValidateNPCs(t *testing.T) {
 			name: "quest giver with no quest referencing it",
 			mutate: func(w *World) {
 				w.NPCs["npc.unused_giver"] = &NPC{
-					ID:           "npc.unused_giver",
-					Name:         "Unused Giver",
-					Behavior:     "friendly",
-					IsQuestGiver: true,
-					MaxHP: 10,
+					ID:        "npc.unused_giver",
+					Name:      "Unused Giver",
+					Behavior:  "friendly",
+					QuestID:   "quest.unused",
+					MaxHP:     10,
 					CurrentHP: 10,
 				}
 			},
-			wantErr: "no quest references it",
+			wantErr: "undefined QuestID",
+		},
+		{
+			name: "quest giver has empty QuestID",
+			mutate: func(w *World) {
+				w.NPCs["npc.guide"].QuestID = ""
+			},
+			wantErr: "empty QuestID",
 		},
 	}
 
@@ -478,11 +485,11 @@ func TestValidateQuests(t *testing.T) {
 			wantErr: "Undefined quest giver",
 		},
 		{
-			name: "quest giver has IsQuestGiver false",
+			name: "quest giver has empty QuestID",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].IsQuestGiver = false
+				w.NPCs["npc.guide"].QuestID = ""
 			},
-			wantErr: "IsQuestGiver set to false",
+			wantErr: "empty QuestID",
 		},
 		{
 			name: "invalid Target.Count",

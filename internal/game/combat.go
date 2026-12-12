@@ -11,8 +11,21 @@ import (
 
 // TODO: 
 // Update encounters to use GROUPs of players instead of individual players
-// Implement resolveNPCReference (like resolveItemReference in inventory.go)
 
+func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
+	// Check if the input refers to an item ID
+	if NPC, ok := g.World.NPCs[input]; ok {
+		return NPC, true
+	}
+	// Check if the input refers to an NPC Name
+	for _, NPC := range g.World.NPCs {
+		if strings.EqualFold(NPC.Name, input) {
+			return NPC, true
+		}
+	}
+
+	return nil, false
+}
 
 func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
 	const damageScale = 20
@@ -132,7 +145,33 @@ func (g *Game) StartEncounter(playerID string, enemyIDs []string, destination st
 	return nil
 }
 
-func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
+func (g *Game) ResetPlayerCombat(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return fmt.Errorf("Player %q not found", playerID)
+	}
+	// Check that the player is in combat
+	if player.ActiveEncounter != nil {
+		return fmt.Errorf("Player %q is not in combat", playerID)
+	}
+	// Remove player from enemy attackers
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		if i := slices.Index(enemy.Attackers, player); i != -1 {
+			enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+		}
+	}
+	// Reset player encounter
+	player.ActiveEncounter = nil
+
+	return nil
+}
+
+// Player action
+func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -144,26 +183,32 @@ func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 	if player.ActiveEncounter == nil {
 		return fmt.Errorf("Player %q is not in combat", playerID)
 	}
-	var target *world.NPC
+	// Find enemy definition
+	enemyDefinition, ok := g.resolveNPCReference(target)
+	if !ok {
+		return fmt.Errorf("Enemy %q does not exist", target)
+	}
+	// Find enemy in player encounter
+	var enemy *world.NPC
 	for _, e := range player.ActiveEncounter.Enemies {
-		if strings.EqualFold(e.ID, targetID) {
-			target = e
+		if strings.EqualFold(e.ID, enemyDefinition.ID) {
+			enemy = e
 			break
 		}
 	}
-	if target == nil {
-		return fmt.Errorf("Enemy %q not found in encounter", targetID)
+	if enemy == nil {
+		return fmt.Errorf("Enemy %q not found in encounter", target)
 	}
 	// Calculate and apply damage
-	damage := CalculateDamage(player.EntityStats, target.EntityStats)
-	targetDied := target.TakeDamage(player, damage)
-	if targetDied {
+	damage := CalculateDamage(player.EntityStats, enemy.EntityStats)
+	enemyDied := enemy.TakeDamage(player, damage)
+	if enemyDied {
 		// Update player encounters
-		for _, p := range target.Attackers {
+		for _, p := range enemy.Attackers {
 			if p.ActiveEncounter == nil {
 				continue
 			}
-			i := slices.Index(p.ActiveEncounter.Enemies, target)
+			i := slices.Index(p.ActiveEncounter.Enemies, enemy)
 			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i + 1)
 			// Check if the encounter is over
 			if len(p.ActiveEncounter.Enemies) == 0 {
@@ -173,12 +218,13 @@ func (g *Game) SimulatePlayerAttack(playerID, targetID string) error {
 				p.ActiveEncounter = nil
 			}
 		}
-		// Set the target as dead
-		target.PlayDead()
+		// Set the enemy as dead
+		enemy.PlayDead()
 	}
 	return nil
 }
 
+// Player action
 func (g *Game) ApplyPlayerBlock(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -197,6 +243,7 @@ func (g *Game) ApplyPlayerBlock(playerID string) error {
 	return nil
 }
 
+// Player action
 func (g *Game) PlayerFleeAttempt(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -232,4 +279,3 @@ func (g *Game) PlayerFleeAttempt(playerID string) error {
 
 	return nil
 }
- 

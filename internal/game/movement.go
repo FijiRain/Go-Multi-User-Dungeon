@@ -14,6 +14,7 @@ func ChangePlayerLocation(player *world.Player, destination *world.Room) {
 	}
 }
 
+// Player action
 func (g *Game) MovePlayer(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -52,6 +53,7 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	return nil
 }
 
+// Player action
 func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()

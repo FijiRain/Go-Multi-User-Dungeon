@@ -37,6 +37,7 @@ func (g *Game) resolveItemReference(input string) (*world.Item, bool) {
 	return nil, false
 }
 
+// Player action
 func (g *Game) TakeItem(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -57,17 +58,17 @@ func (g *Game) TakeItem(playerID, target string) error {
 	if index == -1 {
 		return fmt.Errorf("Item %q not found in room %q", item.ID, player.CurrentRoomID)
 	}
-
 	// Check that the item is obtainable
 	if !g.World.Items[item.ID].Obtainable {
 		return fmt.Errorf("Item %q cannot be picked up!", item.ID)
 	}
-
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index + 1)
 	player.Inventory[item.ID]++
+
 	return nil
 }
 
+// Player action
 func (g *Game) DropItem(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -93,6 +94,7 @@ func (g *Game) DropItem(playerID, target string) error {
 	return nil
 }
 
+// Player action
 func (g *Game) EquipItem(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -127,13 +129,13 @@ func (g *Game) EquipItem(playerID, target string) error {
 	}
 	// Remove equipped item from inventory
 	removeFromInventory(player, item.ID)
-
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
 
 	return nil
 }
 
+// Player action
 func (g *Game) UnequipItem(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -160,7 +162,6 @@ func (g *Game) UnequipItem(playerID, target string) error {
 			return fmt.Errorf("Item %q not found", target)
 		}
 	}
-
 	// Find item to unequip
 	var slot *string
 	switch input {
@@ -178,13 +179,13 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	}
 	// Unequip the selected item
 	unequipSlot(player, slot)
-
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
 
 	return nil
 }
 
+// Player action
 func (g *Game) UseItem(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -205,7 +206,6 @@ func (g *Game) UseItem(playerID, target string) error {
 	if item.Type != "consumable" {
 		return fmt.Errorf("Item %q is not consumable", item.ID)
 	}
-
 	// Apply item effect and cap health at MaxHP
 	player.CurrentHP = min(player.MaxHP, player.CurrentHP + item.Heal)
 	// Remove the consumed item from player inventory
@@ -214,6 +214,7 @@ func (g *Game) UseItem(playerID, target string) error {
 	return nil
 }
 
+// Player action
 func (g *Game) ListInventory(playerID string) ([]string, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()

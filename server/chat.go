@@ -19,7 +19,7 @@ func (s *Server) chatDispatch(){
 			case "GLOBAL":
 				chat.scope = "GLOBAL"
 				s.mu.Lock()
-				// Distribute msg to all clients if they're authenticated
+				// Distribute msg to all clients only if they're authenticated
 				for _, client := range s.allClients{
 					if client.state == A{
 						client.logAndClient("evt", fmt.Sprintf("GLOBAL CHAT %s %s", chat.sender, chat.text))
@@ -34,7 +34,7 @@ func (s *Server) chatDispatch(){
 	}
 }
 
-func (s *Server) chatDiffusion(c *Client, m string) error{
+func (s *Server) handleChat(c *Client, m string) error{
 	validScopes := []string{"GLOBAL", "GROUP", "ROOM"}
 	scope, msg, _ := strings.Cut(m, " ")
 	scope = strings.ToUpper(scope)

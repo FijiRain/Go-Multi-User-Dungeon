@@ -103,7 +103,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	case "CHAT":
 		err := s.handleChat(client, msg)
-		if err != nil{
+		if err != nil {
 			client.logAndClient("err", err.Error())
 			return nil
 		}

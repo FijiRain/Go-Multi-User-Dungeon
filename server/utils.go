@@ -11,7 +11,6 @@ import (
 var InfLogger = slog.New(slog.NewJSONHandler(os.Stdout, nil))
 var ErrLogger = slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
-
 func printLaunching() {
 	fmt.Println("[LAUNCHING TAP SERVER]")
 	time.Sleep(500 * time.Millisecond)

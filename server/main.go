@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"net"
 	"os"
 	"sync"
@@ -30,7 +29,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	s := &Server{allClients: make(map[net.Conn]*Client), game: game.NewGame(gameWorld)}
+	s := &Server{allClients: make(map[net.Conn]*Client), game: game.NewGame(gameWorld), chatStream: make(chan Chat)}
 
 	l, err := net.Listen("tcp", "localhost:6767")
 	if err != nil {
@@ -39,6 +38,8 @@ func main() {
 	}
 	defer l.Close()
 
+	// Run a goroutine for chat streams
+	go s.chatDispatch()
 	for {
 		con, err := l.Accept() // handshake tcp + accepte les connexions entrantes
 		if err != nil {
@@ -52,9 +53,5 @@ func main() {
 		s.allClients[con] = client
 		s.mu.Unlock()
 		go s.clientConnection(client)
-		go func(){
-			fmt.Printf()
-		}()
-
 	}
 }

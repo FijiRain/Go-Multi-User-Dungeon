@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"tap/internal/world"
 	"tap/internal/game"
+	"tap/internal/world"
 )
 
-func main () {
+func main() {
 	// Load world
 	fmt.Println("Loading world data...")
 	gameWorld, err := world.LoadWorld("data/")
@@ -22,7 +22,7 @@ func main () {
 		fmt.Printf("World validation failed:\n%v\n", err)
 		return
 	}
-	fmt.Println("World is valid!\n")
+	fmt.Println("World is valid!")
 
 	// Display world information
 	fmt.Printf("World Content:\n")

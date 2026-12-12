@@ -3,11 +3,11 @@ package world
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
-	"errors"
 )
 
 func loadJSON(path string, target any) error {

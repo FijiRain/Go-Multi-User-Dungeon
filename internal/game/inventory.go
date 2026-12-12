@@ -19,7 +19,7 @@ func unequipSlot(player *world.Player, slot *string) {
 	}
 	player.Inventory[*slot]++
 	*slot = ""
-	
+
 }
 
 func (g *Game) TakeItem(playerID, itemID string) error {
@@ -43,7 +43,7 @@ func (g *Game) TakeItem(playerID, itemID string) error {
 		return fmt.Errorf("Item %q cannot be picked up!", itemID)
 	}
 
-	location.ItemIDs = slices.Delete(location.ItemIDs, index, index + 1)
+	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[itemID]++
 	return nil
 }
@@ -163,7 +163,7 @@ func (g *Game) UseItem(playerID, itemID string) error {
 	}
 
 	// Apply item effect and cap health at MaxHP
-	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP + item.Heal)
+	player.CurrentHP = min(player.TotalStats(g.World.Items).MaxHP, player.CurrentHP+item.Heal)
 
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, itemID)

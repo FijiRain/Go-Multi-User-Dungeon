@@ -13,6 +13,27 @@ type Chat struct{
 	text string
 }
 
+func (s *Server) chatDispatch(){
+	for chat := range s.chatStream{
+		switch chat.scope{
+			case "GLOBAL":
+				chat.scope = "GLOBAL"
+				s.mu.Lock()
+				// Distribute msg to all clients if they're authenticated
+				for _, client := range s.allClients{
+					if client.state == A{
+						client.logAndClient("evt", fmt.Sprintf("GLOBAL CHAT %s %s", chat.sender, chat.text))
+					}
+				}
+				s.mu.Unlock()
+			case "GROUP":
+				fmt.Println("TODO")
+			case "ROOM":
+				fmt.Println("TODO")
+		}
+	}
+}
+
 func (s *Server) chatDiffusion(c *Client, m string) error{
 	validScopes := []string{"GLOBAL", "GROUP", "ROOM"}
 	scope, msg, _ := strings.Cut(m, " ")
@@ -26,16 +47,11 @@ func (s *Server) chatDiffusion(c *Client, m string) error{
 	}
 	// verifier aussi si msg n'est pas un mot interdit ? = moins rigolo
 
-	chat := Chat()
-	switch scope{
-	case "GLOBAL":
-		defer close(s.chatStream)
-		
-		s <- msg
-	case "GROUP":
-		fmt.Println("TODO")
-	case "ROOM":
-		fmt.Println("TODO")
+	chat := Chat{
+		sender: c.pseudo,
+		text: msg,
+		scope: scope,
 	}
+	s.chatStream <- chat
 	return nil
 }

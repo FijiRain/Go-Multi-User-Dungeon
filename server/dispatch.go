@@ -101,7 +101,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
 
 	case "CHAT":
-		err := s.chatDiffusion(client, msg)
+		err := s.handleChat(client, msg)
 		if err != nil{
 			client.logAndClient("err", err.Error())
 			return nil

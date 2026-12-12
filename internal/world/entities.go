@@ -13,12 +13,14 @@ type EntityStats struct {
 
 type NCPDialogue struct {
 	Default         string
-	BoughtItem      string
-	SoldItem        string
+
 	QuestAvailable  string
 	QuestOngoing    string
 	QuestSubmit     string
 	QuestComplete   string
+
+	BoughtItem      string
+	SoldItem        string
 }
 
 type NPC struct {

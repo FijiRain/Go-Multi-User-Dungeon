@@ -1,20 +1,20 @@
 package world
 
 type ItemStats struct {
-	Attack int
+	Attack  int
 	Defense int
-	MaxHP int
-	Heal int
+	MaxHP   int
+	Heal    int
 }
 
 type Item struct {
-	ID string
-	Name string
-	Quality string
+	ID          string
+	Name        string
+	Quality     string
 	Description string
-	Type string
-	Value int
-	Obtainable bool
+	Type        string
+	Value       int
+	Obtainable  bool
 
 	ItemStats
 }

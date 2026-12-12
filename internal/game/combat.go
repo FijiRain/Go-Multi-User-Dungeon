@@ -9,7 +9,7 @@ import (
 	"tap/internal/world"
 )
 
-// TODO: 
+// TODO:
 // Update encounters to use GROUPs of players instead of individual players
 
 func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
@@ -27,14 +27,14 @@ func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
 	return nil, false
 }
 
-func CalculateDamage(attackerStats, defenderStats world.EntityStats) (int) {
+func CalculateDamage(attackerStats, defenderStats world.EntityStats) int {
 	const damageScale = 20
 
 	// Apply damage formula
 	baseAttack := attackerStats.Attack
 	variance := baseAttack / 5
-	minDamage, maxDamage := baseAttack - variance, baseAttack + variance
-	attackDamage := rand.Intn(maxDamage - minDamage + 1) + minDamage
+	minDamage, maxDamage := baseAttack-variance, baseAttack+variance
+	attackDamage := rand.Intn(maxDamage-minDamage+1) + minDamage
 	// Apply damage scaling
 	damageDealt := (attackDamage * damageScale) / (damageScale + defenderStats.Defense)
 
@@ -49,7 +49,7 @@ func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error
 	// Calculate and apply damage
 	damage := CalculateDamage(enemy.EntityStats, player.EntityStats)
 	if player.ActiveEncounter.PlayerDefending {
-		damage = max(1, damage / 2)
+		damage = max(1, damage/2)
 	}
 	playerDied := player.TakeDamage(damage)
 	if playerDied {
@@ -161,7 +161,7 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 	// Remove player from enemy attackers
 	for _, enemy := range player.ActiveEncounter.Enemies {
 		if i := slices.Index(enemy.Attackers, player); i != -1 {
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
 		}
 	}
 	// Reset player encounter
@@ -209,7 +209,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 				continue
 			}
 			i := slices.Index(p.ActiveEncounter.Enemies, enemy)
-			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i + 1)
+			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i+1)
 			// Check if the encounter is over
 			if len(p.ActiveEncounter.Enemies) == 0 {
 				if destID := p.ActiveEncounter.DestinationID; destID != "" {

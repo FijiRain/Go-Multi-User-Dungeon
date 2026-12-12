@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"tap/internal/world"
 	"tap/internal/game"
+	"tap/internal/world"
 )
 
-func main () {
+func main() {
 	// World loading
 	fmt.Println("Loading world data...")
 	gameWorld, err := world.LoadWorld("data/")

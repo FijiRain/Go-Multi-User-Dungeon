@@ -12,36 +12,36 @@ type EntityStats struct {
 }
 
 type NCPDialogue struct {
-	Default         string
+	Default string
 
-	QuestAvailable  string
-	QuestOngoing    string
-	QuestSubmit     string
-	QuestComplete   string
+	QuestAvailable string
+	QuestOngoing   string
+	QuestSubmit    string
+	QuestComplete  string
 
-	BoughtItem      string
-	SoldItem        string
+	BoughtItem string
+	SoldItem   string
 }
 
 type NPC struct {
-	ID           string
-	Name         string
-	Description  string
-	Behavior     string
+	ID          string
+	Name        string
+	Description string
+	Behavior    string
 
-	QuestID      string
-	Dialogue     NCPDialogue
+	QuestID  string
+	Dialogue NCPDialogue
 
-	IsBoss       bool
+	IsBoss bool
 	EntityStats
 
-	DropID       string
+	DropID string
 
-	IsMerchant   bool
-	ShopItemIDs  []string
+	IsMerchant  bool
+	ShopItemIDs []string
 
-	Attackers    []*Player `json:"-"`
-	RespawnTime  int
+	Attackers   []*Player `json:"-"`
+	RespawnTime int
 }
 
 func (n *NPC) TakeDamage(player *Player, damage int) bool {

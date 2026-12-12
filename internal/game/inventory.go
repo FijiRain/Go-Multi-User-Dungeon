@@ -62,7 +62,7 @@ func (g *Game) TakeItem(playerID, target string) error {
 	if !g.World.Items[item.ID].Obtainable {
 		return fmt.Errorf("Item %q cannot be picked up!", item.ID)
 	}
-	location.ItemIDs = slices.Delete(location.ItemIDs, index, index + 1)
+	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
 
 	return nil
@@ -207,7 +207,7 @@ func (g *Game) UseItem(playerID, target string) error {
 		return fmt.Errorf("Item %q is not consumable", item.ID)
 	}
 	// Apply item effect and cap health at MaxHP
-	player.CurrentHP = min(player.MaxHP, player.CurrentHP + item.Heal)
+	player.CurrentHP = min(player.MaxHP, player.CurrentHP+item.Heal)
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
 

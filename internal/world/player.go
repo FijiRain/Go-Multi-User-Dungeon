@@ -73,7 +73,7 @@ func (p *Player) Respawn() {
 	if p.ActiveEncounter != nil {
 		for _, enemy := range p.ActiveEncounter.Enemies {
 			i := slices.Index(enemy.Attackers, p)
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
 		}
 	}
 	p.ActiveEncounter = nil

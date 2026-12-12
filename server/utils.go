@@ -33,6 +33,9 @@ func (c *Client) logAndClient(flag string, msg string){
 		} else {
 			fmt.Fprintf(c.clientCon, "OK\n")
 		}
+	case "evt":
+		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "EVT", msg)
+		fmt.Fprintf(c.clientCon, "EVT %s\n", msg)
 
 	default:
 		ErrLogger.Warn("server response", "ip", c.clientCon.RemoteAddr().String(), "WARN", msg)

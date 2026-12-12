@@ -13,19 +13,31 @@ type EntityStats struct {
 	Defense   int
 }
 
+type NCPDialogue struct {
+	Default         string
+	BoughtItem      string
+	SoldItem        string
+	QuestAvailable  string
+	QuestOngoing    string
+	QuestSubmit     string
+	QuestComplete   string
+}
+
 type NPC struct {
 	ID           string
 	Name         string
 	Description  string
 	Behavior     string
-	IsMerchant   bool
-	IsQuestGiver bool
-	IsBoss       bool
-	Dialogue     []string
 
+	QuestID      string
+	Dialogue     NCPDialogue
+
+	IsBoss       bool
 	EntityStats
 
 	DropID       string
+
+	IsMerchant   bool
 	ShopItemIDs  []string
 
 	Attackers    []*Player `json:"-"`

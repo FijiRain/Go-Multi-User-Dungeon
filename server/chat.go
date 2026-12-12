@@ -17,19 +17,30 @@ func (s *Server) chatDispatch(){
 	for chat := range s.chatStream{
 		switch chat.scope{
 			case "GLOBAL":
-				chat.scope = "GLOBAL"
-				s.mu.Lock()
+				s.mu.RLock()
 				// Distribute msg to all clients only if they're authenticated
 				for _, client := range s.allClients{
 					if client.state == A{
 						client.logAndClient("evt", fmt.Sprintf("GLOBAL CHAT %s %s", chat.sender, chat.text))
 					}
 				}
-				s.mu.Unlock()
+				s.mu.RUnlock()
 			case "GROUP":
 				fmt.Println("TODO")
 			case "ROOM":
-				fmt.Println("TODO")
+				info, err := s.game.GetPlayerRoomInfo(chat.sender)
+				if err != nil{
+					continue
+				}
+				s.mu.RLock()
+				for _, client := range s.allClients{
+					if client.state == A{
+						if slices.Contains(info.Players, client.pseudo){
+							client.logAndClient("evt", fmt.Sprintf("ROOM CHAT %s %s", chat.sender, chat.text))
+						}
+					}
+				}
+				s.mu.RUnlock()
 		}
 	}
 }

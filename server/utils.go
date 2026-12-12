@@ -24,21 +24,21 @@ func printLaunching() {
 	fmt.Println()
 }
 
-func (c *Client) logAndClient(flag string, msg string){
-	switch flag{
+func (c *Client) logAndClient(flag string, msg string) {
+	switch flag {
 	case "ok":
-		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "OK", msg)
-		if msg != ""{
+		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "OK", "detail", msg)
+		if msg != "" {
 			fmt.Fprintf(c.clientCon, "OK %s\n", msg)
 		} else {
 			fmt.Fprintf(c.clientCon, "OK\n")
 		}
 	case "evt":
-		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "EVT", msg)
+		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "EVT", "detail", msg)
 		fmt.Fprintf(c.clientCon, "EVT %s\n", msg)
 
 	default:
-		ErrLogger.Warn("server response", "ip", c.clientCon.RemoteAddr().String(), "WARN", msg)
+		ErrLogger.Warn("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "ERR", "detail", msg)
 		fmt.Fprintf(c.clientCon, "ERR %s\n", msg)
 	}
 }

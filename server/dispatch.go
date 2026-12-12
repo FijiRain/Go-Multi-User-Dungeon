@@ -3,8 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
-	"strings"
 	"tap/internal/world"
 	"tap/protocol"
 )
@@ -79,20 +77,10 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", string(data))
 
 	case "MOVE":
-		dirs := []string{"north", "south", "east", "west"}
-		curDir := strings.ToLower(msg)
-		if msg == "" {
-			client.logAndClient("err", "Precise a direction")
+		err := s.game.MovePlayer(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error()) // Attention, erreur pas a la norme RFC ?
 			return nil
-		} else if !slices.Contains(dirs, curDir) {
-			client.logAndClient("err", "Unknown direction")
-			return nil
-		} else {
-			err := s.game.MovePlayer(client.pseudo, curDir)
-			if err != nil {
-				client.logAndClient("err", err.Error()) // Attention, erreur pas a la norme RFC
-				return nil
-			}
 		}
 		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
 		if err != nil {
@@ -110,13 +98,33 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", "")
 
 	case "TAKE":
-		client.logAndClient("ok", "TODO")
+		err := s.game.TakeItem(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// broadcast que l'objet a ete pris, citer le msg directement
+
+	case "EQUIP":
+		err := s.game.EquipItem(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// + broadcast
 
 	case "DROP":
-		client.logAndClient("ok", "TODO")
+		err := s.game.DropItem(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// + broadcast
 
 	case "INVENTORY":
-		client.logAndClient("ok", "TODO")
+		inv, err := s.game.ListInventory(client.pseudo)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		fmt.Fprintf(client.clientCon, "%v\n", inv) // tmp
+		// + broadcast
 
 	case "PENIS":
 		client.logAndClient("err", "haha c'est malin ca")

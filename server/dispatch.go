@@ -21,6 +21,7 @@ func (s *Server) login(msg string, client *Client) error {
 		client.pseudo = msg
 		client.state = A
 		InfLogger.Info("client authenticated", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
+		// placeholder pour le PlayerName pour future implementation avec compte, utiliser PLayerID pour le pseudo
 		player := world.CreatePlayer(client.pseudo, client.pseudo, s.game.World.StartRoomID)
 		s.game.AddPlayer(player)
 		client.logAndClient("ok", "connected")
@@ -54,13 +55,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	switch action {
 	case "WHO":
 		count := 0
-		s.mu.Lock()
+		s.mu.RLock()
 		for _, c := range s.allClients {
 			if c.state == A {
 				count++
 			}
 		}
-		s.mu.Unlock()
+		s.mu.RUnlock()
 		client.logAndClient("ok", fmt.Sprintf("players=%d", count))
 		return nil
 

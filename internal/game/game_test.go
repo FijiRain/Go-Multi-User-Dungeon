@@ -1240,3 +1240,120 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 			g.World.NPCs["npc.goblin"].MaxHP, p.ActiveEncounter.Enemies[0].CurrentHP)
 	}
 }
+
+func TestGroupSharedEncounter(t *testing.T) {
+	g := newTestGame()
+	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
+	p3 := addTestPlayer(t, g, "p3", "Solo", "room.town")
+
+	if err := g.CreateGroup("p1", "party"); err != nil {
+		t.Fatalf("CreateGroup failed: %v", err)
+	}
+	if err := g.InviteToGroup("p1", "p2"); err != nil {
+		t.Fatalf("InviteToGroup failed: %v", err)
+	}
+	if err := g.JoinGroup("p2", "party"); err != nil {
+		t.Fatalf("JoinGroup failed: %v", err)
+	}
+
+	// p2 recently defeated the goblin, so it's on p2's personal respawn cooldown
+	p2.DefeatedEnemies["npc.goblin"] = time.Now()
+
+	// p1 enters the forest and starts an encounter with a cloned goblin
+	if err := g.MovePlayer("p1", "north"); err != nil {
+		t.Fatalf("p1 MovePlayer failed: %v", err)
+	}
+	if p1.ActiveEncounter == nil || len(p1.ActiveEncounter.Enemies) != 1 {
+		t.Fatalf("expected p1 to have 1 enemy in encounter")
+	}
+
+	// p2 enters the forest and should join p1's active goblin encounter despite respawn cooldown
+	if err := g.MovePlayer("p2", "north"); err != nil {
+		t.Fatalf("p2 MovePlayer failed: %v", err)
+	}
+	if p2.ActiveEncounter == nil || len(p2.ActiveEncounter.Enemies) != 1 {
+		t.Fatalf("expected p2 to join p1's encounter")
+	}
+	if p1.ActiveEncounter.Enemies[0] != p2.ActiveEncounter.Enemies[0] {
+		t.Fatal("expected group members in the same room to share the same cloned enemy pointer")
+	}
+	if len(p1.ActiveEncounter.Enemies[0].Attackers) != 2 {
+		t.Fatalf("expected 2 attackers on shared enemy, got %d", len(p1.ActiveEncounter.Enemies[0].Attackers))
+	}
+
+	// Solo player p3 enters the same room and must get an independent clone
+	if err := g.MovePlayer("p3", "north"); err != nil {
+		t.Fatalf("p3 MovePlayer failed: %v", err)
+	}
+	if p3.ActiveEncounter.Enemies[0] == p1.ActiveEncounter.Enemies[0] {
+		t.Fatal("expected non-grouped player to receive an independent enemy clone")
+	}
+
+	// p1 kills the shared goblin -> both p1 and p2 exit combat and get the drop
+	p1.Attack = 50
+	if err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+		t.Fatalf("SimulatePlayerAttack failed: %v", err)
+	}
+	if p1.ActiveEncounter != nil || p2.ActiveEncounter != nil {
+		t.Error("expected both group members' encounters to end when shared enemy dies")
+	}
+	if p1.Inventory["item.goblin_ear"] != 1 || p2.Inventory["item.goblin_ear"] != 1 {
+		t.Errorf("expected both group members to receive drop, got p1=%d p2=%d",
+			p1.Inventory["item.goblin_ear"], p2.Inventory["item.goblin_ear"])
+	}
+	if p3.ActiveEncounter == nil {
+		t.Error("expected solo player's independent encounter to remain active")
+	}
+}
+
+func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
+	g := newTestGame()
+	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
+	_ = addTestPlayer(t, g, "p3", "Charlie", "room.town")
+
+	if err := g.CreateGroup("p1", "party"); err != nil {
+		t.Fatalf("CreateGroup failed: %v", err)
+	}
+	if err := g.InviteToGroup("p1", "p2"); err != nil {
+		t.Fatalf("InviteToGroup failed: %v", err)
+	}
+	if err := g.JoinGroup("p2", "party"); err != nil {
+		t.Fatalf("JoinGroup failed: %v", err)
+	}
+	if err := g.InviteToGroup("p1", "p3"); err != nil {
+		t.Fatalf("InviteToGroup p3 failed: %v", err)
+	}
+
+	if err := g.MovePlayer("p1", "east"); err != nil {
+		t.Fatalf("p1 MovePlayer to boss failed: %v", err)
+	}
+	if err := g.MovePlayer("p2", "east"); err != nil {
+		t.Fatalf("p2 MovePlayer to boss failed: %v", err)
+	}
+
+	// p3 disconnects -> scrubbed from pending invites
+	g.RemovePlayer("p3")
+	if slices.Contains(g.Groups["party"].InvitedIDs, "p3") {
+		t.Error("expected disconnected player p3 to be removed from pending invites")
+	}
+
+	// Leader p1 disconnects -> removed from boss attackers, p2 promoted to leader
+	g.RemovePlayer("p1")
+	if slices.Contains(g.World.NPCs["npc.boss"].Attackers, p1) {
+		t.Error("expected disconnected player p1 to be removed from boss attackers")
+	}
+	if !slices.Contains(g.World.NPCs["npc.boss"].Attackers, p2) {
+		t.Error("expected p2 to remain in boss attackers")
+	}
+	if g.Groups["party"].LeaderID != "p2" {
+		t.Errorf("expected p2 to be promoted to leader, got %q", g.Groups["party"].LeaderID)
+	}
+
+	// Last member p2 disconnects -> group deleted
+	g.RemovePlayer("p2")
+	if _, ok := g.Groups["party"]; ok {
+		t.Error("expected empty group to be deleted after last member disconnects")
+	}
+}

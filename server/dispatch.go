@@ -336,7 +336,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		fmt.Fprintf(client.clientCon, "%v\n", status) // tmp
+		data, err := json.Marshal(status)
+		if err != nil {
+			ErrLogger.Error("LOOK json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
 
 	case "FLEE":
 		err := s.game.PlayerFleeAttempt(client.pseudo)

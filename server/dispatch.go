@@ -109,7 +109,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	// Ajouter broadcast EVT : EVT ROOM PRESENCE ENTER <pseudo> - EVT ROOM PRESENCE LEAVE <pseudo>
 	// il faudra noter l'ancienne salle du joueur avant d'appeler s.game.MovePlayer(...) sinon on sait plus d'ou il vient
 	case "MOVE":
-		err := s.game.MovePlayer(client.pseudo, msg)
+		ambushed, err := s.game.MovePlayer(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrNoExit):
@@ -123,6 +123,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 				ErrLogger.Error("MOVE unexpected error", "player", client.pseudo, "error", err)
 				client.logAndClient("err", err.Error())
 			}
+			return nil
+		}
+		if ambushed {
+			InfLogger.Info("player ambushed", "player", client.pseudo, "target", msg)
+			client.logAndClient("ok", "ambush")
 			return nil
 		}
 		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
@@ -312,14 +317,17 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("dropped=%s", "PLACEHOLDER ITEM.ID"))
 
 	// Combat commands ____________________________________________
-	// TO COMPLETE
-	// Il manque l'erreur NPC NOT HOSTILE
+	// Toujours erreur avec NCP hostile pas detecté
 	case "ATTACK":
-		err := s.game.SimulatePlayerAttack(client.pseudo, msg)
+		combatLog, err := s.game.SimulatePlayerAttack(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrNotInCombat):
 				client.logAndClient("err", protocol.ErrNotInCombat.Error())
+			case errors.Is(err, protocol.ErrNPCNotFound):
+				client.logAndClient("err", protocol.ErrNPCNotFound.Error())
+			case errors.Is(err, protocol.ErrNPCNotHostile):
+				client.logAndClient("err", protocol.ErrNPCNotHostile.Error())
 			case errors.Is(err, protocol.ErrEnemyNotFound):
 				client.logAndClient("err", protocol.ErrEnemyNotFound.Error())
 			case errors.Is(err, protocol.ErrPlayerNotFound):
@@ -331,11 +339,21 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s", "JSON_DE_COMBAT"))
+		data, _ := json.Marshal(combatLog)
+		InfLogger.Info("combat attack",
+			"player", client.pseudo,
+			"target", combatLog.TargetID,
+			"damage_dealt", combatLog.DamageDealt,
+			"damage_received", combatLog.DamageReceived,
+			"target_hp", combatLog.TargetHP,
+			"player_hp", combatLog.PlayerHP,
+			"target_killed", combatLog.TargetKilled,
+			"status", combatLog.CombatStatus,
+		)
+		client.logAndClient("ok", string(data))
 
-	// TO COMPLETE
 	case "DEFEND":
-		err := s.game.ApplyPlayerBlock(client.pseudo)
+		combatLog, err := s.game.ApplyPlayerBlock(client.pseudo)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrNotInCombat):
@@ -349,8 +367,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s", "JSON_DE_COMBAT"))
-
+		data, _ := json.Marshal(combatLog)
+		InfLogger.Info("combat defend",
+			"player", client.pseudo,
+			"damage_received", combatLog.DamageReceived,
+			"player_hp", combatLog.PlayerHP,
+			"status", combatLog.CombatStatus,
+		)
+		client.logAndClient("ok", string(data))
 
 	case "STATUS":
 		status, err := s.game.GetPlayerStatus(client.pseudo)
@@ -375,12 +399,20 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	// + broadcast EVT ROOM PRESENCE LEAVE/ENTER si ca marche
 	case "FLEE":
-		err := s.game.PlayerFleeAttempt(client.pseudo)
+		combatLog, err := s.game.PlayerFleeAttempt(client.pseudo)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrNotInCombat):
 				client.logAndClient("err", protocol.ErrNotInCombat.Error())
 			case errors.Is(err, protocol.ErrFleeFailed):
+				if combatLog != nil {
+					InfLogger.Info("combat flee failed",
+						"player", client.pseudo,
+						"damage_received", combatLog.DamageReceived,
+						"player_hp", combatLog.PlayerHP,
+						"status", combatLog.CombatStatus,
+					)
+				}
 				client.logAndClient("err", protocol.ErrFleeFailed.Error())
 			case errors.Is(err, protocol.ErrPlayerNotFound):
 				ErrLogger.Error("FLEE player not found", "player", client.pseudo, "error", err)
@@ -391,7 +423,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s fled", client.pseudo))
+		data, _ := json.Marshal(combatLog)
+		InfLogger.Info("combat flee escaped",
+			"player", client.pseudo,
+			"player_hp", combatLog.PlayerHP,
+			"status", combatLog.CombatStatus,
+		)
+		client.logAndClient("ok", string(data))
 
 	case "PENIS":
 		client.logAndClient("err", "haha c'est malin ca")

@@ -3,7 +3,6 @@ package game
 import (
 	"fmt"
 	"slices"
-	"strings"
 	"tap/internal/world"
 )
 
@@ -20,21 +19,6 @@ func unequipSlot(player *world.Player, slot *string) {
 	}
 	player.Inventory[*slot]++
 	*slot = ""
-}
-
-func (g *Game) resolveItemReference(input string) (*world.Item, bool) {
-	// Check if the input refers to an item ID
-	if item, ok := g.World.Items[input]; ok {
-		return item, true
-	}
-	// Check if the input refers to an item Name
-	for _, item := range g.World.Items {
-		if strings.EqualFold(item.Name, input) {
-			return item, true
-		}
-	}
-
-	return nil, false
 }
 
 // Player action

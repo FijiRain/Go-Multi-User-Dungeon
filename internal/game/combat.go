@@ -12,21 +12,6 @@ import (
 // TODO:
 // Update encounters to use GROUPs of players instead of individual players
 
-func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
-	// Check if the input refers to an item ID
-	if NPC, ok := g.World.NPCs[input]; ok {
-		return NPC, true
-	}
-	// Check if the input refers to an NPC Name
-	for _, NPC := range g.World.NPCs {
-		if strings.EqualFold(NPC.Name, input) {
-			return NPC, true
-		}
-	}
-
-	return nil, false
-}
-
 func CalculateDamage(attackerStats, defenderStats world.EntityStats) int {
 	const damageScale = 20
 
@@ -155,7 +140,7 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
 	// Check that the player is in combat
-	if player.ActiveEncounter != nil {
+	if player.ActiveEncounter == nil {
 		return fmt.Errorf("Player %q is not in combat", playerID)
 	}
 	// Remove player from enemy attackers

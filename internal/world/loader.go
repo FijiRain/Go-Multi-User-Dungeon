@@ -181,7 +181,7 @@ func (w *World) validateNPCs() error {
 
 	// Verify NPC object content
 	for key, npc := range w.NPCs {
-		if npc.QuestID != "" {
+		if len(npc.QuestIDs) > 0 {
 			roles["quest_giver"] = true
 		}
 		if npc.IsMerchant {
@@ -190,7 +190,7 @@ func (w *World) validateNPCs() error {
 		if npc.Behavior == "hostile" {
 			roles["enemy"] = true
 		}
-		if npc.QuestID == "" && !npc.IsMerchant && npc.Behavior != "hostile" {
+		if len(npc.QuestIDs) == 0 && !npc.IsMerchant && npc.Behavior != "hostile" {
 			roles["dialogue"] = true
 		}
 		// Check that every NPC's map key matches its ID field
@@ -234,13 +234,13 @@ func (w *World) validateNPCs() error {
 			errs = append(errs, fmt.Errorf("NPC %q has ShopItemIDs but IsMerchant is false", key))
 		}
 		// Check that all quest giver NPCs are referenced by at least one quest
-		if npc.QuestID != "" && !questGivers[key] {
+		if len(npc.QuestIDs) > 0 && !questGivers[key] {
 			errs = append(errs, fmt.Errorf("NPC %q is marked as a quest giver but no quest references it", key))
 		}
-		// Check that all quest giver NPCs have a valid QuestID
-		if npc.QuestID != "" {
-			if _, ok := w.Quests[npc.QuestID]; !ok {
-				errs = append(errs, fmt.Errorf("NPC %q has undefined QuestID %q", key, npc.QuestID))
+		// Check that all quest giver NPCs have valid QuestIDs
+		for _, questID := range npc.QuestIDs {
+			if _, ok := w.Quests[questID]; !ok {
+				errs = append(errs, fmt.Errorf("NPC %q has undefined QuestID %q", key, questID))
 			}
 		}
 	}
@@ -320,8 +320,8 @@ func (w *World) validateQuests() error {
 		// Check that all quests have a valid quest giver
 		if giver, ok := w.NPCs[q.GiverNPCID]; !ok {
 			errs = append(errs, fmt.Errorf("Undefined quest giver %q for quest %q", q.GiverNPCID, key))
-		} else if giver.QuestID == "" {
-			errs = append(errs, fmt.Errorf("Quest %q giver %q has empty QuestID", key, q.GiverNPCID))
+		} else if !slices.Contains(giver.QuestIDs, key) {
+			errs = append(errs, fmt.Errorf("Quest %q giver %q does not list it in QuestIDs", key, q.GiverNPCID))
 		}
 		// Check that all quests have a valid Type and matching Target
 		if q.Target.Count <= 0 {

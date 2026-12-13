@@ -12,7 +12,13 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.main_2_ancient_automaton": {
     "ID": "quest.main_2_ancient_automaton",
@@ -27,7 +33,13 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.main_3_final_boss": {
     "ID": "quest.main_3_final_boss",
@@ -42,7 +54,13 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.goblin_ears": {
     "ID": "quest.goblin_ears",
@@ -57,7 +75,13 @@
       "Count": 3
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 50
+    "RewardCurrency": 50,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.barkeep_shady_merchant": {
     "ID": "quest.barkeep_shady_merchant",
@@ -72,7 +96,13 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 75
+    "RewardCurrency": 75,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.hunt_cave_troll": {
     "ID": "quest.hunt_cave_troll",
@@ -87,7 +117,13 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 100
+    "RewardCurrency": 100,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.forest_hunting": {
     "ID": "quest.forest_hunting",
@@ -102,7 +138,13 @@
       "Count": 3
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   },
   "quest.ent_village": {
     "ID": "quest.ent_village",
@@ -117,6 +159,12 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0
+    "RewardCurrency": 0,
+    "Dialogue": {
+      "Available": "TBD",
+      "Ongoing": "TBD",
+      "Submit": "TBD",
+      "Complete": "TBD"
+    }
   }
 }

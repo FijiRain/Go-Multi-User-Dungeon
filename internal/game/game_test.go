@@ -243,29 +243,29 @@ func TestGetPlayerStatus(t *testing.T) {
 	}
 }
 
-func TestFindItemAndFindNPC(t *testing.T) {
+func TestResolveItemAndNPCReference(t *testing.T) {
 	g := newTestGame()
 
-	// FindItem by ID and case-insensitive multi-word name
-	if id, err := g.FindItem("item.potion"); err != nil || id != "item.potion" {
-		t.Errorf("FindItem by ID: got (%q, %v), want (item.potion, nil)", id, err)
+	// resolveItemReference by ID and case-insensitive multi-word name
+	if item, ok := g.resolveItemReference("item.potion"); !ok || item.ID != "item.potion" {
+		t.Errorf("resolveItemReference by ID: got (%v, %v), want (item.potion, true)", item, ok)
 	}
-	if id, err := g.FindItem("minor healing potion"); err != nil || id != "item.potion" {
-		t.Errorf("FindItem by name: got (%q, %v), want (item.potion, nil)", id, err)
+	if item, ok := g.resolveItemReference("minor healing potion"); !ok || item.ID != "item.potion" {
+		t.Errorf("resolveItemReference by name: got (%v, %v), want (item.potion, true)", item, ok)
 	}
-	if _, err := g.FindItem("nonexistent"); err == nil {
-		t.Error("expected FindItem error for unknown item")
+	if _, ok := g.resolveItemReference("nonexistent"); ok {
+		t.Error("expected resolveItemReference to return false for unknown item")
 	}
 
-	// FindNPC by ID and case-insensitive multi-word name
-	if id, err := g.FindNPC("npc.shady_merchant"); err != nil || id != "npc.shady_merchant" {
-		t.Errorf("FindNPC by ID: got (%q, %v), want (npc.shady_merchant, nil)", id, err)
+	// resolveNPCReference by ID and case-insensitive multi-word name
+	if npc, ok := g.resolveNPCReference("npc.shady_merchant"); !ok || npc.ID != "npc.shady_merchant" {
+		t.Errorf("resolveNPCReference by ID: got (%v, %v), want (npc.shady_merchant, true)", npc, ok)
 	}
-	if id, err := g.FindNPC("SHADY MERCHANT"); err != nil || id != "npc.shady_merchant" {
-		t.Errorf("FindNPC by name: got (%q, %v), want (npc.shady_merchant, nil)", id, err)
+	if npc, ok := g.resolveNPCReference("SHADY MERCHANT"); !ok || npc.ID != "npc.shady_merchant" {
+		t.Errorf("resolveNPCReference by name: got (%v, %v), want (npc.shady_merchant, true)", npc, ok)
 	}
-	if _, err := g.FindNPC("ghost"); err == nil {
-		t.Error("expected FindNPC error for unknown NPC")
+	if _, ok := g.resolveNPCReference("ghost"); ok {
+		t.Error("expected resolveNPCReference to return false for unknown NPC")
 	}
 }
 

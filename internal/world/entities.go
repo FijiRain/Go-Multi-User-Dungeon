@@ -11,13 +11,8 @@ type EntityStats struct {
 	Defense   int
 }
 
-type NCPDialogue struct {
+type NPCDialogue struct {
 	Default string
-
-	QuestAvailable string
-	QuestOngoing   string
-	QuestSubmit    string
-	QuestComplete  string
 
 	BoughtItem string
 	SoldItem   string
@@ -29,8 +24,8 @@ type NPC struct {
 	Description string
 	Behavior    string
 
-	QuestID  string
-	Dialogue NCPDialogue
+	QuestIDs []string
+	Dialogue NPCDialogue
 
 	IsBoss bool
 	EntityStats

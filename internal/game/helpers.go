@@ -1,8 +1,11 @@
 package game
 
 import (
+	"errors"
 	"slices"
 	"strings"
+	"math/rand"
+	"tap/protocol"
 	"tap/internal/world"
 )
 
@@ -66,4 +69,104 @@ func hasCompletedPrerequisites(player *world.Player, quest *world.Quest) bool {
 		}
 	}
 	return true
+}
+
+func calculateDamage(attackerStats, defenderStats world.EntityStats) int {
+	const damageScale = 20
+
+	// Apply damage formula
+	baseAttack := attackerStats.Attack
+	variance := baseAttack / 5
+	minDamage, maxDamage := baseAttack-variance, baseAttack+variance
+	attackDamage := rand.Intn(maxDamage-minDamage+1) + minDamage
+	// Apply damage scaling
+	damageDealt := (attackDamage * damageScale) / (damageScale + defenderStats.Defense)
+
+	return max(1, damageDealt)
+}
+
+func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
+	// Validate encounter
+	if player.ActiveEncounter == nil {
+		return protocol.ErrNotInCombat
+	}
+	// Calculate and apply damage
+	damage := calculateDamage(enemy.EntityStats, player.EntityStats)
+	if player.ActiveEncounter.PlayerDefending {
+		damage = max(1, damage/2)
+	}
+	playerDied := player.TakeDamage(damage)
+	if playerDied {
+		player.Respawn()
+	}
+
+	return nil
+}
+
+func (g *Game) runEnemyTurn(player *world.Player) error {
+	// Verify that the player is in combat
+	if player.ActiveEncounter == nil {
+		return protocol.ErrNotInCombat
+	}
+	// Simulate each enemy's turn
+	errs := []error{}
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		if !strings.EqualFold(enemy.Behavior, "hostile") {
+			continue
+		}
+		if err := g.simulateEnemyAttack(player, enemy); err != nil {
+			errs = append(errs, err)
+		}
+		if player.ActiveEncounter == nil {
+			break
+		}
+	}
+	// Remove player block
+	if player.ActiveEncounter != nil && player.ActiveEncounter.PlayerDefending {
+		player.ActiveEncounter.PlayerDefending = false
+	}
+	// Return any errors that may have occurred during enemy turn
+	if len(errs) != 0 {
+		return errors.Join(errs...)
+	}
+
+	return nil
+}
+
+func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destination string) error {
+	// Check that the player isn't already in combat
+	if player.ActiveEncounter != nil {
+		return protocol.ErrAlreadyInCombat
+	}
+	// Make sure enemy list isn't empty
+	if len(enemies) == 0 {
+		return protocol.ErrNoEnemyPresent
+	}
+	// Find all enemies and add them to a new encounter
+	encounter := &world.Encounter{DestinationID: destination}
+	for _, enemy := range enemies {
+		// Don't add friendly NPCs or dead enemies to the encounter
+		if strings.EqualFold(enemy.Behavior, "friendly") || (destination == "" && !player.IsNPCAlive(enemy)) {
+			continue
+		}
+		// Send original memory address for bosses, cloned variable for regular NPCs
+		if enemy.IsBoss {
+			encounter.Enemies = append(encounter.Enemies, enemy)
+			if !slices.Contains(enemy.Attackers, player) {
+				enemy.Attackers = append(enemy.Attackers, player)
+			}
+		} else {
+			clone := *enemy
+			encounter.Enemies = append(encounter.Enemies, &clone)
+			if !slices.Contains(clone.Attackers, player) {
+				clone.Attackers = append(clone.Attackers, player)
+			}
+		}
+	}
+	if len(encounter.Enemies) == 0 {
+		return protocol.ErrNoEnemyPresent
+	}
+	player.ActiveEncounter = encounter
+
+	return nil
 }

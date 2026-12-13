@@ -21,12 +21,16 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 
 | Code | Message | Category | Justification |
 |---|---|---|---|
+| `202` | `MISSING_USERNAME` | Authentication | Rejects `CONNECT` commands sent without a username argument. |
+| `203` | `NOT_AUTHENTICATED` | Authentication | Rejects gameplay commands sent before completing `CONNECT <username>` (RFC §2.2). |
+| `204` | `ALREADY_CONNECTED` | Authentication | Rejects a second `CONNECT` command from an already authenticated session. |
 | `302` | `IN_COMBAT` | Movement | Prevents a player from using `MOVE` while engaged in an active combat encounter (RFC §6.1.1). |
 | `400` | `INVALID_UTF8` | Input / Parsing | Rejects messages containing invalid UTF-8 byte sequences (RFC §9.2). |
 | `400` | `EMPTY_LINE` | Input / Parsing | Rejects empty or whitespace-only command lines (RFC §9.3). |
 | `400` | `INVALID_SCOPE` | Chat | Rejects `CHAT` commands whose scope is not `GLOBAL`, `ROOM`, or `GROUP`. |
 | `400` | `EMPTY_MESSAGE` | Chat | Rejects `CHAT` commands with an empty message body. |
 | `400` | `MISSING_ARGUMENT` | Input / Parsing | Rejects commands missing a required target/argument. |
+| `400` | `UNKNOWN_COMMAND` | Input / Parsing | Rejects unrecognized command names (RFC §9.3). |
 | `404` | `PLAYER_NOT_FOUND` | Game State | Returned when a referenced player ID does not exist in active game state. |
 | `404` | `ROOM_NOT_FOUND` | Game State | Returned when a referenced room ID does not exist in world data. |
 | `404` | `ENEMY_NOT_FOUND` | Combat | Returned when the targeted enemy does not exist or is not part of the active encounter. |

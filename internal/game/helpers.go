@@ -1,7 +1,7 @@
 package game
 
 import (
-	"errors"
+	"math"
 	"math/rand"
 	"slices"
 	"strings"
@@ -54,11 +54,19 @@ func (g *Game) calculateStats(p *world.Player) {
 	p.CurrentHP = min(p.CurrentHP, p.MaxHP)
 }
 
-func ChangePlayerLocation(player *world.Player, destination *world.Room) {
+func (g *Game) ChangePlayerLocation(player *world.Player, destination *world.Room) {
 	player.CurrentRoomID = destination.ID
 	if destination.SafeZone {
 		player.LastSafeRoomID = destination.ID
 	}
+	// Attempt to start encounter if an enemy is in destination room
+	NPCs := []*world.NPC{}
+	for _, NPCID := range destination.NPCIDs {
+		if npc, ok := g.World.NPCs[NPCID]; ok {
+			NPCs = append(NPCs, npc)
+		}
+	}
+	g.startEncounter(player, NPCs, "")
 }
 
 func hasCompletedPrerequisites(player *world.Player, quest *world.Quest) bool {
@@ -85,10 +93,10 @@ func calculateDamage(attackerStats, defenderStats world.EntityStats) int {
 	return max(1, damageDealt)
 }
 
-func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
+func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) bool {
 	// Validate encounter
 	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
+		return false
 	}
 	// Calculate and apply damage
 	damage := calculateDamage(enemy.EntityStats, player.EntityStats)
@@ -100,22 +108,24 @@ func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error
 		player.Respawn()
 	}
 
-	return nil
+	return playerDied
 }
 
-func (g *Game) runEnemyTurn(player *world.Player) error {
+func (g *Game) runEnemyTurn(player *world.Player) bool {
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
+		return false
 	}
 	// Simulate each enemy's turn
-	errs := []error{}
+	playerDied := false
 	for _, enemy := range player.ActiveEncounter.Enemies {
 		if !strings.EqualFold(enemy.Behavior, "hostile") {
 			continue
 		}
-		if err := g.simulateEnemyAttack(player, enemy); err != nil {
-			errs = append(errs, err)
+		died := g.simulateEnemyAttack(player, enemy)
+		if died {
+			playerDied = true
+			break
 		}
 		if player.ActiveEncounter == nil {
 			break
@@ -125,12 +135,8 @@ func (g *Game) runEnemyTurn(player *world.Player) error {
 	if player.ActiveEncounter != nil && player.ActiveEncounter.PlayerDefending {
 		player.ActiveEncounter.PlayerDefending = false
 	}
-	// Return any errors that may have occurred during enemy turn
-	if len(errs) != 0 {
-		return errors.Join(errs...)
-	}
 
-	return nil
+	return playerDied
 }
 
 func (g *Game) findSharedGroupEnemy(player *world.Player, enemyID string) *world.NPC {
@@ -175,9 +181,9 @@ func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destin
 		if strings.EqualFold(enemy.Behavior, "friendly") {
 			continue
 		}
-		// Check if a groupmate in the same room is already fighting this enemy
+		// Check if a groupmate in the same room is already fighting this enemy (room encounters only)
 		var sharedEnemy *world.NPC
-		if !enemy.IsBoss {
+		if !enemy.IsBoss && destination == "" {
 			sharedEnemy = g.findSharedGroupEnemy(player, enemy.ID)
 		}
 		// Skip dead enemies unless joining a groupmate's active encounter
@@ -206,4 +212,31 @@ func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destin
 	player.ActiveEncounter = encounter
 
 	return nil
+}
+
+func (g *Game) runAmbushChance(path world.Path) (bool, []*world.NPC) {
+	const maxEnemies = 4
+	// Determine if an ambush occurs
+	ambushOccurs := path.Activity > 0 && path.Safety < 1.0 && rand.Float64() < path.Activity
+	count := 0
+	if ambushOccurs {
+		// Determine how many enemies spawn
+		danger := 1.0 - path.Safety
+		maxSpawn := 1 + int(math.Round(danger*float64(maxEnemies-1)))
+		minSpawn := max(1, maxSpawn-1)
+		count = rand.Intn(maxSpawn-minSpawn+1) + minSpawn
+	}
+	// Add enemies to encounter
+	enemies := []*world.NPC{}
+	if count > 0 {
+		// TODO: Add possible enemies depending on location
+		npc, ok := g.World.NPCs["npc.goblin"]
+		if !ok {
+			return false, nil
+		}
+		for range count {
+			enemies = append(enemies, npc)
+		}
+	}
+	return ambushOccurs, enemies
 }

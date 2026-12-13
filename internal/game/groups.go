@@ -8,7 +8,6 @@ import (
 )
 
 // TODO:
-// Update startEncounter and room movement so group members in the same room share cloned enemy pointers
 // Output correct errors (protocol/errors.go)
 
 func (g *Game) GetGroupMembers(groupID string) ([]string, error) {

@@ -133,6 +133,32 @@ func (g *Game) runEnemyTurn(player *world.Player) error {
 	return nil
 }
 
+func (g *Game) findSharedGroupEnemy(player *world.Player, enemyID string) *world.NPC {
+	if player.GroupID == "" {
+		return nil
+	}
+	group, ok := g.Groups[player.GroupID]
+	if !ok {
+		return nil
+	}
+	// Find pointer to an ally's enemy copy, if one exists
+	for _, memberID := range group.MemberIDs {
+		if memberID == player.ID {
+			continue
+		}
+		member, ok := g.Players[memberID]
+		if !ok || member.CurrentRoomID != player.CurrentRoomID || member.ActiveEncounter == nil {
+			continue
+		}
+		for _, activeEnemy := range member.ActiveEncounter.Enemies {
+			if activeEnemy.ID == enemyID {
+				return activeEnemy
+			}
+		}
+	}
+	return nil
+}
+
 func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destination string) error {
 	// Check that the player isn't already in combat
 	if player.ActiveEncounter != nil {
@@ -145,22 +171,33 @@ func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destin
 	// Find all enemies and add them to a new encounter
 	encounter := &world.Encounter{DestinationID: destination}
 	for _, enemy := range enemies {
-		// Don't add friendly NPCs or dead enemies to the encounter
-		if strings.EqualFold(enemy.Behavior, "friendly") || (destination == "" && !player.IsNPCAlive(enemy)) {
+		// Don't add friendly NPCs to the encounter
+		if strings.EqualFold(enemy.Behavior, "friendly") {
 			continue
 		}
-		// Send original memory address for bosses, cloned variable for regular NPCs
-		if enemy.IsBoss {
-			encounter.Enemies = append(encounter.Enemies, enemy)
-			if !slices.Contains(enemy.Attackers, player) {
-				enemy.Attackers = append(enemy.Attackers, player)
-			}
-		} else {
+		// Check if a groupmate in the same room is already fighting this enemy
+		var sharedEnemy *world.NPC
+		if !enemy.IsBoss {
+			sharedEnemy = g.findSharedGroupEnemy(player, enemy.ID)
+		}
+		// Skip dead enemies unless joining a groupmate's active encounter
+		if destination == "" && sharedEnemy == nil && !player.IsNPCAlive(enemy) {
+			continue
+		}
+		// Use original pointer for bosses, shared pointer for group encounters, or clone for solo regular NPCs
+		var target *world.NPC
+		switch {
+		case enemy.IsBoss:
+			target = enemy
+		case sharedEnemy != nil:
+			target = sharedEnemy
+		default:
 			clone := *enemy
-			encounter.Enemies = append(encounter.Enemies, &clone)
-			if !slices.Contains(clone.Attackers, player) {
-				clone.Attackers = append(clone.Attackers, player)
-			}
+			target = &clone
+		}
+		encounter.Enemies = append(encounter.Enemies, target)
+		if !slices.Contains(target.Attackers, player) {
+			target.Attackers = append(target.Attackers, player)
 		}
 	}
 	if len(encounter.Enemies) == 0 {

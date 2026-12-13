@@ -6,10 +6,13 @@ import (
 
 // Custom errors
 var (
-	ErrInvalidUTF8      = errors.New("Invalid UTF-8 format")
-	ErrOnlySpaces       = errors.New("Empty line")
-	ErrScope            = errors.New("Invalid Scope - Scopes: GLOBAL, GROUP, ROOM")
-	ErrEmptyMsg         = errors.New("Your message is empty")
+	// Input & parsing errors
+	ErrInvalidUTF8 = errors.New("400 INVALID_UTF8")
+	ErrOnlySpaces  = errors.New("400 EMPTY_LINE")
+	ErrScope       = errors.New("400 INVALID_SCOPE")
+	ErrEmptyMsg    = errors.New("400 EMPTY_MESSAGE")
+
+	// RFC given errors
 	ErrNameInUse        = errors.New("201 NAME_IN_USE")
 	ErrNoExit           = errors.New("301 NO_EXIT")
 	ErrNotInGroup       = errors.New("401 NOT_IN_GROUP")
@@ -21,4 +24,21 @@ var (
 	ErrNoQuest          = errors.New("406 NO_QUEST_AVAILABLE")
 	ErrConnectionFailed = errors.New("900 CONNECTION_FAILED")
 	ErrSendfailed       = errors.New("901 SEND_FAILED")
+
+	// Game logic custom errors
+	ErrInCombat          = errors.New("302 IN_COMBAT")
+	ErrMissingArg        = errors.New("400 MISSING_ARGUMENT")
+	ErrPlayerNotFound    = errors.New("404 PLAYER_NOT_FOUND")
+	ErrRoomNotFound      = errors.New("404 ROOM_NOT_FOUND")
+	ErrEnemyNotFound     = errors.New("404 ENEMY_NOT_FOUND")
+	ErrItemNotObtainable = errors.New("407 ITEM_NOT_OBTAINABLE")
+	ErrItemNotEquippable = errors.New("408 ITEM_NOT_EQUIPPABLE")
+	ErrItemNotEquipped   = errors.New("409 ITEM_NOT_EQUIPPED")
+	ErrItemNotConsumable = errors.New("410 ITEM_NOT_CONSUMABLE")
+	ErrNPCHostile        = errors.New("411 NPC_IS_HOSTILE")
+	ErrNPCDead           = errors.New("412 NPC_IS_DEAD")
+	ErrNotInCombat       = errors.New("413 NOT_IN_COMBAT")
+	ErrAlreadyInCombat   = errors.New("414 ALREADY_IN_COMBAT")
+	ErrNoEnemyPresent    = errors.New("415 NO_ENEMY_PRESENT")
+	ErrFleeFailed        = errors.New("416 FLEE_FAILED")
 )

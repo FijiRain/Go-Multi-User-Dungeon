@@ -1,10 +1,10 @@
 package game
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // TODO:
@@ -57,24 +57,24 @@ func (g *Game) RunConversation(playerID string, NPCID string) (string, error) {
 	// Find the player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return "", fmt.Errorf("Player %q not found", playerID)
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Find the NPC
 	NPC, ok := g.resolveNPCReference(NPCID)
 	if !ok {
-		return "", fmt.Errorf("NPC %q not found", NPCID)
+		return "", protocol.ErrNPCNotFound
 	}
 	// Verify the player is in the same room as the NPC
 	playerRoomID := player.CurrentRoomID
 	if !slices.Contains(g.World.Rooms[playerRoomID].NPCIDs, NPC.ID) {
-		return "", fmt.Errorf("NPC %q not found in room %q", NPC.ID, playerRoomID)
+		return "", protocol.ErrNPCNotFound
 	}
 	// Make sure the NPC (shady merchant) is not dead or hostile
 	if strings.EqualFold(NPC.Behavior, "hostile") {
-		return "", fmt.Errorf("NPC %q is hostile", NPC.ID)
+		return "", protocol.ErrNPCHostile
 	}
 	if !player.IsNPCAlive(NPC) {
-		return "", fmt.Errorf("NPC %q is dead. They have nothing to say anymore.", NPC.ID)
+		return "", protocol.ErrNPCDead
 	}
 	// Get NPC dialogue
 	dialogue := g.getNPCDialogue(player, NPC)

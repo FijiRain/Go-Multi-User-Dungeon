@@ -97,13 +97,17 @@ func main() {
 
 	// Combat system
 	fmt.Print("Combat showcase:\n")
-	fmt.Print("Starting encounter with 'npc.goblin'...\n")
-	if err = gameData.StartEncounter(player.ID, []string{"npc.goblin"}, ""); err != nil {
-		fmt.Printf("%v\n", err)
+	fmt.Print("Moving to Goblin Camp ('loc.z1_north_branch_2') to trigger encounter with 'npc.goblin'...\n")
+	for _, dir := range []string{"north", "west", "north", "north", "west"} {
+		if err = gameData.MovePlayer(player.ID, dir); err != nil {
+			fmt.Printf("%v\n", err)
+			break
+		}
 	}
+	fmt.Printf("Player location: %q (in combat: %v)\n", player.CurrentRoomID, player.ActiveEncounter != nil)
 
 	fmt.Print("Attempting to move while in combat...\n")
-	if err = gameData.MovePlayer(player.ID, "north"); err != nil {
+	if err = gameData.MovePlayer(player.ID, "east"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 
@@ -118,11 +122,8 @@ func main() {
 			fmt.Printf("%s defeated! Encounter ended.\n", goblin.Name)
 			break
 		}
-		fmt.Printf("%s strikes back (Player HP: %d/%d)...\n", goblin.Name, player.CurrentHP, player.MaxHP)
-		if err = gameData.RunEnemyTurn(player.ID); err != nil {
-			fmt.Printf("%v\n", err)
-			break
-		}
+		fmt.Printf("After enemy counter-attack: Player HP: %d/%d, %s HP: %d/%d\n",
+			player.CurrentHP, player.MaxHP, goblin.Name, goblin.CurrentHP, goblin.MaxHP)
 	}
 
 	status, _ := gameData.GetPlayerStatus(player.ID)

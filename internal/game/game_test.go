@@ -24,8 +24,8 @@ func newTestGame() *Game {
 					NPCIDs:      []string{"npc.guide", "npc.shady_merchant"},
 					ItemIDs:     []string{"item.sword", "item.potion", "item.statue"},
 					Exits: map[string]world.Path{
-						"north": {DestinationID: "room.forest", Name: "Forest Trail", Activity: 0.2, Safety: 0.8},
-						"east":  {DestinationID: "room.cave", Name: "Cave Mouth", Activity: 0.5, Safety: 0.3},
+						"north": {DestinationID: "room.forest", Name: "Forest Trail", Activity: 0.0, Safety: 1.0},
+						"east":  {DestinationID: "room.cave", Name: "Cave Mouth", Activity: 0.0, Safety: 1.0},
 					},
 				},
 				"room.forest": {
@@ -286,7 +286,7 @@ func TestMovePlayer(t *testing.T) {
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
 
 	// Move by direction (case-insensitive) into room.forest (starts encounter with goblin)
-	if err := g.MovePlayer("p1", "NORTH"); err != nil {
+	if _, err := g.MovePlayer("p1", "NORTH"); err != nil {
 		t.Fatalf("MovePlayer north failed: %v", err)
 	}
 	if p.CurrentRoomID != "room.forest" {
@@ -297,7 +297,7 @@ func TestMovePlayer(t *testing.T) {
 		t.Errorf("expected LastSafeRoomID to stay room.town, got %q", p.LastSafeRoomID)
 	}
 	// Entering room.forest starts an encounter, so moving is blocked while in combat
-	if err := g.MovePlayer("p1", "quiet village"); !errors.Is(err, protocol.ErrInCombat) {
+	if _, err := g.MovePlayer("p1", "quiet village"); !errors.Is(err, protocol.ErrInCombat) {
 		t.Errorf("expected ErrInCombat when moving while in combat, got %v", err)
 	}
 	if err := g.ResetPlayerCombat("p1"); err != nil {
@@ -305,7 +305,7 @@ func TestMovePlayer(t *testing.T) {
 	}
 
 	// Move by destination room name into a safe zone
-	if err := g.MovePlayer("p1", "quiet village"); err != nil {
+	if _, err := g.MovePlayer("p1", "quiet village"); err != nil {
 		t.Fatalf("MovePlayer by room name failed: %v", err)
 	}
 	if p.CurrentRoomID != "room.village" || p.LastSafeRoomID != "room.village" {
@@ -313,7 +313,7 @@ func TestMovePlayer(t *testing.T) {
 	}
 
 	// Move by exit path name
-	if err := g.MovePlayer("p1", "Forest Edge"); err != nil {
+	if _, err := g.MovePlayer("p1", "Forest Edge"); err != nil {
 		t.Fatalf("MovePlayer by path name failed: %v", err)
 	}
 	if p.CurrentRoomID != "room.forest" {
@@ -322,7 +322,7 @@ func TestMovePlayer(t *testing.T) {
 	_ = g.ResetPlayerCombat("p1")
 
 	// Move by destination room ID
-	if err := g.MovePlayer("p1", "room.town"); err != nil {
+	if _, err := g.MovePlayer("p1", "room.town"); err != nil {
 		t.Fatalf("MovePlayer by room ID failed: %v", err)
 	}
 	if p.CurrentRoomID != "room.town" {
@@ -330,7 +330,7 @@ func TestMovePlayer(t *testing.T) {
 	}
 
 	// Invalid exit should fail
-	if err := g.MovePlayer("p1", "west"); !errors.Is(err, protocol.ErrNoExit) {
+	if _, err := g.MovePlayer("p1", "west"); !errors.Is(err, protocol.ErrNoExit) {
 		t.Errorf("expected ErrNoExit for invalid exit, got %v", err)
 	}
 }
@@ -660,7 +660,7 @@ func TestSimulatePlayerAttack_NeutralAndKillLoot(t *testing.T) {
 	}
 	clone := p.ActiveEncounter.Enemies[0]
 
-	if err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
 		t.Fatalf("first attack failed: %v", err)
 	}
 	if clone.Behavior != "hostile" {
@@ -672,7 +672,7 @@ func TestSimulatePlayerAttack_NeutralAndKillLoot(t *testing.T) {
 
 	// Finish off the enemy
 	p.Attack = 50
-	if err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
 		t.Fatalf("killing attack failed: %v", err)
 	}
 	if p.ActiveEncounter != nil {
@@ -694,7 +694,7 @@ func TestSimulatePlayerAttack_RoadAmbushVictory(t *testing.T) {
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), "room.village"); err != nil {
 		t.Fatalf("startEncounter failed: %v", err)
 	}
-	if err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
 		t.Fatalf("SimulatePlayerAttack failed: %v", err)
 	}
 	if p.ActiveEncounter != nil {
@@ -720,7 +720,7 @@ func TestSimulatePlayerAttack_SharedBossKill(t *testing.T) {
 	}
 	boss := g.World.NPCs["npc.boss"]
 
-	if err := g.SimulatePlayerAttack("p1", "npc.boss"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.boss"); err != nil {
 		t.Fatalf("SimulatePlayerAttack failed: %v", err)
 	}
 
@@ -743,7 +743,7 @@ func TestSimulatePlayerAttack_SharedBossKill(t *testing.T) {
 func TestRunEnemyTurn_PlayerDeathAndRespawn(t *testing.T) {
 	g := newTestGame()
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
-	if err := g.MovePlayer("p1", "north"); err != nil {
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
 		t.Fatalf("MovePlayer failed: %v", err)
 	}
 	p.CurrentHP = 1
@@ -754,8 +754,8 @@ func TestRunEnemyTurn_PlayerDeathAndRespawn(t *testing.T) {
 	}
 	goblin := p.ActiveEncounter.Enemies[0]
 
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("runEnemyTurn failed: %v", err)
+	if !g.runEnemyTurn(p) {
+		t.Error("expected runEnemyTurn to report player death")
 	}
 	if p.ActiveEncounter != nil {
 		t.Error("expected ActiveEncounter to be nil after player death")
@@ -777,10 +777,10 @@ func TestApplyPlayerBlock_HalvesDamageAndResets(t *testing.T) {
 	p.Defense = 0
 
 	// Validation errors when missing or not in combat
-	if err := g.ApplyPlayerBlock("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+	if _, err := g.ApplyPlayerBlock("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
 		t.Errorf("expected ErrPlayerNotFound blocking for missing player, got %v", err)
 	}
-	if err := g.ApplyPlayerBlock("p1"); !errors.Is(err, protocol.ErrNotInCombat) {
+	if _, err := g.ApplyPlayerBlock("p1"); !errors.Is(err, protocol.ErrNotInCombat) {
 		t.Errorf("expected ErrNotInCombat blocking while not in combat, got %v", err)
 	}
 
@@ -790,12 +790,16 @@ func TestApplyPlayerBlock_HalvesDamageAndResets(t *testing.T) {
 
 	// Boss has Attack 15 (+/- 3 -> [12, 18]); ApplyPlayerBlock triggers runEnemyTurn automatically -> blocked damage in [6, 9]
 	hpBefore := p.CurrentHP
-	if err := g.ApplyPlayerBlock("p1"); err != nil {
+	log, err := g.ApplyPlayerBlock("p1")
+	if err != nil {
 		t.Fatalf("ApplyPlayerBlock failed: %v", err)
 	}
 	blockedDmg := hpBefore - p.CurrentHP
 	if blockedDmg < 6 || blockedDmg > 9 {
 		t.Errorf("expected blocked damage in [6, 9], got %d", blockedDmg)
+	}
+	if log.CombatStatus != "ongoing" || log.DamageReceived != blockedDmg || log.PlayerHP != p.CurrentHP {
+		t.Errorf("unexpected block combat log: %+v", log)
 	}
 	if p.ActiveEncounter.PlayerDefending {
 		t.Error("expected PlayerDefending to reset to false after ApplyPlayerBlock enemy turn")
@@ -803,8 +807,8 @@ func TestApplyPlayerBlock_HalvesDamageAndResets(t *testing.T) {
 
 	// Next enemy turn without blocking should deal full damage in [12, 18]
 	hpBefore = p.CurrentHP
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("second runEnemyTurn failed: %v", err)
+	if g.runEnemyTurn(p) {
+		t.Error("expected player to survive second runEnemyTurn")
 	}
 	unblockedDmg := hpBefore - p.CurrentHP
 	if unblockedDmg < 12 || unblockedDmg > 18 {
@@ -814,7 +818,7 @@ func TestApplyPlayerBlock_HalvesDamageAndResets(t *testing.T) {
 	// Blocking a 1-damage hit still deals at least 1 damage
 	p.Defense = 500
 	hpBefore = p.CurrentHP
-	if err := g.ApplyPlayerBlock("p1"); err != nil {
+	if _, err := g.ApplyPlayerBlock("p1"); err != nil {
 		t.Fatalf("ApplyPlayerBlock failed: %v", err)
 	}
 	if hpBefore-p.CurrentHP != 1 {
@@ -825,7 +829,7 @@ func TestApplyPlayerBlock_HalvesDamageAndResets(t *testing.T) {
 func TestRunEnemyTurn_MultiEnemyAndMidTurnDeath(t *testing.T) {
 	g := newTestGame()
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
-	if err := g.MovePlayer("p1", "north"); err != nil {
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
 		t.Fatalf("MovePlayer failed: %v", err)
 	}
 	_ = g.ResetPlayerCombat("p1")
@@ -837,8 +841,8 @@ func TestRunEnemyTurn_MultiEnemyAndMidTurnDeath(t *testing.T) {
 
 	// Both goblins (Attack 6 +/- 1 -> [5, 7] each) should attack when player survives
 	hpBefore := p.CurrentHP
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("runEnemyTurn failed: %v", err)
+	if g.runEnemyTurn(p) {
+		t.Error("expected player to survive 2 goblin attacks")
 	}
 	dmg := hpBefore - p.CurrentHP
 	if dmg < 10 || dmg > 14 {
@@ -847,8 +851,8 @@ func TestRunEnemyTurn_MultiEnemyAndMidTurnDeath(t *testing.T) {
 
 	// Dying on the first goblin's attack should stop the loop cleanly with no error
 	p.CurrentHP = 1
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("expected nil error when player dies mid-turn, got: %v", err)
+	if !g.runEnemyTurn(p) {
+		t.Error("expected runEnemyTurn to report player death mid-turn")
 	}
 	if p.ActiveEncounter != nil {
 		t.Error("expected ActiveEncounter to be nil after player death")
@@ -866,7 +870,7 @@ func TestRespawnAtNewSafeZone(t *testing.T) {
 
 	// Travel town (safe) -> forest (unsafe) -> village (safe) -> forest (unsafe)
 	for _, dir := range []string{"north", "north", "south"} {
-		if err := g.MovePlayer("p1", dir); err != nil {
+		if _, err := g.MovePlayer("p1", dir); err != nil {
 			t.Fatalf("MovePlayer(%q) failed: %v", dir, err)
 		}
 		if p.ActiveEncounter != nil && dir != "south" {
@@ -878,8 +882,8 @@ func TestRespawnAtNewSafeZone(t *testing.T) {
 	}
 
 	p.CurrentHP = 1
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("runEnemyTurn failed: %v", err)
+	if !g.runEnemyTurn(p) {
+		t.Error("expected runEnemyTurn to report player death")
 	}
 
 	if p.CurrentRoomID != "room.village" {
@@ -910,7 +914,7 @@ func TestRespawnAfterReturningToSafeZone(t *testing.T) {
 
 	// Visit village (safe), then return to town (safe), then enter cave (unsafe)
 	for _, dir := range []string{"north", "north", "south", "south", "east"} {
-		if err := g.MovePlayer("p1", dir); err != nil {
+		if _, err := g.MovePlayer("p1", dir); err != nil {
 			t.Fatalf("MovePlayer(%q) failed: %v", dir, err)
 		}
 		if p.ActiveEncounter != nil && dir != "east" {
@@ -922,8 +926,8 @@ func TestRespawnAfterReturningToSafeZone(t *testing.T) {
 	}
 
 	p.CurrentHP = 1
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("runEnemyTurn failed: %v", err)
+	if !g.runEnemyTurn(p) {
+		t.Error("expected runEnemyTurn to report player death")
 	}
 
 	if p.CurrentRoomID != "room.town" {
@@ -939,7 +943,7 @@ func TestRespawnAfterRoadAmbushDeath(t *testing.T) {
 	g := newTestGame()
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
 
-	if err := g.MovePlayer("p1", "north"); err != nil {
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
 		t.Fatalf("MovePlayer north failed: %v", err)
 	}
 	_ = g.ResetPlayerCombat("p1")
@@ -949,8 +953,8 @@ func TestRespawnAfterRoadAmbushDeath(t *testing.T) {
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), "room.village"); err != nil {
 		t.Fatalf("startEncounter failed: %v", err)
 	}
-	if err := g.runEnemyTurn(p); err != nil {
-		t.Fatalf("runEnemyTurn failed: %v", err)
+	if !g.runEnemyTurn(p) {
+		t.Error("expected runEnemyTurn to report player death")
 	}
 
 	if p.CurrentRoomID != "room.town" {
@@ -976,7 +980,7 @@ func TestMultiplayer_PerPlayerMobIsolation(t *testing.T) {
 	if err := g.startEncounter(p1, testNPCs(g, "npc.goblin"), ""); err != nil {
 		t.Fatalf("p1 startEncounter failed: %v", err)
 	}
-	if err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
 		t.Fatalf("p1 SimulatePlayerAttack failed: %v", err)
 	}
 
@@ -1011,7 +1015,7 @@ func TestMultiplayer_BossFightAttackerDiesMidFight(t *testing.T) {
 	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
 	p2 := addTestPlayer(t, g, "p2", "Bob", "room.cave")
 
-	if err := g.MovePlayer("p1", "east"); err != nil {
+	if _, err := g.MovePlayer("p1", "east"); err != nil {
 		t.Fatalf("p1 MovePlayer to cave failed: %v", err)
 	}
 	p1.CurrentHP = 1
@@ -1023,15 +1027,15 @@ func TestMultiplayer_BossFightAttackerDiesMidFight(t *testing.T) {
 	}
 
 	// Player 1 dies, respawns in town, and enters a different fight
-	if err := g.runEnemyTurn(p1); err != nil {
-		t.Fatalf("runEnemyTurn on p1 failed: %v", err)
+	if !g.runEnemyTurn(p1) {
+		t.Error("expected runEnemyTurn on p1 to report player death")
 	}
 	if err := g.startEncounter(p1, testNPCs(g, "npc.shady_merchant"), ""); err != nil {
 		t.Fatalf("p1 startEncounter shady_merchant failed: %v", err)
 	}
 
 	// Player 2 finishes the boss
-	if err := g.SimulatePlayerAttack("p2", "npc.boss"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p2", "npc.boss"); err != nil {
 		t.Fatalf("p2 SimulatePlayerAttack failed: %v", err)
 	}
 
@@ -1077,7 +1081,7 @@ func TestMultiplayer_ConcurrentSharedBossFight(t *testing.T) {
 		go func(playerID string) {
 			defer wg.Done()
 			for {
-				if err := g.SimulatePlayerAttack(playerID, "npc.boss"); err != nil {
+				if _, err := g.SimulatePlayerAttack(playerID, "npc.boss"); err != nil {
 					return
 				}
 			}
@@ -1155,7 +1159,7 @@ func TestMultiplayer_MovementVisibility(t *testing.T) {
 	}
 
 	// Alice moves north to room.forest
-	if err := g.MovePlayer("p1", "north"); err != nil {
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
 		t.Fatalf("MovePlayer failed: %v", err)
 	}
 
@@ -1194,7 +1198,7 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), ""); err != nil {
 		t.Fatalf("startEncounter failed: %v", err)
 	}
-	if err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
 		t.Fatalf("SimulatePlayerAttack failed: %v", err)
 	}
 
@@ -1261,7 +1265,7 @@ func TestGroupSharedEncounter(t *testing.T) {
 	p2.DefeatedEnemies["npc.goblin"] = time.Now()
 
 	// p1 enters the forest and starts an encounter with a cloned goblin
-	if err := g.MovePlayer("p1", "north"); err != nil {
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
 		t.Fatalf("p1 MovePlayer failed: %v", err)
 	}
 	if p1.ActiveEncounter == nil || len(p1.ActiveEncounter.Enemies) != 1 {
@@ -1269,7 +1273,7 @@ func TestGroupSharedEncounter(t *testing.T) {
 	}
 
 	// p2 enters the forest and should join p1's active goblin encounter despite respawn cooldown
-	if err := g.MovePlayer("p2", "north"); err != nil {
+	if _, err := g.MovePlayer("p2", "north"); err != nil {
 		t.Fatalf("p2 MovePlayer failed: %v", err)
 	}
 	if p2.ActiveEncounter == nil || len(p2.ActiveEncounter.Enemies) != 1 {
@@ -1283,7 +1287,7 @@ func TestGroupSharedEncounter(t *testing.T) {
 	}
 
 	// Solo player p3 enters the same room and must get an independent clone
-	if err := g.MovePlayer("p3", "north"); err != nil {
+	if _, err := g.MovePlayer("p3", "north"); err != nil {
 		t.Fatalf("p3 MovePlayer failed: %v", err)
 	}
 	if p3.ActiveEncounter.Enemies[0] == p1.ActiveEncounter.Enemies[0] {
@@ -1292,7 +1296,7 @@ func TestGroupSharedEncounter(t *testing.T) {
 
 	// p1 kills the shared goblin -> both p1 and p2 exit combat and get the drop
 	p1.Attack = 50
-	if err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+	if _, err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
 		t.Fatalf("SimulatePlayerAttack failed: %v", err)
 	}
 	if p1.ActiveEncounter != nil || p2.ActiveEncounter != nil {
@@ -1326,10 +1330,10 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 		t.Fatalf("InviteToGroup p3 failed: %v", err)
 	}
 
-	if err := g.MovePlayer("p1", "east"); err != nil {
+	if _, err := g.MovePlayer("p1", "east"); err != nil {
 		t.Fatalf("p1 MovePlayer to boss failed: %v", err)
 	}
-	if err := g.MovePlayer("p2", "east"); err != nil {
+	if _, err := g.MovePlayer("p2", "east"); err != nil {
 		t.Fatalf("p2 MovePlayer to boss failed: %v", err)
 	}
 
@@ -1355,5 +1359,175 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 	g.RemovePlayer("p2")
 	if _, ok := g.Groups["party"]; ok {
 		t.Error("expected empty group to be deleted after last member disconnects")
+	}
+}
+
+func TestSimulatePlayerAttack_CombatLog(t *testing.T) {
+	// 1. Ongoing -> TargetKilled while still ongoing -> Victory
+	g := newTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.forest")
+	p.Attack = 5 // Goblin has 10 HP, survives 1 hit
+	if err := g.startEncounter(p, testNPCs(g, "npc.goblin", "npc.goblin"), ""); err != nil {
+		t.Fatalf("startEncounter failed: %v", err)
+	}
+
+	log, err := g.SimulatePlayerAttack("p1", "npc.goblin")
+	if err != nil {
+		t.Fatalf("first attack failed: %v", err)
+	}
+	if log.TargetKilled || log.CombatStatus != "ongoing" {
+		t.Errorf("expected TargetKilled=false CombatStatus=ongoing, got %+v", log)
+	}
+	if log.DamageDealt <= 0 || log.DamageReceived <= 0 {
+		t.Errorf("expected positive DamageDealt and DamageReceived, got %+v", log)
+	}
+
+	// Kill first goblin while second goblin is still alive -> TargetKilled=true, CombatStatus="ongoing"
+	p.Attack = 50
+	log, err = g.SimulatePlayerAttack("p1", "npc.goblin")
+	if err != nil {
+		t.Fatalf("second attack failed: %v", err)
+	}
+	if !log.TargetKilled || log.CombatStatus != "ongoing" || log.TargetHP != 0 {
+		t.Errorf("expected TargetKilled=true CombatStatus=ongoing TargetHP=0, got %+v", log)
+	}
+
+	// Kill second (last) goblin -> TargetKilled=true, CombatStatus="victory"
+	log, err = g.SimulatePlayerAttack("p1", "npc.goblin")
+	if err != nil {
+		t.Fatalf("third attack failed: %v", err)
+	}
+	if !log.TargetKilled || log.CombatStatus != "victory" || log.DamageReceived != 0 {
+		t.Errorf("expected TargetKilled=true CombatStatus=victory DamageReceived=0, got %+v", log)
+	}
+
+	// 2. Defeat -> PlayerHP=0, DamageReceived=playerHPBefore, CombatStatus="defeat"
+	p2 := addTestPlayer(t, g, "p2", "Bob", "room.cave")
+	p2.Attack = 5
+	p2.CurrentHP = 5
+	if err := g.startEncounter(p2, testNPCs(g, "npc.boss"), ""); err != nil {
+		t.Fatalf("p2 startEncounter failed: %v", err)
+	}
+	log, err = g.SimulatePlayerAttack("p2", "npc.boss")
+	if err != nil {
+		t.Fatalf("p2 attack failed: %v", err)
+	}
+	if log.CombatStatus != "defeat" || log.PlayerHP != 0 || log.DamageReceived != 5 {
+		t.Errorf("expected CombatStatus=defeat PlayerHP=0 DamageReceived=5, got %+v", log)
+	}
+}
+
+func TestApplyPlayerBlockAndFlee_CombatLog(t *testing.T) {
+	// 1. Block resulting in defeat
+	g := newTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.cave")
+	p.CurrentHP = 1
+	if err := g.startEncounter(p, testNPCs(g, "npc.boss"), ""); err != nil {
+		t.Fatalf("startEncounter failed: %v", err)
+	}
+	log, err := g.ApplyPlayerBlock("p1")
+	if err != nil {
+		t.Fatalf("ApplyPlayerBlock failed: %v", err)
+	}
+	if log.CombatStatus != "defeat" || log.PlayerHP != 0 || log.DamageReceived != 1 {
+		t.Errorf("expected block defeat log (PlayerHP=0, DamageReceived=1), got %+v", log)
+	}
+
+	// 2. Flee attempt: run until we observe both escaped and failed outcomes
+	var sawEscaped, sawFailed bool
+	for range 100 {
+		if sawEscaped && sawFailed {
+			break
+		}
+		g2 := newTestGame()
+		p2 := addTestPlayer(t, g2, "p2", "Bob", "room.forest")
+		if err := g2.startEncounter(p2, testNPCs(g2, "npc.goblin"), ""); err != nil {
+			t.Fatalf("startEncounter failed: %v", err)
+		}
+		fleeLog, err := g2.PlayerFleeAttempt("p2")
+		if err == nil {
+			sawEscaped = true
+			if fleeLog.CombatStatus != "escaped" || fleeLog.DamageReceived != 0 || fleeLog.PlayerHP != p2.CurrentHP {
+				t.Errorf("unexpected escaped flee log: %+v", fleeLog)
+			}
+		} else if errors.Is(err, protocol.ErrFleeFailed) {
+			sawFailed = true
+			if fleeLog == nil || fleeLog.CombatStatus != "ongoing" || fleeLog.DamageReceived <= 0 {
+				t.Errorf("unexpected failed flee log: %+v", fleeLog)
+			}
+		} else {
+			t.Fatalf("unexpected flee error: %v", err)
+		}
+	}
+	if !sawEscaped || !sawFailed {
+		t.Errorf("expected to observe both escaped (%v) and failed (%v) flee outcomes", sawEscaped, sawFailed)
+	}
+}
+
+func TestMovePlayer_RoadAmbush(t *testing.T) {
+	g := newTestGame()
+	// Configure a guaranteed ambush path from town -> forest
+	g.World.Rooms["room.town"].Exits["north"] = world.Path{
+		DestinationID: "room.forest",
+		Name:          "Forest Trail",
+		Activity:      1.0,
+		Safety:        0.9, // spawns 1 goblin
+	}
+
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p.Attack = 50
+
+	ambushed, err := g.MovePlayer("p1", "north")
+	if err != nil {
+		t.Fatalf("MovePlayer failed: %v", err)
+	}
+	if !ambushed {
+		t.Fatal("expected ambushed=true on Activity=1.0 path")
+	}
+	if p.CurrentRoomID != "room.town" {
+		t.Errorf("expected player to remain in room.town during ambush, got %q", p.CurrentRoomID)
+	}
+	if p.ActiveEncounter == nil || p.ActiveEncounter.DestinationID != "room.forest" {
+		t.Fatalf("expected active ambush encounter targeting room.forest, got %+v", p.ActiveEncounter)
+	}
+	if len(p.ActiveEncounter.Enemies) != 1 {
+		t.Fatalf("expected 1 ambush enemy at Safety=0.9, got %d", len(p.ActiveEncounter.Enemies))
+	}
+
+	// Kill the ambush enemy -> victory, moved to room.forest, and forest's goblin encounter starts
+	log, err := g.SimulatePlayerAttack("p1", "npc.goblin")
+	if err != nil {
+		t.Fatalf("SimulatePlayerAttack failed: %v", err)
+	}
+	if log.CombatStatus != "victory" || !log.TargetKilled {
+		t.Errorf("expected CombatStatus=victory TargetKilled=true, got %+v", log)
+	}
+	if p.CurrentRoomID != "room.forest" {
+		t.Errorf("expected player moved to room.forest after ambush victory, got %q", p.CurrentRoomID)
+	}
+	// Note: because the ambush enemy was also npc.goblin, p's DefeatedEnemies cooldown now hides room.forest's goblin.
+	// Verify arrival into a room with a different enemy (room.cave -> npc.boss) starts the room encounter!
+	g2 := newTestGame()
+	g2.World.Rooms["room.town"].Exits["east"] = world.Path{
+		DestinationID: "room.cave",
+		Name:          "Cave Mouth",
+		Activity:      1.0,
+		Safety:        0.9,
+	}
+	p2 := addTestPlayer(t, g2, "p2", "Bob", "room.town")
+	p2.Attack = 50
+	ambushed, err = g2.MovePlayer("p2", "east")
+	if err != nil || !ambushed {
+		t.Fatalf("expected ambush on east road, ambushed=%v err=%v", ambushed, err)
+	}
+	log, err = g2.SimulatePlayerAttack("p2", "npc.goblin")
+	if err != nil {
+		t.Fatalf("SimulatePlayerAttack failed: %v", err)
+	}
+	if log.CombatStatus != "victory" || p2.CurrentRoomID != "room.cave" {
+		t.Fatalf("expected victory and arrival in room.cave, log=%+v room=%q", log, p2.CurrentRoomID)
+	}
+	if p2.ActiveEncounter == nil || len(p2.ActiveEncounter.Enemies) != 1 || p2.ActiveEncounter.Enemies[0].ID != "npc.boss" {
+		t.Errorf("expected ChangePlayerLocation to start room.cave boss encounter upon arrival, got %+v", p2.ActiveEncounter)
 	}
 }

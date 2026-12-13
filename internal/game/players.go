@@ -1,8 +1,8 @@
 package game
 
 import (
-	"fmt"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 func (g *Game) AddPlayer(p *world.Player) error {
@@ -10,10 +10,10 @@ func (g *Game) AddPlayer(p *world.Player) error {
 	defer g.mu.Unlock()
 
 	if _, ok := g.Players[p.ID]; ok {
-		return fmt.Errorf("A player with the ID %q already exists", p.ID)
+		return protocol.ErrNameInUse
 	}
 	if _, ok := g.World.Rooms[p.CurrentRoomID]; !ok {
-		return fmt.Errorf("Player %q current location %q is invalid", p.ID, p.CurrentRoomID)
+		return protocol.ErrRoomNotFound
 	}
 
 	g.calculateStats(p)
@@ -48,7 +48,7 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return nil, fmt.Errorf("Player %q not found", playerID)
+		return nil, protocol.ErrPlayerNotFound
 	}
 
 	// Get player info

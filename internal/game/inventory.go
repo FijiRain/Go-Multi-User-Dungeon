@@ -1,9 +1,9 @@
 package game
 
 import (
-	"fmt"
 	"slices"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 func removeFromInventory(player *world.Player, itemID string) {
@@ -29,22 +29,22 @@ func (g *Game) TakeItem(playerID, target string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return fmt.Errorf("Item %q not found", target)
+		return protocol.ErrItemNotFound
 	}
 	// Check that the item exists in the room and save its index in the slice
 	location := g.World.Rooms[player.CurrentRoomID]
 	index := slices.Index(location.ItemIDs, item.ID)
 	if index == -1 {
-		return fmt.Errorf("Item %q not found in room %q", item.ID, player.CurrentRoomID)
+		return protocol.ErrItemNotFound
 	}
 	// Check that the item is obtainable
 	if !g.World.Items[item.ID].Obtainable {
-		return fmt.Errorf("Item %q cannot be picked up!", item.ID)
+		return protocol.ErrItemNotObtainable
 	}
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
@@ -62,16 +62,16 @@ func (g *Game) DropItem(playerID, target string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return fmt.Errorf("Item %q not found", target)
+		return protocol.ErrItemNotFound
 	}
 	// Check that the player actually owns the item
 	if nb := player.Inventory[item.ID]; nb == 0 {
-		return fmt.Errorf("Player %q does not have %q in their inventory", playerID, item.ID)
+		return protocol.ErrItemNotInventory
 	}
 	// Move item from player inventory to room
 	location := g.World.Rooms[player.CurrentRoomID]
@@ -91,16 +91,16 @@ func (g *Game) EquipItem(playerID, target string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return fmt.Errorf("Item %q not found", target)
+		return protocol.ErrItemNotFound
 	}
 	_, ok = player.Inventory[item.ID]
 	if !ok {
-		return fmt.Errorf("Player %q does not have %q in their inventory", playerID, item.ID)
+		return protocol.ErrItemNotInventory
 	}
 	// Check item type and equip it if possible
 	switch item.Type {
@@ -114,7 +114,7 @@ func (g *Game) EquipItem(playerID, target string) error {
 		unequipSlot(player, &player.Trinket)
 		player.Trinket = item.ID
 	default:
-		return fmt.Errorf("Item %q cannot be equipped", item.ID)
+		return protocol.ErrItemNotEquippable
 	}
 	// Remove equipped item from inventory
 	removeFromInventory(player, item.ID)
@@ -134,11 +134,11 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Check empty input
 	if target == "" {
-		return fmt.Errorf("No target item specified")
+		return protocol.ErrMissingArg
 	}
 	// Find item or slot
 	var input string
@@ -150,7 +150,7 @@ func (g *Game) UnequipItem(playerID, target string) error {
 		if slices.Contains(validSlots, target) {
 			input = target
 		} else {
-			return fmt.Errorf("Item %q not found", target)
+			return protocol.ErrItemNotFound
 		}
 	}
 	// Find item to unequip
@@ -163,10 +163,10 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	case "trinket", player.Trinket:
 		slot = &player.Trinket
 	default:
-		return fmt.Errorf("%q is not currently equipped", target)
+		return protocol.ErrItemNotEquipped
 	}
 	if *slot == "" {
-		return fmt.Errorf("No %q is currently equipped", target)
+		return protocol.ErrItemNotEquipped
 	}
 	// Unequip the selected item
 	unequipSlot(player, slot)
@@ -186,18 +186,18 @@ func (g *Game) UseItem(playerID, target string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Find and validate item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return fmt.Errorf("Item %q not found", target)
+		return protocol.ErrItemNotFound
 	}
 	if itemCount := player.Inventory[item.ID]; itemCount == 0 {
-		return fmt.Errorf("Player %q has no %q in their inventory", playerID, item.ID)
+		return protocol.ErrItemNotInventory
 	}
 	if item.Type != "consumable" {
-		return fmt.Errorf("Item %q is not consumable", item.ID)
+		return protocol.ErrItemNotConsumable
 	}
 	// Apply item effect and cap health at MaxHP
 	player.CurrentHP = min(player.MaxHP, player.CurrentHP+item.Heal)
@@ -217,7 +217,7 @@ func (g *Game) ListInventory(playerID string) ([]string, error) {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return nil, fmt.Errorf("Player %q not found", playerID)
+		return nil, protocol.ErrPlayerNotFound
 	}
 	// Format player inventory items
 	inv := []string{}

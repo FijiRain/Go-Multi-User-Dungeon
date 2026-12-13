@@ -82,6 +82,8 @@
 - **Combat & Encounters:**
   - **Unified `Encounter` model:** Both room fights and road ambushes use a per-player `Encounter` (`Enemies`, `PendingDestID`). While an encounter is active, `MOVE` is blocked (players must win or `FLEE`) and `STATUS` reports combat.
   - **Instanced enemies vs. shared bosses:** Regular room enemies are cloned per player so players can't steal kills/loot or aggro neutral NPCs for bystanders; bosses point to the shared world NPC instance so groups can fight them together.
+  - **Group encounters:** Group members move independently; members entering the same room share cloned non-boss enemy pointers (sharing HP, kills, drops, and encounter cleanup, even if the joining member's personal respawn cooldown hasn't expired yet).
+    - *Notes:* `JoinGroup` does not retroactively merge encounters if someone joins while already in the same room as a groupmate mid-fight, and road ambushes remain solo per player since group members move independently.
   - **Road ambushes:** Triggered on `MOVE` via `Path.Activity`/`Path.Safety`; `PendingDestID` stores the target room while the player stays in the source room. Winning moves the player to `PendingDestID`; fleeing clears the encounter and leaves them in the source room.
   - **Damage formula:** `attack` with `±20%` random variance, scaled by diminishing-returns armor (`damage = max(1, (attack * 20) / (20 + defense))`).
   - **Death & loot:** Defeated enemies grant their `DropID` directly to the player (preventing loot-stealing). Players reaching `0 HP` clear their encounter and respawn at `LastSafeRoomID` with 50% `MaxHP`.

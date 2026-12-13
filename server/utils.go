@@ -25,6 +25,7 @@ func printLaunching() {
 }
 
 func (c *Client) logAndClient(flag string, msg string) {
+	// Mutex protects simultaneous log reception on a client socket
 	c.clientMu.Lock()
 	defer c.clientMu.Unlock()
 

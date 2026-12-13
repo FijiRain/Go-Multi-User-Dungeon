@@ -35,7 +35,7 @@ func (s *Server) login(msg string, client *Client) error {
 		InfLogger.Info("client authenticated", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		client.logAndClient("ok", "connected")
 	} else {
-		client.logAndClient("err", "Please login with a pseudo")
+		client.logAndClient("err", protocol.ErrMissingUsername.Error())
 	}
 	return nil
 }
@@ -50,6 +50,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		return nil
 	}
 	if client.state == C {
+		// Ajouter broadcast EVT, EVT ROOM PRESENCE ENTER/LEAVE + EVT STATS players=<count>
 		if action == "CONNECT" {
 			err := s.login(msg, client)
 			if err != nil {
@@ -57,12 +58,15 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		} else {
-			client.logAndClient("err", "Please login first")
+			client.logAndClient("err", protocol.ErrNotAuthenticated.Error())
 			return nil
 		}
 	}
 
 	switch action {
+	case "CONNECT":
+		client.logAndClient("err", protocol.ErrAlreadyConnected.Error())
+
 	// Exploration commands ____________________________________________
 	case "WHO":
 		count := 0
@@ -100,6 +104,8 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", string(data))
 
+	// Ajouter broadcast EVT : EVT ROOM PRESENCE ENTER <pseudo> - EVT ROOM PRESENCE LEAVE <pseudo>
+	// il faudra noter l'ancienne salle du joueur avant d'appeler s.game.MovePlayer(...) sinon on sait plus d'ou il vient
 	case "MOVE":
 		err := s.game.MovePlayer(client.pseudo, msg)
 		if err != nil {
@@ -134,6 +140,12 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
 
+	case "QUEST":
+		// TODO
+
+	case "QUESTS":
+		// TODO
+
 	// Social commands ____________________________________________
 	case "CHAT":
 		err := s.handleChat(client, msg)
@@ -162,9 +174,10 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		fmt.Fprintf(client.clientCon, "%v\n", txt) // tmp
-		// + broadcast
+		client.logAndClient("ok", txt)
 
+	// TODO
+	// Broadcast EVT: GROUP INVITE/JOIN/LEAVE.
 	case "GROUP":
 		fmt.Fprintf(client.clientCon, "TODO\n")
 
@@ -182,9 +195,15 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		fmt.Fprintf(client.clientCon, "%v\n", inv) // tmp
-		// + broadcast
+		data, err := json.Marshal(inv)
+		if err != nil {
+			ErrLogger.Error("LOOK json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
 
+	// TO COMPLETE
 	case "TAKE":
 		err := s.game.TakeItem(client.pseudo, msg)
 		if err != nil {
@@ -202,8 +221,9 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast que l'objet a ete pris, citer le msg directement
+		client.logAndClient("ok", fmt.Sprintf("taken=%s", "PLACEHOLDER ITEM.ID"))
 
+	// TO COMPLETE
 	case "EQUIP":
 		err := s.game.EquipItem(client.pseudo, msg)
 		if err != nil {
@@ -223,8 +243,9 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// + broadcast
+		client.logAndClient("ok", fmt.Sprintf("%s equipped", "PLACEHOLDER EQUIPMENT.ID"))
 
+	// TO COMPLETE
 	case "UNEQUIP":
 		err := s.game.UnequipItem(client.pseudo, msg)
 		if err != nil {
@@ -244,8 +265,9 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast
+		client.logAndClient("ok", fmt.Sprintf("%s unequipped", "PLACEHOLDER EQUIPMENT.ID"))
 
+	// TO COMPLETE
 	case "USE":
 		err := s.game.UseItem(client.pseudo, msg)
 		if err != nil {
@@ -265,8 +287,9 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast + msg qui dit que le truc a ete use ?
+		client.logAndClient("ok", fmt.Sprintf("%s used", "PLACEHOLDER ITEM.ID"))
 
+	// TO COMPLETE
 	case "DROP":
 		err := s.game.DropItem(client.pseudo, msg)
 		if err != nil {
@@ -284,9 +307,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// + broadcast
+		client.logAndClient("ok", fmt.Sprintf("dropped=%s", "PLACEHOLDER ITEM.ID"))
 
 	// Combat commands ____________________________________________
+	// TO COMPLETE
+	// Il manque l'erreur NPC NOT HOSTILE
 	case "ATTACK":
 		err := s.game.SimulatePlayerAttack(client.pseudo, msg)
 		if err != nil {
@@ -304,8 +329,9 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast
+		client.logAndClient("ok", fmt.Sprintf("%s", "JSON_DE_COMBAT"))
 
+	// TO COMPLETE
 	case "DEFEND":
 		err := s.game.ApplyPlayerBlock(client.pseudo)
 		if err != nil {
@@ -321,7 +347,8 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast
+		client.logAndClient("ok", fmt.Sprintf("%s", "JSON_DE_COMBAT"))
+
 
 	case "STATUS":
 		status, err := s.game.GetPlayerStatus(client.pseudo)
@@ -338,12 +365,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		data, err := json.Marshal(status)
 		if err != nil {
-			ErrLogger.Error("LOOK json marshal failed", "player", client.pseudo, "error", err)
+			ErrLogger.Error("STATUS json marshal failed", "player", client.pseudo, "error", err)
 			client.logAndClient("err", err.Error())
 			return nil
 		}
 		client.logAndClient("ok", string(data))
 
+	// + broadcast EVT ROOM PRESENCE LEAVE/ENTER si ca marche
 	case "FLEE":
 		err := s.game.PlayerFleeAttempt(client.pseudo)
 		if err != nil {
@@ -361,13 +389,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		// broadcast
+		client.logAndClient("ok", fmt.Sprintf("%s fled", client.pseudo))
 
 	case "PENIS":
 		client.logAndClient("err", "haha c'est malin ca")
 
 	default:
-		client.logAndClient("err", "Unknown command")
+		client.logAndClient("err", protocol.ErrUnknownCommand.Error())
 	}
 	return nil
 }

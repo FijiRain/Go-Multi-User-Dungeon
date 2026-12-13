@@ -19,3 +19,16 @@ type RFCPlayerStatus struct {
 	CurrentHP int    `json:"hp"`
 	Status    string `json:"status"`
 }
+
+type RFCCombatLog struct {
+	PlayerHP int
+
+	TargetID string
+	TargetHP int
+
+	DamageDealt    int
+	DamageReceived int
+
+	TargetKilled bool
+	CombatStatus string
+}

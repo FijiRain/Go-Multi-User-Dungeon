@@ -1,6 +1,8 @@
 package game
 
 import (
+	"slices"
+	"strings"
 	"tap/internal/world"
 	"tap/protocol"
 )
@@ -24,6 +26,42 @@ func (g *Game) AddPlayer(p *world.Player) error {
 func (g *Game) RemovePlayer(playerID string) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return
+	}
+	// Remove player from group
+	if player.GroupID != "" {
+		groupID := strings.ToLower(player.GroupID)
+		if group, ok := g.Groups[groupID]; ok {
+			if i := slices.Index(group.MemberIDs, playerID); i != -1 {
+				group.MemberIDs = slices.Delete(group.MemberIDs, i, i+1)
+			}
+			if len(group.MemberIDs) == 0 {
+				delete(g.Groups, groupID)
+			} else if strings.EqualFold(group.LeaderID, playerID) {
+				group.LeaderID = group.MemberIDs[0]
+			}
+		}
+		player.GroupID = ""
+	}
+	// Remove player from pending group invites
+	for _, group := range g.Groups {
+		if i := slices.Index(group.InvitedIDs, playerID); i != -1 {
+			group.InvitedIDs = slices.Delete(group.InvitedIDs, i, i+1)
+		}
+	}
+	// Remove player from enemy/boss attackers
+	if player.ActiveEncounter != nil {
+		for _, enemy := range player.ActiveEncounter.Enemies {
+			if i := slices.Index(enemy.Attackers, player); i != -1 {
+				enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
+			}
+		}
+		player.ActiveEncounter = nil
+	}
 
 	delete(g.Players, playerID)
 }

@@ -13,12 +13,6 @@ type Group struct {
 	InvitedIDs []string
 }
 
-type RFCPlayerStatus struct {
-	MaxHP     int    `json:"max_hp"`
-	CurrentHP int    `json:"hp"`
-	Status    string `json:"status"`
-}
-
 type Player struct {
 	ID   string
 	Name string
@@ -39,7 +33,7 @@ type Player struct {
 	CurrentRoomID  string
 	LastSafeRoomID string
 
-	GroupID Group
+	GroupID string `json:"-"`
 
 	ActiveEncounter *Encounter `json:"-"`
 	DefeatedEnemies map[string]time.Time

@@ -1,7 +1,6 @@
 package game
 
 import (
-	"errors"
 	"math/rand"
 	"slices"
 	"strings"
@@ -9,109 +8,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Update encounters to use GROUPs of players instead of individual players
-// Start the enemy encounter when moving to a new room
-
-func CalculateDamage(attackerStats, defenderStats world.EntityStats) int {
-	const damageScale = 20
-
-	// Apply damage formula
-	baseAttack := attackerStats.Attack
-	variance := baseAttack / 5
-	minDamage, maxDamage := baseAttack-variance, baseAttack+variance
-	attackDamage := rand.Intn(maxDamage-minDamage+1) + minDamage
-	// Apply damage scaling
-	damageDealt := (attackDamage * damageScale) / (damageScale + defenderStats.Defense)
-
-	return max(1, damageDealt)
-}
-
-func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
-	// Validate encounter
-	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
-	}
-	// Calculate and apply damage
-	damage := CalculateDamage(enemy.EntityStats, player.EntityStats)
-	if player.ActiveEncounter.PlayerDefending {
-		damage = max(1, damage/2)
-	}
-	playerDied := player.TakeDamage(damage)
-	if playerDied {
-		player.Respawn()
-	}
-
-	return nil
-}
-
-func (g *Game) runEnemyTurn(player *world.Player) error {
-	// Verify that the player is in combat
-	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
-	}
-	// Simulate each enemy's turn
-	errs := []error{}
-	for _, enemy := range player.ActiveEncounter.Enemies {
-		if !strings.EqualFold(enemy.Behavior, "hostile") {
-			continue
-		}
-		if err := g.simulateEnemyAttack(player, enemy); err != nil {
-			errs = append(errs, err)
-		}
-		if player.ActiveEncounter == nil {
-			break
-		}
-	}
-	// Remove player block
-	if player.ActiveEncounter != nil && player.ActiveEncounter.PlayerDefending {
-		player.ActiveEncounter.PlayerDefending = false
-	}
-	// Return any errors that may have occurred during enemy turn
-	if len(errs) != 0 {
-		return errors.Join(errs...)
-	}
-
-	return nil
-}
-
-func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destination string) error {
-	// Check that the player isn't already in combat
-	if player.ActiveEncounter != nil {
-		return protocol.ErrAlreadyInCombat
-	}
-	// Make sure enemy list isn't empty
-	if len(enemies) == 0 {
-		return protocol.ErrNoEnemyPresent
-	}
-	// Find all enemies and add them to a new encounter
-	encounter := &world.Encounter{DestinationID: destination}
-	for _, enemy := range enemies {
-		// Don't add friendly NPCs or dead enemies to the encounter
-		if strings.EqualFold(enemy.Behavior, "friendly") || (destination == "" && !player.IsNPCAlive(enemy)) {
-			continue
-		}
-		// Send original memory address for bosses, cloned variable for regular NPCs
-		if enemy.IsBoss {
-			encounter.Enemies = append(encounter.Enemies, enemy)
-			if !slices.Contains(enemy.Attackers, player) {
-				enemy.Attackers = append(enemy.Attackers, player)
-			}
-		} else {
-			clone := *enemy
-			encounter.Enemies = append(encounter.Enemies, &clone)
-			if !slices.Contains(clone.Attackers, player) {
-				clone.Attackers = append(clone.Attackers, player)
-			}
-		}
-	}
-	if len(encounter.Enemies) == 0 {
-		return protocol.ErrNoEnemyPresent
-	}
-	player.ActiveEncounter = encounter
-
-	return nil
-}
 
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()
@@ -139,22 +35,29 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 }
 
 // Player action
-func (g *Game) SimulatePlayerAttack(playerID, target string) error {
+func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLog, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player and target in active encounter
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return nil, protocol.ErrPlayerNotFound
 	}
 	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
+		return nil, protocol.ErrNotInCombat
 	}
 	// Find enemy definition
 	enemyDefinition, ok := g.resolveNPCReference(target)
 	if !ok {
-		return protocol.ErrEnemyNotFound
+		return nil, protocol.ErrEnemyNotFound
+	}
+	// Check if target is friendly
+	if strings.EqualFold(enemyDefinition.Behavior, "friendly") {
+		if !slices.Contains(g.World.Rooms[player.CurrentRoomID].NPCIDs, enemyDefinition.ID) {
+			return nil, protocol.ErrNPCNotFound
+		}
+		return nil, protocol.ErrNPCNotHostile
 	}
 	// Find enemy in player encounter
 	var enemy *world.NPC
@@ -165,11 +68,15 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 		}
 	}
 	if enemy == nil {
-		return protocol.ErrEnemyNotFound
+		return nil, protocol.ErrEnemyNotFound
 	}
+	// Log data before combat
+	playerHPBefore := player.CurrentHP
+	enemyHPBefore := enemy.CurrentHP
 	// Calculate and apply damage
-	damage := CalculateDamage(player.EntityStats, enemy.EntityStats)
+	damage := calculateDamage(player.EntityStats, enemy.EntityStats)
 	enemyDied := enemy.TakeDamage(player, damage)
+	ambushWon := false
 	if enemyDied {
 		// Update player encounters
 		for _, p := range enemy.Attackers {
@@ -180,56 +87,99 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 			p.ActiveEncounter.Enemies = slices.Delete(p.ActiveEncounter.Enemies, i, i+1)
 			// Check if the encounter is over
 			if len(p.ActiveEncounter.Enemies) == 0 {
-				if destID := p.ActiveEncounter.DestinationID; destID != "" {
-					ChangePlayerLocation(p, g.World.Rooms[destID])
-				}
+				destID := p.ActiveEncounter.DestinationID
 				p.ActiveEncounter = nil
+				if destID != "" {
+					if p == player {
+						ambushWon = true
+					}
+					g.ChangePlayerLocation(p, g.World.Rooms[destID])
+				}
 			}
 		}
 		// Set the enemy as dead
 		enemy.PlayDead()
 	}
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
+	// Allow enemies to attack (skip if player just won an ambush and arrived in a new room)
+	playerDied := false
+	if !ambushWon {
+		playerDied = g.runEnemyTurn(player)
+	}
+	// Determine combat status and player HP for log
+	playerHP := player.CurrentHP
+	var combatStatus string
+	switch {
+	case playerDied:
+		playerHP = 0
+		combatStatus = "defeat"
+	case ambushWon || player.ActiveEncounter == nil:
+		combatStatus = "victory"
+	default:
+		combatStatus = "ongoing"
+	}
+	// Log combat result
+	log := &world.RFCCombatLog{
+		PlayerHP:       playerHP,
+		TargetID:       enemy.ID,
+		TargetHP:       enemy.CurrentHP,
+		DamageDealt:    enemyHPBefore - enemy.CurrentHP,
+		DamageReceived: playerHPBefore - playerHP,
+		TargetKilled:   enemyDied,
+		CombatStatus:   combatStatus,
+	}
 
-	return nil
+	return log, nil
 }
 
 // Player action
-func (g *Game) ApplyPlayerBlock(playerID string) error {
+func (g *Game) ApplyPlayerBlock(playerID string) (*world.RFCCombatLog, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find the player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return nil, protocol.ErrPlayerNotFound
 	}
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
+		return nil, protocol.ErrNotInCombat
 	}
+	playerHPBefore := player.CurrentHP
 	player.ActiveEncounter.PlayerDefending = true
 	// Allow enemies to attack
-	g.runEnemyTurn(player)
+	playerDied := g.runEnemyTurn(player)
+	// Determine combat status and player HP for log
+	playerHP := player.CurrentHP
+	combatStatus := "ongoing"
+	if playerDied {
+		playerHP = 0
+		combatStatus = "defeat"
+	}
+	log := &world.RFCCombatLog{
+		PlayerHP:       playerHP,
+		DamageReceived: playerHPBefore - playerHP,
+		CombatStatus:   combatStatus,
+	}
 
-	return nil
+	return log, nil
 }
 
 // Player action
-func (g *Game) PlayerFleeAttempt(playerID string) error {
+func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find the player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return nil, protocol.ErrPlayerNotFound
 	}
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
+		return nil, protocol.ErrNotInCombat
 	}
+	playerHPBefore := player.CurrentHP
 	// Player attempts to flee in a random direction
 	var fleeDirection string
 	switch r := rand.Intn(4); r {
@@ -242,20 +192,37 @@ func (g *Game) PlayerFleeAttempt(playerID string) error {
 	default:
 		fleeDirection = "west"
 	}
+	// Worst line of code award
 	destinationRoom, ok := g.World.Rooms[g.World.Rooms[player.CurrentRoomID].Exits[fleeDirection].DestinationID]
 	if !ok {
 		// Allow enemies to attack
-		g.runEnemyTurn(player)
-		return protocol.ErrFleeFailed
+		playerDied := g.runEnemyTurn(player)
+		playerHP := player.CurrentHP
+		combatStatus := "ongoing"
+		if playerDied {
+			playerHP = 0
+			combatStatus = "defeat"
+		}
+		log := &world.RFCCombatLog{
+			PlayerHP:       playerHP,
+			DamageReceived: playerHPBefore - playerHP,
+			CombatStatus:   combatStatus,
+		}
+		return log, protocol.ErrFleeFailed
 	}
-	// Move the player and clear encounter
-	ChangePlayerLocation(player, destinationRoom)
+	// Clear current encounter and move the player
 	for _, enemy := range player.ActiveEncounter.Enemies {
 		if i := slices.Index(enemy.Attackers, player); i != -1 {
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
 		}
 	}
 	player.ActiveEncounter = nil
+	g.ChangePlayerLocation(player, destinationRoom)
 
-	return nil
+	log := &world.RFCCombatLog{
+		PlayerHP:     player.CurrentHP,
+		CombatStatus: "escaped",
+	}
+
+	return log, nil
 }

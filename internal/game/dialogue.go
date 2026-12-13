@@ -78,8 +78,6 @@ func (g *Game) RunConversation(playerID string, NPCID string) (string, error) {
 	}
 	// Get NPC dialogue
 	dialogue := g.getNPCDialogue(player, NPC)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return dialogue, nil
 }

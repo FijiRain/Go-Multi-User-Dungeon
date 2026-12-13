@@ -6,6 +6,8 @@ import (
 	"tap/protocol"
 )
 
+// Send RFC item logs for TAKE and DROP
+
 func removeFromInventory(player *world.Player, itemID string) {
 	player.Inventory[itemID]--
 	if player.Inventory[itemID] < 1 {
@@ -48,8 +50,6 @@ func (g *Game) TakeItem(playerID, target string) error {
 	}
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -77,8 +77,6 @@ func (g *Game) DropItem(playerID, target string) error {
 	location := g.World.Rooms[player.CurrentRoomID]
 	location.ItemIDs = append(location.ItemIDs, item.ID)
 	removeFromInventory(player, item.ID)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -120,8 +118,6 @@ func (g *Game) EquipItem(playerID, target string) error {
 	removeFromInventory(player, item.ID)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -172,8 +168,6 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	unequipSlot(player, slot)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -203,8 +197,6 @@ func (g *Game) UseItem(playerID, target string) error {
 	player.CurrentHP = min(player.MaxHP, player.CurrentHP+item.Heal)
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -227,8 +219,25 @@ func (g *Game) ListInventory(playerID string) ([]string, error) {
 		}
 	}
 	slices.Sort(inv)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return inv, nil
+}
+
+// Player action
+func (g *Game) ListEquipment(playerID string) (map[string]string, error) {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, protocol.ErrPlayerNotFound
+	}
+	// Get player equipment info
+	info := make(map[string]string)
+	info["weapon"] = player.Weapon
+	info["armor"] = player.Armor
+	info["trinket"] = player.Trinket
+
+	return info, nil
 }

@@ -44,21 +44,21 @@ func main() {
 	fmt.Print("Player movement showcase:\n")
 	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
 	fmt.Print("Moving player to the north...\n")
-	if err = gameData.MovePlayer(player.ID, "north"); err != nil {
+	if _, err = gameData.MovePlayer(player.ID, "north"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
 
 	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
 	fmt.Print("Moving player to target 'loc.city_square'...\n")
-	if err = gameData.MovePlayer(player.ID, "loc.city_square"); err != nil {
+	if _, err = gameData.MovePlayer(player.ID, "loc.city_square"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
 
 	fmt.Printf("Player location: %q\n", player.CurrentRoomID)
 	fmt.Print("Moving player to invalid location 'loc.fake_room'...\n")
-	if err = gameData.MovePlayer(player.ID, "loc.fake_room"); err != nil {
+	if _, err = gameData.MovePlayer(player.ID, "loc.fake_room"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	fmt.Printf("Player location: %q\n\n", player.CurrentRoomID)
@@ -99,7 +99,7 @@ func main() {
 	fmt.Print("Combat showcase:\n")
 	fmt.Print("Moving to Goblin Camp ('loc.z1_north_branch_2') to trigger encounter with 'npc.goblin'...\n")
 	for _, dir := range []string{"north", "west", "north", "north", "west"} {
-		if err = gameData.MovePlayer(player.ID, dir); err != nil {
+		if _, err = gameData.MovePlayer(player.ID, dir); err != nil {
 			fmt.Printf("%v\n", err)
 			break
 		}
@@ -107,14 +107,14 @@ func main() {
 	fmt.Printf("Player location: %q (in combat: %v)\n", player.CurrentRoomID, player.ActiveEncounter != nil)
 
 	fmt.Print("Attempting to move while in combat...\n")
-	if err = gameData.MovePlayer(player.ID, "east"); err != nil {
+	if _, err = gameData.MovePlayer(player.ID, "east"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 
 	for player.ActiveEncounter != nil {
 		goblin := player.ActiveEncounter.Enemies[0]
 		fmt.Printf("Player attacks %s (HP: %d/%d)...\n", goblin.Name, goblin.CurrentHP, goblin.MaxHP)
-		if err = gameData.SimulatePlayerAttack(player.ID, goblin.ID); err != nil {
+		if _, err = gameData.SimulatePlayerAttack(player.ID, goblin.ID); err != nil {
 			fmt.Printf("%v\n", err)
 			break
 		}

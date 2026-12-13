@@ -30,6 +30,7 @@ func (s *Server) login(msg string, client *Client) error {
 }
 
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
+	// Server related commands ____________________________________________
 	if action == "QUIT" {
 		client.logAndClient("ok", "bye")
 		s.mu.Lock()
@@ -51,6 +52,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	}
 
 	switch action {
+	// Exploration commands ____________________________________________
 	case "WHO":
 		count := 0
 		s.mu.RLock()
@@ -89,6 +91,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
 
+	// Social commands ____________________________________________
 	case "CHAT":
 		err := s.handleChat(client, msg)
 		if err != nil {
@@ -96,6 +99,26 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 		client.logAndClient("ok", "")
+
+	case "TALK":
+		txt, err := s.game.RunConversation(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		fmt.Fprintf(client.clientCon, "%v\n", txt) // tmp
+		// + broadcast
+
+	case "GROUP":
+		fmt.Fprintf(client.clientCon, "TODO\n")
+
+	// Object commands ____________________________________________
+	case "INVENTORY":
+		inv, err := s.game.ListInventory(client.pseudo)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		fmt.Fprintf(client.clientCon, "%v\n", inv) // tmp
+		// + broadcast
 
 	case "TAKE":
 		err := s.game.TakeItem(client.pseudo, msg)
@@ -111,6 +134,20 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		// + broadcast
 
+	case "UNEQUIP":
+		err := s.game.UnequipItem(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// broadcast
+
+	case "USE":
+		err := s.game.UseItem(client.pseudo, msg)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// broadcast + msg qui dit que le truc a ete use ?
+
 	case "DROP":
 		err := s.game.DropItem(client.pseudo, msg)
 		if err != nil{
@@ -118,13 +155,35 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		// + broadcast
 
-	case "INVENTORY":
-		inv, err := s.game.ListInventory(client.pseudo)
+	// Combat commands ____________________________________________
+	case "ATTACK":
+		err := s.game.SimulatePlayerAttack(client.pseudo, msg)
 		if err != nil{
 			client.logAndClient("err", err.Error())
 		}
-		fmt.Fprintf(client.clientCon, "%v\n", inv) // tmp
-		// + broadcast
+		// broadcast
+
+	case "DEFEND":
+		err := s.game.ApplyPlayerBlock(client.pseudo)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// broadcast
+
+	case "STATUS":
+		status, err := s.game.GetPlayerStatus(client.pseudo)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		fmt.Fprintf(client.clientCon, "%v\n", status) // tmp
+
+
+	case "FLEE":
+		err := s.game.PlayerFleeAttempt(client.pseudo)
+		if err != nil{
+			client.logAndClient("err", err.Error())
+		}
+		// broadcast
 
 	case "PENIS":
 		client.logAndClient("err", "haha c'est malin ca")

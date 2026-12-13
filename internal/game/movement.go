@@ -7,13 +7,6 @@ import (
 	"tap/internal/world"
 )
 
-func ChangePlayerLocation(player *world.Player, destination *world.Room) {
-	player.CurrentRoomID = destination.ID
-	if destination.SafeZone {
-		player.LastSafeRoomID = destination.ID
-	}
-}
-
 // Player action
 func (g *Game) MovePlayer(playerID, target string) error {
 	g.mu.Lock()

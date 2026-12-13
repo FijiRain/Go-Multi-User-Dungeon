@@ -41,21 +41,6 @@ func (g *Game) GetLocalPlayers(roomID string) []*world.Player {
 	return present
 }
 
-func (g *Game) calculateStats(p *world.Player) {
-	total := p.BaseStats
-	for _, itemID := range []string{p.Weapon, p.Armor, p.Trinket} {
-		if item, ok := g.World.Items[itemID]; ok {
-			total.Attack += item.Attack
-			total.Defense += item.Defense
-			total.MaxHP += item.MaxHP
-		}
-	}
-	p.Attack = total.Attack
-	p.Defense = total.Defense
-	p.MaxHP = total.MaxHP
-	p.CurrentHP = min(p.CurrentHP, p.MaxHP)
-}
-
 func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()

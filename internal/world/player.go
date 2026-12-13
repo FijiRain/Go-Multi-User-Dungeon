@@ -33,7 +33,7 @@ type Player struct {
 	CurrentRoomID  string
 	LastSafeRoomID string
 
-	GroupID string
+	GroupID string `json:"-"`
 
 	ActiveEncounter *Encounter `json:"-"`
 	DefeatedEnemies map[string]time.Time

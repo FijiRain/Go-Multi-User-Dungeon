@@ -7,10 +7,16 @@ import (
 // Custom errors
 var (
 	// Input & parsing errors
-	ErrInvalidUTF8 = errors.New("400 INVALID_UTF8")
-	ErrOnlySpaces  = errors.New("400 EMPTY_LINE")
-	ErrScope       = errors.New("400 INVALID_SCOPE")
-	ErrEmptyMsg    = errors.New("400 EMPTY_MESSAGE")
+	ErrInvalidUTF8    = errors.New("400 INVALID_UTF8")
+	ErrOnlySpaces     = errors.New("400 EMPTY_LINE")
+	ErrScope          = errors.New("400 INVALID_SCOPE")
+	ErrEmptyMsg       = errors.New("400 EMPTY_MESSAGE")
+	ErrUnknownCommand = errors.New("400 UNKNOWN_COMMAND")
+
+	// Auth & session custom errors
+	ErrMissingUsername  = errors.New("202 MISSING_USERNAME")
+	ErrNotAuthenticated = errors.New("203 NOT_AUTHENTICATED")
+	ErrAlreadyConnected = errors.New("204 ALREADY_CONNECTED")
 
 	// RFC given errors
 	ErrNameInUse        = errors.New("201 NAME_IN_USE")

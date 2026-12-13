@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"tap/protocol"
 	"time"
 )
 
@@ -24,20 +25,40 @@ func printLaunching() {
 }
 
 func (c *Client) logAndClient(flag string, msg string) {
+	c.clientMu.Lock()
+	defer c.clientMu.Unlock()
+
+	ip := c.clientCon.RemoteAddr().String()
+	var err error
+
 	switch flag {
 	case "ok":
-		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "OK", "detail", msg)
 		if msg != "" {
-			fmt.Fprintf(c.clientCon, "OK %s\n", msg)
+			_, err = fmt.Fprintf(c.clientCon, "OK %s\n", msg)
 		} else {
-			fmt.Fprintf(c.clientCon, "OK\n")
+			_, err = fmt.Fprintf(c.clientCon, "OK\n")
 		}
+		// security if a client send a message and another one disconnect at the same time
+		if err != nil {
+			ErrLogger.Error(protocol.ErrSendfailed.Error(), "ip", ip, "error", err)
+			return
+		}
+		InfLogger.Info("server response", "ip", ip, "status", "OK", "detail", msg)
+
 	case "evt":
-		InfLogger.Info("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "EVT", "detail", msg)
-		fmt.Fprintf(c.clientCon, "EVT %s\n", msg)
+		_, err = fmt.Fprintf(c.clientCon, "EVT %s\n", msg)
+		if err != nil {
+			ErrLogger.Error(protocol.ErrSendfailed.Error(), "ip", ip, "error", err)
+			return
+		}
+		InfLogger.Info("server response", "ip", ip, "status", "EVT", "detail", msg)
 
 	default:
-		ErrLogger.Warn("server response", "ip", c.clientCon.RemoteAddr().String(), "status", "ERR", "detail", msg)
-		fmt.Fprintf(c.clientCon, "ERR %s\n", msg)
+		_, err = fmt.Fprintf(c.clientCon, "ERR %s\n", msg)
+		if err != nil {
+			ErrLogger.Error(protocol.ErrSendfailed.Error(), "ip", ip, "error", err)
+			return
+		}
+		ErrLogger.Warn("server response", "ip", ip, "status", "ERR", "detail", msg)
 	}
 }

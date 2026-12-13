@@ -43,6 +43,8 @@ func (s *Server) login(msg string, client *Client) error {
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	// Server related commands ____________________________________________
 	if action == "QUIT" {
+		// rm player from the game
+		s.game.RemovePlayer(client.pseudo)
 		client.logAndClient("ok", "bye")
 		s.mu.Lock()
 		client.state = T

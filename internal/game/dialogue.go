@@ -7,6 +7,10 @@ import (
 	"tap/internal/world"
 )
 
+// TODO:
+// Item purchasing and selling
+// Quest accepting and submission
+
 func (g *Game) getNPCDialogue(player *world.Player, NPC *world.NPC) string {
 	// Check for an ongoing quest
 	for _, questID := range NPC.QuestIDs {

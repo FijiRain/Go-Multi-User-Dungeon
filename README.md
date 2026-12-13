@@ -1,22 +1,12 @@
 # TAP
 A multiplayer text adventure that unites learners in a shared virtual world with dynamic item management.
 
-# Resources 
 
-- [TCP/IP Video](https://www.youtube.com/watch?v=_0thnFumSdA)
-- [TCP in Golang](https://www.youtube.com/watch?v=_FU6QC3q1mk)
-- [TCP in Golang II](https://www.youtube.com/watch?v=uQBpJzAyn7Y&list=WL&index=106&t=1s)
-
-
-## Resources
-[A quick intro to MUDs](https://www.youtube.com/watch?v=QzvqSVgc2t4&t=834s)
 
 ## Protocol Implementation
-
 The server follows **RFC 42TAP** (UTF-8, line-delimited TCP messages terminated by `\n`, ABNF error syntax `ERR <3DIGIT> <ERROR_MESSAGE>`).
 
 ### RFC Deviations and Extensions
-
 RFC 42TAP intentionally leaves input-validation codes and extended gameplay mechanics (equipment, consumables, combat states, NPC states) unspecified (see RFC §6.1). To maintain strict ABNF compatibility with any RFC-compliant client while providing precise feedback, we introduced the following non-fatal error codes in `protocol/errors.go`:
 
 | Code | Message | Category | Justification |
@@ -44,5 +34,12 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 All custom codes stay within the non-fatal `3xx`/`4xx` ranges (never `9xx`) so clients continue normal operation upon receiving them (RFC §7.3).
 
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
-
 * **`WHO` response format:** Implemented strictly according to RFC §5.2.2 (`OK players=<count>`) counting authenticated players only (RFC §1.2).
+
+
+
+## Resources
+- [TCP/IP Video](https://www.youtube.com/watch?v=_0thnFumSdA)
+- [TCP in Golang](https://www.youtube.com/watch?v=_FU6QC3q1mk)
+- [TCP in Golang II](https://www.youtube.com/watch?v=uQBpJzAyn7Y&list=WL&index=106&t=1s)
+- [A quick intro to MUDs](https://www.youtube.com/watch?v=QzvqSVgc2t4&t=834s)

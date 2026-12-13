@@ -8,14 +8,14 @@ import (
 )
 
 // Player action
-func (g *Game) MovePlayer(playerID, target string) error {
+func (g *Game) MovePlayer(playerID, target string) (bool, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	// Find player androom
+	// Find player and room
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return false, protocol.ErrPlayerNotFound
 	}
 	currentRoom := g.World.Rooms[player.CurrentRoomID]
 
@@ -36,16 +36,15 @@ func (g *Game) MovePlayer(playerID, target string) error {
 		}
 	}
 	if !ok {
-		return protocol.ErrNoExit
+		return false, protocol.ErrNoExit
 	}
 	// Check if player is in combat
 	if player.ActiveEncounter != nil {
 		for _, enemy := range player.ActiveEncounter.Enemies {
 			if strings.EqualFold(enemy.Behavior, "hostile") {
-				return protocol.ErrInCombat
+				return false, protocol.ErrInCombat
 			}
 		}
-		// Move the player
 		for _, enemy := range player.ActiveEncounter.Enemies {
 			if i := slices.Index(enemy.Attackers, player); i != -1 {
 				enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
@@ -53,21 +52,22 @@ func (g *Game) MovePlayer(playerID, target string) error {
 		}
 		player.ActiveEncounter = nil
 	}
-	ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
-	// Attempt to start encounter
-	NPCs := []*world.NPC{}
-	for _, NPCID := range g.World.Rooms[player.CurrentRoomID].NPCIDs {
-		NPCs = append(NPCs, g.World.NPCs[NPCID])
+	// Check if player gets ambushed before moving
+	ambush, ambushEnemies := g.runAmbushChance(exit)
+	if ambush {
+		g.startEncounter(player, ambushEnemies, exit.DestinationID)
+		return true, nil
 	}
-	g.startEncounter(player, NPCs, "")
+	// Move the player
+	g.ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
 
-	return nil
+	return false, nil
 }
 
 // Player action
 func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
@@ -113,8 +113,6 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
 	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return &roomInfo, nil
 }

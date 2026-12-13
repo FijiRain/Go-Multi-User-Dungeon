@@ -48,6 +48,8 @@ func (g *Game) TakeItem(playerID, target string) error {
 	}
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -71,10 +73,13 @@ func (g *Game) DropItem(playerID, target string) error {
 	if nb := player.Inventory[item.ID]; nb == 0 {
 		return fmt.Errorf("Player %q does not have %q in their inventory", playerID, item.ID)
 	}
-
+	// Move item from player inventory to room
 	location := g.World.Rooms[player.CurrentRoomID]
 	location.ItemIDs = append(location.ItemIDs, item.ID)
 	removeFromInventory(player, item.ID)
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
+
 	return nil
 }
 
@@ -115,6 +120,8 @@ func (g *Game) EquipItem(playerID, target string) error {
 	removeFromInventory(player, item.ID)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -165,6 +172,8 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	unequipSlot(player, slot)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -194,6 +203,8 @@ func (g *Game) UseItem(playerID, target string) error {
 	player.CurrentHP = min(player.MaxHP, player.CurrentHP+item.Heal)
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -216,6 +227,8 @@ func (g *Game) ListInventory(playerID string) ([]string, error) {
 		}
 	}
 	slices.Sort(inv)
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return inv, nil
 }

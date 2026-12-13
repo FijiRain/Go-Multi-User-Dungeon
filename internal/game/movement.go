@@ -12,12 +12,14 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
+	// Find player androom
 	player, ok := g.Players[playerID]
 	if !ok {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
 	currentRoom := g.World.Rooms[player.CurrentRoomID]
 
+	// Validate movement
 	exit, ok := currentRoom.Exits[strings.ToLower(target)]
 	if !ok {
 		// Check if the target is a valid RoomID, Room Name, or Path Name instead of a direction
@@ -42,6 +44,12 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	}
 	// Move the player
 	ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
+	// Attempt to start encounter
+	NPCs := []*world.NPC{}
+	for _, NPCID := range g.World.Rooms[player.CurrentRoomID].NPCIDs {
+		NPCs = append(NPCs, g.World.NPCs[NPCID])
+	}
+	g.startEncounter(player, NPCs, "")
 
 	return nil
 }
@@ -51,11 +59,11 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
 
+	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
 		return nil, fmt.Errorf("Player %q not found", playerID)
 	}
-
 	// Get the player's current location
 	roomID := player.CurrentRoomID
 	room, ok := g.World.Rooms[roomID]
@@ -92,10 +100,11 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	}
 	// Get item list
 	roomItems := slices.Clone(room.ItemIDs)
-
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
 	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return &roomInfo, nil
 }

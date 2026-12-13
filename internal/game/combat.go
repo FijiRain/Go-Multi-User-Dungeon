@@ -13,7 +13,7 @@ import (
 // Update encounters to use GROUPs of players instead of individual players
 
 func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
-	// Check if the input refers to an item ID
+	// Check if the input refers to an NPC ID
 	if NPC, ok := g.World.NPCs[input]; ok {
 		return NPC, true
 	}
@@ -155,7 +155,7 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 		return fmt.Errorf("Player %q not found", playerID)
 	}
 	// Check that the player is in combat
-	if player.ActiveEncounter != nil {
+	if player.ActiveEncounter == nil {
 		return fmt.Errorf("Player %q is not in combat", playerID)
 	}
 	// Remove player from enemy attackers

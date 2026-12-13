@@ -3,7 +3,6 @@ package game
 import (
 	"fmt"
 	"slices"
-	"strings"
 )
 
 func (g *Game) GetNPCDialogue(playerID string, NPCID string) (string, error) {
@@ -31,15 +30,13 @@ func (g *Game) GetNPCDialogue(playerID string, NPCID string) (string, error) {
 			// Player completed the NPC's quest
 			return dialogueTree.QuestComplete, nil
 		} else {
-			for q, progress := range player.OngoingQuests {
-				if strings.EqualFold(q, quest.ID) {
-					// Player has accepted and can submit the NPC's quest
-					if progress >= quest.Target.Count {
-						return dialogueTree.QuestSubmit, nil
-					}
-					// Player has accepted the NPC's quest
-					return dialogueTree.QuestOngoing, nil
+			if progress, ok := player.OngoingQuests[quest.ID]; ok {
+				// Player has accepted and can submit the NPC's quest
+				if progress >= quest.Target.Count {
+					return dialogueTree.QuestSubmit, nil
 				}
+				// Player has accepted the NPC's quest
+				return dialogueTree.QuestOngoing, nil
 			}
 			// Player has not accepted the NPC's quest
 			return dialogueTree.QuestAvailable, nil

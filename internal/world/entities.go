@@ -11,7 +11,7 @@ type EntityStats struct {
 	Defense   int
 }
 
-type NCPDialogue struct {
+type NPCDialogue struct {
 	Default string
 
 	QuestAvailable string
@@ -30,7 +30,7 @@ type NPC struct {
 	Behavior    string
 
 	QuestID  string
-	Dialogue NCPDialogue
+	Dialogue NPCDialogue
 
 	IsBoss bool
 	EntityStats

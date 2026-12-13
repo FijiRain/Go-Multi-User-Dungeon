@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"sync"
 	"tap/protocol"
 )
 
@@ -22,6 +23,7 @@ type Client struct {
 	state     State
 	clientCon net.Conn
 	pseudo    string
+	clientMu  sync.Mutex
 }
 
 func (s *Server) clientConnection(client *Client) {

@@ -1,11 +1,11 @@
 package game
 
 import (
+	"math/rand"
 	"slices"
 	"strings"
-	"math/rand"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // TODO:

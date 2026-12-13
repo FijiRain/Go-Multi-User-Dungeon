@@ -2,8 +2,8 @@ package game
 
 import (
 	"slices"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // Send RFC item logs for TAKE and DROP
@@ -229,8 +229,25 @@ func (g *Game) ListInventory(playerID string) ([]string, error) {
 		}
 	}
 	slices.Sort(inv)
-	// Allow enemies to attack
-	g.runEnemyTurn(player)
 
 	return inv, nil
+}
+
+// Player action
+func (g *Game) ListEquipment(playerID string) (map[string]string, error) {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
+	// Find player
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, protocol.ErrPlayerNotFound
+	}
+	// Get player equipment info
+	info := make(map[string]string)
+	info["weapon"] = player.Weapon
+	info["armor"] = player.Armor
+	info["trinket"] = player.Trinket
+
+	return info, nil
 }

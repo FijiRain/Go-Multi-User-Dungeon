@@ -3,8 +3,8 @@ package game
 import (
 	"slices"
 	"strings"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // Player action

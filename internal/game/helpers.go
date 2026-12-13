@@ -2,11 +2,11 @@ package game
 
 import (
 	"errors"
+	"math/rand"
 	"slices"
 	"strings"
-	"math/rand"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 func (g *Game) resolveItemReference(input string) (*world.Item, bool) {

@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+type Group struct {
+	ID         string
+	LeaderID   string
+	MemberIDs  []string
+	InvitedIDs []string
+}
+
 type RFCPlayerStatus struct {
 	MaxHP     int    `json:"max_hp"`
 	CurrentHP int    `json:"hp"`
@@ -31,6 +38,8 @@ type Player struct {
 
 	CurrentRoomID  string
 	LastSafeRoomID string
+
+	GroupID Group
 
 	ActiveEncounter *Encounter `json:"-"`
 	DefeatedEnemies map[string]time.Time

@@ -3,12 +3,11 @@ package game
 import (
 	"slices"
 	"strings"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // TODO:
-// Clean up group membership and pending invites in RemovePlayer on disconnect
 // Update startEncounter and room movement so group members in the same room share cloned enemy pointers
 // Output correct errors (protocol/errors.go)
 
@@ -24,7 +23,7 @@ func (g *Game) GetGroupMembers(groupID string) ([]string, error) {
 		return nil, protocol.ErrInvalidUTF8
 	}
 	// Find group members
-	members := group.MemberIDs
+	members := slices.Clone(group.MemberIDs)
 
 	return members, nil
 }
@@ -79,11 +78,15 @@ func (g *Game) InviteToGroup(inviterID, inviteeID string) error {
 	if inviter.GroupID == "" {
 		return protocol.ErrInvalidUTF8
 	}
-	group, ok := g.Groups[inviterID]
+	group, ok := g.Groups[inviter.GroupID]
 	if !ok {
 		return protocol.ErrInvalidUTF8
 	}
 	if !strings.EqualFold(group.LeaderID, inviterID) {
+		return protocol.ErrInvalidUTF8
+	}
+	// Check if invitee is already in the group
+	if slices.Contains(group.MemberIDs, inviteeID) {
 		return protocol.ErrInvalidUTF8
 	}
 	// Add invitee to invited list
@@ -122,8 +125,8 @@ func (g *Game) JoinGroup(playerID, groupID string) error {
 	}
 	// Add player to group
 	group.MemberIDs = append(group.MemberIDs, playerID)
-	group.InvitedIDs = slices.Delete(group.InvitedIDs, i, i + 1)
-	player.GroupID = groupID
+	group.InvitedIDs = slices.Delete(group.InvitedIDs, i, i+1)
+	player.GroupID = group.ID
 
 	return nil
 }
@@ -143,13 +146,22 @@ func (g *Game) LeaveGroup(playerID string) error {
 		return protocol.ErrInvalidUTF8
 	}
 	groupID := strings.ToLower(player.GroupID)
-	// Remove player from group
-	group := g.Groups[groupID]
+	// Find group reference in groups map and player index in member list
+	group, ok := g.Groups[groupID]
+	if !ok {
+		return protocol.ErrInvalidUTF8
+	}
 	i := slices.Index(group.MemberIDs, playerID)
-	group.MemberIDs = slices.Delete(group.MemberIDs, i, i + 1)
+	if i == -1 {
+		player.GroupID = ""
+		return protocol.ErrInvalidUTF8
+	}
+	// Remove player from group
+	player.GroupID = ""
+	group.MemberIDs = slices.Delete(group.MemberIDs, i, i+1)
 	// Check if group is empty, or choose a new leader if needed
 	if len(group.MemberIDs) == 0 {
-		g.Groups[groupID] = nil
+		delete(g.Groups, groupID)
 	} else if strings.EqualFold(group.LeaderID, playerID) {
 		group.LeaderID = group.MemberIDs[0]
 	}

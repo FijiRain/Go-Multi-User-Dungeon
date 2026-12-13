@@ -5,6 +5,13 @@ type QuestTarget struct {
 	Count int
 }
 
+type QuestDialogue struct {
+	Available string
+	Ongoing   string
+	Submit    string
+	Complete  string
+}
+
 type Quest struct {
 	ID              string
 	Name            string
@@ -16,4 +23,5 @@ type Quest struct {
 	Target          QuestTarget
 	RewardItemIDs   []string
 	RewardCurrency  int
+	Dialogue        QuestDialogue
 }

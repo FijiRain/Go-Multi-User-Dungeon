@@ -87,7 +87,7 @@ func validWorld() *World {
 				ID:        "npc.guide",
 				Name:      "Guide",
 				Behavior:  "friendly",
-				QuestID:   "quest.explore",
+				QuestIDs:  []string{"quest.explore", "quest.defeat"},
 				MaxHP:     20,
 				CurrentHP: 20,
 			},
@@ -353,13 +353,13 @@ func TestValidateNPCs(t *testing.T) {
 			wantErr: "IsMerchant is false",
 		},
 		{
-			name: "quest giver with no quest referencing it",
+			name: "quest giver with undefined QuestID",
 			mutate: func(w *World) {
 				w.NPCs["npc.unused_giver"] = &NPC{
 					ID:        "npc.unused_giver",
 					Name:      "Unused Giver",
 					Behavior:  "friendly",
-					QuestID:   "quest.unused",
+					QuestIDs:  []string{"quest.unused"},
 					MaxHP:     10,
 					CurrentHP: 10,
 				}
@@ -367,11 +367,11 @@ func TestValidateNPCs(t *testing.T) {
 			wantErr: "undefined QuestID",
 		},
 		{
-			name: "quest giver has empty QuestID",
+			name: "quest giver has empty QuestIDs",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].QuestID = ""
+				w.NPCs["npc.guide"].QuestIDs = nil
 			},
-			wantErr: "empty QuestID",
+			wantErr: "does not list it in QuestIDs",
 		},
 	}
 
@@ -485,11 +485,11 @@ func TestValidateQuests(t *testing.T) {
 			wantErr: "Undefined quest giver",
 		},
 		{
-			name: "quest giver has empty QuestID",
+			name: "quest giver does not list quest in QuestIDs",
 			mutate: func(w *World) {
-				w.NPCs["npc.guide"].QuestID = ""
+				w.NPCs["npc.guide"].QuestIDs = []string{"quest.defeat"}
 			},
-			wantErr: "empty QuestID",
+			wantErr: "does not list it in QuestIDs",
 		},
 		{
 			name: "invalid Target.Count",

@@ -1,10 +1,10 @@
 package game
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // Player action
@@ -12,12 +12,14 @@ func (g *Game) MovePlayer(playerID, target string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
+	// Find player androom
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	currentRoom := g.World.Rooms[player.CurrentRoomID]
 
+	// Validate movement
 	exit, ok := currentRoom.Exits[strings.ToLower(target)]
 	if !ok {
 		// Check if the target is a valid RoomID, Room Name, or Path Name instead of a direction
@@ -34,33 +36,49 @@ func (g *Game) MovePlayer(playerID, target string) error {
 		}
 	}
 	if !ok {
-		return fmt.Errorf("Room %q has no %q exit", currentRoom.ID, target)
+		return protocol.ErrNoExit
 	}
 	// Check if player is in combat
 	if player.ActiveEncounter != nil {
-		return fmt.Errorf("Player %q cannot move while in combat", playerID)
+		for _, enemy := range player.ActiveEncounter.Enemies {
+			if strings.EqualFold(enemy.Behavior, "hostile") {
+				return protocol.ErrInCombat
+			}
+		}
+		// Move the player
+		for _, enemy := range player.ActiveEncounter.Enemies {
+			if i := slices.Index(enemy.Attackers, player); i != -1 {
+				enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+			}
+		}
+		player.ActiveEncounter = nil
 	}
-	// Move the player
 	ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
+	// Attempt to start encounter
+	NPCs := []*world.NPC{}
+	for _, NPCID := range g.World.Rooms[player.CurrentRoomID].NPCIDs {
+		NPCs = append(NPCs, g.World.NPCs[NPCID])
+	}
+	g.startEncounter(player, NPCs, "")
 
 	return nil
 }
 
 // Player action
 func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
-	g.mu.RLock()
-	defer g.mu.RUnlock()
+	g.mu.Lock()
+	defer g.mu.Unlock()
 
+	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return nil, fmt.Errorf("Player %q not found", playerID)
+		return nil, protocol.ErrPlayerNotFound
 	}
-
 	// Get the player's current location
 	roomID := player.CurrentRoomID
 	room, ok := g.World.Rooms[roomID]
 	if !ok {
-		return nil, fmt.Errorf("Room %q not found", roomID)
+		return nil, protocol.ErrRoomNotFound
 	}
 	// Get room exit directions
 	exits := make(map[string]string, len(room.Exits))
@@ -92,10 +110,11 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	}
 	// Get item list
 	roomItems := slices.Clone(room.ItemIDs)
-
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
 	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return &roomInfo, nil
 }

@@ -2,15 +2,16 @@ package game
 
 import (
 	"errors"
-	"fmt"
 	"math/rand"
 	"slices"
 	"strings"
 	"tap/internal/world"
+	"tap/protocol"
 )
 
 // TODO:
 // Update encounters to use GROUPs of players instead of individual players
+// Start the enemy encounter when moving to a new room
 
 func CalculateDamage(attackerStats, defenderStats world.EntityStats) int {
 	const damageScale = 20
@@ -29,7 +30,7 @@ func CalculateDamage(attackerStats, defenderStats world.EntityStats) int {
 func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error {
 	// Validate encounter
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", player.ID)
+		return protocol.ErrNotInCombat
 	}
 	// Calculate and apply damage
 	damage := CalculateDamage(enemy.EntityStats, player.EntityStats)
@@ -44,23 +45,17 @@ func (g *Game) simulateEnemyAttack(player *world.Player, enemy *world.NPC) error
 	return nil
 }
 
-func (g *Game) RunEnemyTurn(playerID string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find the player
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
+func (g *Game) runEnemyTurn(player *world.Player) error {
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
+		return protocol.ErrNotInCombat
 	}
-
 	// Simulate each enemy's turn
 	errs := []error{}
 	for _, enemy := range player.ActiveEncounter.Enemies {
+		if !strings.EqualFold(enemy.Behavior, "hostile") {
+			continue
+		}
 		if err := g.simulateEnemyAttack(player, enemy); err != nil {
 			errs = append(errs, err)
 		}
@@ -80,30 +75,18 @@ func (g *Game) RunEnemyTurn(playerID string) error {
 	return nil
 }
 
-func (g *Game) StartEncounter(playerID string, enemyIDs []string, destination string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find player
-	player, ok := g.Players[playerID]
-	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
-	}
+func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destination string) error {
 	// Check that the player isn't already in combat
 	if player.ActiveEncounter != nil {
-		return fmt.Errorf("Player %q is already in combat", playerID)
+		return protocol.ErrAlreadyInCombat
 	}
 	// Make sure enemy list isn't empty
-	if len(enemyIDs) == 0 {
-		return fmt.Errorf("No enemies present")
+	if len(enemies) == 0 {
+		return protocol.ErrNoEnemyPresent
 	}
 	// Find all enemies and add them to a new encounter
 	encounter := &world.Encounter{DestinationID: destination}
-	for _, enemyID := range enemyIDs {
-		enemy, ok := g.World.NPCs[enemyID]
-		if !ok {
-			return fmt.Errorf("Enemy %q not found", enemyID)
-		}
+	for _, enemy := range enemies {
 		// Don't add friendly NPCs or dead enemies to the encounter
 		if strings.EqualFold(enemy.Behavior, "friendly") || (destination == "" && !player.IsNPCAlive(enemy)) {
 			continue
@@ -123,7 +106,7 @@ func (g *Game) StartEncounter(playerID string, enemyIDs []string, destination st
 		}
 	}
 	if len(encounter.Enemies) == 0 {
-		return fmt.Errorf("No living enemies present")
+		return protocol.ErrNoEnemyPresent
 	}
 	player.ActiveEncounter = encounter
 
@@ -137,11 +120,11 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Check that the player is in combat
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
+		return protocol.ErrNotInCombat
 	}
 	// Remove player from enemy attackers
 	for _, enemy := range player.ActiveEncounter.Enemies {
@@ -163,15 +146,15 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 	// Find player and target in active encounter
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
+		return protocol.ErrNotInCombat
 	}
 	// Find enemy definition
 	enemyDefinition, ok := g.resolveNPCReference(target)
 	if !ok {
-		return fmt.Errorf("Enemy %q does not exist", target)
+		return protocol.ErrEnemyNotFound
 	}
 	// Find enemy in player encounter
 	var enemy *world.NPC
@@ -182,7 +165,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 		}
 	}
 	if enemy == nil {
-		return fmt.Errorf("Enemy %q not found in encounter", target)
+		return protocol.ErrEnemyNotFound
 	}
 	// Calculate and apply damage
 	damage := CalculateDamage(player.EntityStats, enemy.EntityStats)
@@ -206,6 +189,9 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) error {
 		// Set the enemy as dead
 		enemy.PlayDead()
 	}
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
+
 	return nil
 }
 
@@ -217,13 +203,15 @@ func (g *Game) ApplyPlayerBlock(playerID string) error {
 	// Find the player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
+		return protocol.ErrNotInCombat
 	}
 	player.ActiveEncounter.PlayerDefending = true
+	// Allow enemies to attack
+	g.runEnemyTurn(player)
 
 	return nil
 }
@@ -236,17 +224,13 @@ func (g *Game) PlayerFleeAttempt(playerID string) error {
 	// Find the player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return fmt.Errorf("Player %q not found", playerID)
+		return protocol.ErrPlayerNotFound
 	}
 	// Verify that the player is in combat
 	if player.ActiveEncounter == nil {
-		return fmt.Errorf("Player %q is not in combat", playerID)
+		return protocol.ErrNotInCombat
 	}
-	// Random chance for player to succeed in fleeing (50%)
-	if r := rand.Intn(100); r < 50 {
-		return fmt.Errorf("Player %q failed to escape combat", playerID)
-	}
-	// If successful, player flees in random direction
+	// Player attempts to flee in a random direction
 	var fleeDirection string
 	switch r := rand.Intn(4); r {
 	case 0:
@@ -258,9 +242,20 @@ func (g *Game) PlayerFleeAttempt(playerID string) error {
 	default:
 		fleeDirection = "west"
 	}
-	// Move the player
-	destinationRoom := g.World.Rooms[g.World.Rooms[player.CurrentRoomID].Exits[fleeDirection].DestinationID]
+	destinationRoom, ok := g.World.Rooms[g.World.Rooms[player.CurrentRoomID].Exits[fleeDirection].DestinationID]
+	if !ok {
+		// Allow enemies to attack
+		g.runEnemyTurn(player)
+		return protocol.ErrFleeFailed
+	}
+	// Move the player and clear encounter
 	ChangePlayerLocation(player, destinationRoom)
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		if i := slices.Index(enemy.Attackers, player); i != -1 {
+			enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+		}
+	}
+	player.ActiveEncounter = nil
 
 	return nil
 }

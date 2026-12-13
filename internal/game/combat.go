@@ -8,9 +8,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Update encounters to use GROUPs of players instead of individual players
-// Send RFC combat logs
 
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()

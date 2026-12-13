@@ -3,8 +3,8 @@ package game
 import (
 	"slices"
 	"strings"
-	"tap/internal/world"
 	"tap/protocol"
+	"tap/internal/world"
 )
 
 // TODO:

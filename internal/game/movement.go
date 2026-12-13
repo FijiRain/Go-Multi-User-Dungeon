@@ -3,8 +3,8 @@ package game
 import (
 	"slices"
 	"strings"
-	"tap/internal/world"
 	"tap/protocol"
+	"tap/internal/world"
 )
 
 // Player action
@@ -48,7 +48,7 @@ func (g *Game) MovePlayer(playerID, target string) error {
 		// Move the player
 		for _, enemy := range player.ActiveEncounter.Enemies {
 			if i := slices.Index(enemy.Attackers, player); i != -1 {
-				enemy.Attackers = slices.Delete(enemy.Attackers, i, i + 1)
+				enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
 			}
 		}
 		player.ActiveEncounter = nil

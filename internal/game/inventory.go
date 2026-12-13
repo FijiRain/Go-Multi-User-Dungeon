@@ -2,9 +2,11 @@ package game
 
 import (
 	"slices"
-	"tap/internal/world"
 	"tap/protocol"
+	"tap/internal/world"
 )
+
+// Send RFC item logs for TAKE and DROP
 
 func removeFromInventory(player *world.Player, itemID string) {
 	player.Inventory[itemID]--

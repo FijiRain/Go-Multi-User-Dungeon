@@ -569,7 +569,7 @@ func TestCalculateDamage(t *testing.T) {
 	defender := world.EntityStats{Defense: 20}
 
 	for range 100 {
-		dmg := CalculateDamage(attacker, defender)
+		dmg := calculateDamage(attacker, defender)
 		// Base attack 20 +/- 20% = [16, 24]; scaled by 20/(20+20) = 0.5 -> [8, 12]
 		if dmg < 8 || dmg > 12 {
 			t.Fatalf("CalculateDamage out of expected range [8, 12]: got %d", dmg)
@@ -577,7 +577,7 @@ func TestCalculateDamage(t *testing.T) {
 	}
 
 	// Minimum damage is always at least 1
-	if dmg := CalculateDamage(world.EntityStats{Attack: 1}, world.EntityStats{Defense: 500}); dmg != 1 {
+	if dmg := calculateDamage(world.EntityStats{Attack: 1}, world.EntityStats{Defense: 500}); dmg != 1 {
 		t.Errorf("expected minimum damage 1, got %d", dmg)
 	}
 }

@@ -9,21 +9,6 @@ import (
 // TODO:
 // Return correct error when trying to drop an equipped item
 
-func removeFromInventory(player *world.Player, itemID string) {
-	player.Inventory[itemID]--
-	if player.Inventory[itemID] < 1 {
-		delete(player.Inventory, itemID)
-	}
-}
-
-func unequipSlot(player *world.Player, slot *string) {
-	if *slot == "" {
-		return
-	}
-	player.Inventory[*slot]++
-	*slot = ""
-}
-
 // Player action
 func (g *Game) TakeItem(playerID, target string) (string, error) {
 	g.mu.Lock()

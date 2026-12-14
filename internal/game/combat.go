@@ -8,31 +8,6 @@ import (
 	"tap/protocol"
 )
 
-func (g *Game) ResetPlayerCombat(playerID string) error {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-
-	// Find player
-	player, ok := g.Players[playerID]
-	if !ok {
-		return protocol.ErrPlayerNotFound
-	}
-	// Check that the player is in combat
-	if player.ActiveEncounter == nil {
-		return protocol.ErrNotInCombat
-	}
-	// Remove player from enemy attackers
-	for _, enemy := range player.ActiveEncounter.Enemies {
-		if i := slices.Index(enemy.Attackers, player); i != -1 {
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
-		}
-	}
-	// Reset player encounter
-	player.ActiveEncounter = nil
-
-	return nil
-}
-
 // Player action
 func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLog, error) {
 	g.mu.Lock()

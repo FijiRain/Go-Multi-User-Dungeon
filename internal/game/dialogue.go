@@ -8,11 +8,6 @@ import (
 )
 
 // TODO:
-// Quest system: QUEST/QUESTS commands, accepting/submitting, tracking objectives
-//   Types: defeat, fetch, explore, talk, deliver
-//   Lock quests behind prerequisites
-//   Implement repeatable quests
-//   Implement quest rewards
 // Shops:
 //   Buying/selling items with merchants (ShopItemIDs + Player.Balance)
 //   Resting at inns (10g full heal)

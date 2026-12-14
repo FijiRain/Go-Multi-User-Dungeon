@@ -39,3 +39,20 @@ type RFCItemUse struct {
 	ItemID string `json:"item_id"`
 	Effect int    `json:"effect"`
 }
+
+type RFCQuestStatus struct {
+	QuestID   string `json:"quest_id"`
+	QuestName string `json:"quest_name"`
+
+	Target             string `json:"target"`
+	TargetRequirement  int    `json:"target_requirement"`
+	CurrentProgress    int    `json:"current_progress"`
+}
+
+type RFCQuestSubmission struct {
+	QuestID   string `json:"quest_id"`
+	QuestName string `json:"quest_name"`
+
+	RewardItems    []string `json:"reward_items"`
+	RewardCurrency int      `json:"reward_currency"`
+}

@@ -9,7 +9,6 @@ import (
 )
 
 // TODO:
-// Shared boss respawn cooldowns on Game (reset boss HP and clear encounters on death)
 // Hook combat kills into defeat quest progress tracking
 
 func (g *Game) ResetPlayerCombat(playerID string) error {
@@ -47,9 +46,6 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	if !ok {
 		return nil, protocol.ErrPlayerNotFound
 	}
-	if player.ActiveEncounter == nil {
-		return nil, protocol.ErrNotInCombat
-	}
 	// Find enemy definition
 	enemyDefinition, ok := g.resolveNPCReference(target)
 	if !ok {
@@ -61,6 +57,9 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 			return nil, protocol.ErrNPCNotFound
 		}
 		return nil, protocol.ErrNPCNotHostile
+	}
+	if player.ActiveEncounter == nil {
+		return nil, protocol.ErrNotInCombat
 	}
 	// Find enemy in player encounter
 	var enemy *world.NPC
@@ -79,6 +78,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	// Calculate and apply damage
 	damage := calculateDamage(player.EntityStats, enemy.EntityStats)
 	enemyDied := enemy.TakeDamage(player, damage)
+	enemyHPAfter := enemy.CurrentHP
 	ambushWon := false
 	if enemyDied {
 		// Update player encounters
@@ -125,9 +125,9 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 		PlayerHP:       playerHP,
 		PlayerMaxHP:    player.MaxHP,
 		TargetID:       enemy.ID,
-		TargetHP:       enemy.CurrentHP,
+		TargetHP:       enemyHPAfter,
 		TargetMaxHP:    enemy.MaxHP,
-		DamageDealt:    enemyHPBefore - enemy.CurrentHP,
+		DamageDealt:    enemyHPBefore - enemyHPAfter,
 		DamageReceived: playerHPBefore - playerHP,
 		TargetKilled:   enemyDied,
 		CombatStatus:   combatStatus,

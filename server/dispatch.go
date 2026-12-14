@@ -43,8 +43,6 @@ func (s *Server) login(msg string, client *Client) error {
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	// Server related commands ____________________________________________
 	if action == "QUIT" {
-		// rm player from the game
-		s.game.RemovePlayer(client.pseudo)
 		client.logAndClient("ok", "bye")
 		s.mu.Lock()
 		client.state = T
@@ -70,6 +68,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("err", protocol.ErrAlreadyConnected.Error())
 
 	// Exploration commands ____________________________________________
+	// a revoir pour afficher : { "room": ["alice", "bob"], "server": 5 }, sujet n'est pas pareil a RFC
 	case "WHO":
 		count := 0
 		s.mu.RLock()

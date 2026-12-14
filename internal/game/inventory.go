@@ -6,6 +6,9 @@ import (
 	"tap/protocol"
 )
 
+// TODO:
+// Return resolved item ID from TakeItem, DropItem, EquipItem, UnequipItem, and UseItem
+// Hook item pickups into fetch/deliver quest progress tracking
 // Send RFC item logs for TAKE and DROP
 
 func removeFromInventory(player *world.Player, itemID string) {

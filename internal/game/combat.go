@@ -8,6 +8,9 @@ import (
 	"tap/protocol"
 )
 
+// TODO:
+// Shared boss respawn cooldowns on Game (reset boss HP and clear encounters on death)
+// Hook combat kills into defeat quest progress tracking
 
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()

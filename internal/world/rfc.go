@@ -44,9 +44,9 @@ type RFCQuestStatus struct {
 	QuestID   string `json:"quest_id"`
 	QuestName string `json:"quest_name"`
 
-	Target             string `json:"target"`
-	TargetRequirement  int    `json:"target_requirement"`
-	CurrentProgress    int    `json:"current_progress"`
+	Target            string `json:"target"`
+	TargetRequirement int    `json:"target_requirement"`
+	CurrentProgress   int    `json:"current_progress"`
 }
 
 type RFCQuestSubmission struct {

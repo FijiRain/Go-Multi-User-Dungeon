@@ -196,8 +196,8 @@ func (g *Game) UseItem(playerID, target string) (*world.RFCItemUse, error) {
 		return nil, protocol.ErrItemNotConsumable
 	}
 	// Apply item effect and cap health at MaxHP
-	healEffect := min(item.Heal, player.MaxHP - player.CurrentHP)
-	player.CurrentHP = player.CurrentHP+healEffect
+	healEffect := min(item.Heal, player.MaxHP-player.CurrentHP)
+	player.CurrentHP = player.CurrentHP + healEffect
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
 

@@ -1546,7 +1546,6 @@ func TestMovePlayer_RoadAmbush(t *testing.T) {
 	}
 }
 
-
 // --- Quests ---
 
 func newQuestTestGame() *Game {

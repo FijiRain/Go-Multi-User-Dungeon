@@ -221,9 +221,9 @@ func (g *Game) SubmitQuest(playerID, target string) (*world.RFCQuestSubmission, 
 	}
 
 	log := &world.RFCQuestSubmission{
-		QuestID: quest.ID,
-		QuestName: quest.Name,
-		RewardItems: slices.Clone(quest.RewardItemIDs),
+		QuestID:        quest.ID,
+		QuestName:      quest.Name,
+		RewardItems:    slices.Clone(quest.RewardItemIDs),
 		RewardCurrency: quest.RewardCurrency}
 	return log, nil
 }

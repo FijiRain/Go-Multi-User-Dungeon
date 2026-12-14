@@ -514,9 +514,25 @@ func TestValidateQuests(t *testing.T) {
 			wantErr: "undefined NPC",
 		},
 		{
+			name: "talk quest targets missing NPC",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "talk"
+				w.Quests["quest.explore"].Target.ID = "npc.missing"
+			},
+			wantErr: "undefined NPC",
+		},
+		{
 			name: "fetch quest targets missing item",
 			mutate: func(w *World) {
 				w.Quests["quest.explore"].Type = "fetch"
+				w.Quests["quest.explore"].Target.ID = "item.missing"
+			},
+			wantErr: "undefined item",
+		},
+		{
+			name: "deliver quest targets missing item",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "deliver"
 				w.Quests["quest.explore"].Target.ID = "item.missing"
 			},
 			wantErr: "undefined item",

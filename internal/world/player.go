@@ -13,6 +13,12 @@ type Group struct {
 	InvitedIDs []string
 }
 
+type Encounter struct {
+	Enemies         []*NPC
+	DestinationID   string
+	PlayerDefending bool
+}
+
 type Player struct {
 	ID   string
 	Name string

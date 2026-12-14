@@ -1,3 +1,5 @@
+// Patch les erreur UTF-8 levee par les func dans Group
+// quand on lache un objet equippé changer l'erreur en ITEM_EQUIPPED drop item.odd_attire - ERR 404 ITEM_NOT_IN_INVENTOR
 package main
 
 import (
@@ -41,7 +43,7 @@ func (s *Server) login(msg string, client *Client) error {
 }
 
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
-	// Server related commands ____________________________________________
+// Server related commands ____________________________________________
 	if action == "QUIT" {
 		client.logAndClient("ok", "bye")
 		s.mu.Lock()
@@ -67,7 +69,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	case "CONNECT":
 		client.logAndClient("err", protocol.ErrAlreadyConnected.Error())
 
-	// Exploration commands ____________________________________________
+// Exploration commands ____________________________________________
 	// a revoir pour afficher : { "room": ["alice", "bob"], "server": 5 }, sujet n'est pas pareil a RFC
 	case "WHO":
 		count := 0
@@ -152,7 +154,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	case "QUESTS":
 		// TODO
 
-	// Social commands ____________________________________________
+// Social commands ____________________________________________
 	case "CHAT":
 		err := s.handleChat(client, msg)
 		if err != nil {
@@ -187,7 +189,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	case "GROUP":
 		fmt.Fprintf(client.clientCon, "TODO\n")
 
-	// Object commands ____________________________________________
+// Object commands ____________________________________________
 	case "INVENTORY":
 		inv, err := s.game.ListInventory(client.pseudo)
 		if err != nil {
@@ -203,15 +205,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		data, err := json.Marshal(inv)
 		if err != nil {
-			ErrLogger.Error("LOOK json marshal failed", "player", client.pseudo, "error", err)
+			ErrLogger.Error("INVENTORY json marshal failed", "player", client.pseudo, "error", err)
 			client.logAndClient("err", err.Error())
 			return nil
 		}
 		client.logAndClient("ok", string(data))
 
-	// TO COMPLETE
 	case "TAKE":
-		err := s.game.TakeItem(client.pseudo, msg)
+		itemID, err := s.game.TakeItem(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrItemNotFound):
@@ -227,11 +228,39 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("taken=%s", "PLACEHOLDER ITEM.ID"))
+		roomID := "undefined"
+		room, err := s.game.GetPlayerRoomInfo(client.pseudo)
+		if err != nil {
+			ErrLogger.Error("room not found", "player", client.pseudo, "error", err)
+		} else {
+			roomID = room.Room.ID
+		}
+		InfLogger.Info("ITEM TAKEN", "player", client.pseudo, "room", roomID, "item", itemID)
+		client.logAndClient("ok", fmt.Sprintf("taken=%s", itemID))
 
-	// TO COMPLETE
+	case "EQUIPMENT":
+		gear, err := s.game.ListEquipment(client.pseudo)
+		if err != nil{
+			switch {
+			case errors.Is(err, protocol.ErrPlayerNotFound):
+				ErrLogger.Error("EQUIPMENT player not found", "player", client.pseudo, "error", err)
+				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
+			default:
+				ErrLogger.Error("INVENTORY unexpected error", "player", client.pseudo, "error", err)
+				client.logAndClient("err", err.Error())
+			}
+			return nil
+		}
+		data, err := json.Marshal(gear)
+		if err != nil {
+			ErrLogger.Error("EQUIPMENT json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
+
 	case "EQUIP":
-		err := s.game.EquipItem(client.pseudo, msg)
+		equipID, err := s.game.EquipItem(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrItemNotFound):
@@ -249,11 +278,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s equipped", "PLACEHOLDER EQUIPMENT.ID"))
+		InfLogger.Info("ITEM EQUIPPED", "player", client.pseudo, "item", equipID)
+		client.logAndClient("ok", fmt.Sprintf("%s equipped", equipID))
 
-	// TO COMPLETE
 	case "UNEQUIP":
-		err := s.game.UnequipItem(client.pseudo, msg)
+		equipID, err := s.game.UnequipItem(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrMissingArg):
@@ -271,11 +300,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s unequipped", "PLACEHOLDER EQUIPMENT.ID"))
+		InfLogger.Info("ITEM UNEQUIPPED", "player", client.pseudo, "item", equipID)
+		client.logAndClient("ok", fmt.Sprintf("%s unequipped", equipID))
 
-	// TO COMPLETE
 	case "USE":
-		err := s.game.UseItem(client.pseudo, msg)
+		cons, err := s.game.UseItem(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrItemNotFound):
@@ -293,11 +322,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("%s used", "PLACEHOLDER ITEM.ID"))
+		InfLogger.Info("ITEM USED", "player", client.pseudo, "item", cons.ItemID, "HP restaured", cons.Effect)
+		client.logAndClient("ok", fmt.Sprintf("%s used, %d HP restored", cons.ItemID, cons.Effect))
 
-	// TO COMPLETE
 	case "DROP":
-		err := s.game.DropItem(client.pseudo, msg)
+		item, err := s.game.DropItem(client.pseudo, msg)
 		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrItemNotFound):
@@ -313,9 +342,17 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("dropped=%s", "PLACEHOLDER ITEM.ID"))
+		roomID := "undefined"
+		room, err := s.game.GetPlayerRoomInfo(client.pseudo)
+		if err != nil {
+			ErrLogger.Error("room not found", "player", client.pseudo, "error", err)
+		} else {
+			roomID = room.Room.ID
+		}
+		InfLogger.Info("ITEM DROPPED", "player", client.pseudo, "room", roomID, "item", item)
+		client.logAndClient("ok", fmt.Sprintf("dropped=%s", item))
 
-	// Combat commands ____________________________________________
+// Combat commands ____________________________________________
 	// Toujours erreur avec NCP hostile pas detecté
 	case "ATTACK":
 		combatLog, err := s.game.SimulatePlayerAttack(client.pseudo, msg)

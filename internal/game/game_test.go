@@ -418,16 +418,16 @@ func TestTakeDropAndListInventory(t *testing.T) {
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
 
 	// Unobtainable item should fail
-	if err := g.TakeItem("p1", "item.statue"); err == nil {
+	if _, err := g.TakeItem("p1", "item.statue"); err == nil {
 		t.Error("expected error taking unobtainable item")
 	}
 
 	// Take valid items
-	if err := g.TakeItem("p1", "item.sword"); err != nil {
-		t.Fatalf("TakeItem sword failed: %v", err)
+	if id, err := g.TakeItem("p1", "item.sword"); err != nil || id != "item.sword" {
+		t.Fatalf("TakeItem sword failed: id=%q err=%v", id, err)
 	}
-	if err := g.TakeItem("p1", "item.potion"); err != nil {
-		t.Fatalf("TakeItem potion failed: %v", err)
+	if id, err := g.TakeItem("p1", "item.potion"); err != nil || id != "item.potion" {
+		t.Fatalf("TakeItem potion failed: id=%q err=%v", id, err)
 	}
 	if slices.Contains(g.World.Rooms["room.town"].ItemIDs, "item.sword") {
 		t.Error("expected item.sword to be removed from room")
@@ -445,8 +445,8 @@ func TestTakeDropAndListInventory(t *testing.T) {
 	}
 
 	// Drop sword back into room
-	if err := g.DropItem("p1", "item.sword"); err != nil {
-		t.Fatalf("DropItem failed: %v", err)
+	if id, err := g.DropItem("p1", "item.sword"); err != nil || id != "item.sword" {
+		t.Fatalf("DropItem failed: id=%q err=%v", id, err)
 	}
 	if _, exists := p.Inventory["item.sword"]; exists {
 		t.Error("expected item.sword key to be deleted from inventory after dropping last copy")
@@ -454,7 +454,7 @@ func TestTakeDropAndListInventory(t *testing.T) {
 	if !slices.Contains(g.World.Rooms["room.town"].ItemIDs, "item.sword") {
 		t.Error("expected item.sword to be back in room.town")
 	}
-	if err := g.DropItem("p1", "item.sword"); err == nil {
+	if _, err := g.DropItem("p1", "item.sword"); err == nil {
 		t.Error("expected error dropping item player no longer owns")
 	}
 }
@@ -475,7 +475,7 @@ func TestConcurrentTakeItem(t *testing.T) {
 		id := string(rune('a' + i))
 		go func(playerID string) {
 			defer wg.Done()
-			if err := g.TakeItem(playerID, "item.sword"); err == nil {
+			if _, err := g.TakeItem(playerID, "item.sword"); err == nil {
 				successes.Add(1)
 			}
 		}(id)
@@ -496,14 +496,14 @@ func TestEquipAndUnequipItem(t *testing.T) {
 	p.Inventory["item.potion"] = 1
 
 	// Equip weapon, armor (swapping out odd_attire), and trinket
-	if err := g.EquipItem("p1", "item.sword"); err != nil {
-		t.Fatalf("EquipItem sword failed: %v", err)
+	if id, err := g.EquipItem("p1", "item.sword"); err != nil || id != "item.sword" {
+		t.Fatalf("EquipItem sword failed: id=%q err=%v", id, err)
 	}
-	if err := g.EquipItem("p1", "item.armor"); err != nil {
-		t.Fatalf("EquipItem armor failed: %v", err)
+	if id, err := g.EquipItem("p1", "item.armor"); err != nil || id != "item.armor" {
+		t.Fatalf("EquipItem armor failed: id=%q err=%v", id, err)
 	}
-	if err := g.EquipItem("p1", "item.ring"); err != nil {
-		t.Fatalf("EquipItem ring failed: %v", err)
+	if id, err := g.EquipItem("p1", "item.ring"); err != nil || id != "item.ring" {
+		t.Fatalf("EquipItem ring failed: id=%q err=%v", id, err)
 	}
 
 	if p.Attack != 15 || p.Defense != 8 || p.MaxHP != 150 {
@@ -515,13 +515,13 @@ func TestEquipAndUnequipItem(t *testing.T) {
 	}
 
 	// Non-equippable item should fail
-	if err := g.EquipItem("p1", "item.potion"); err == nil {
+	if _, err := g.EquipItem("p1", "item.potion"); err == nil {
 		t.Error("expected error equipping consumable item")
 	}
 
 	// Unequip weapon by slot name
-	if err := g.UnequipItem("p1", "weapon"); err != nil {
-		t.Fatalf("UnequipItem weapon failed: %v", err)
+	if id, err := g.UnequipItem("p1", "weapon"); err != nil || id != "item.sword" {
+		t.Fatalf("UnequipItem weapon failed: id=%q err=%v", id, err)
 	}
 	if p.Weapon != "" || p.Attack != 5 || p.Inventory["item.sword"] != 1 {
 		t.Errorf("unexpected state after unequipping weapon: Weapon=%q Atk=%d InvCount=%d",
@@ -530,8 +530,8 @@ func TestEquipAndUnequipItem(t *testing.T) {
 
 	// Unequip trinket by item ID and verify CurrentHP is capped to new MaxHP
 	p.CurrentHP = 140
-	if err := g.UnequipItem("p1", "item.ring"); err != nil {
-		t.Fatalf("UnequipItem ring failed: %v", err)
+	if id, err := g.UnequipItem("p1", "item.ring"); err != nil || id != "item.ring" {
+		t.Fatalf("UnequipItem ring failed: id=%q err=%v", id, err)
 	}
 	if p.MaxHP != 100 || p.CurrentHP != 100 {
 		t.Errorf("expected HP to be capped at 100/100 after unequipping +MaxHP trinket, got %d/%d",
@@ -546,12 +546,16 @@ func TestUseItem(t *testing.T) {
 	p.Inventory["item.sword"] = 1
 	p.CurrentHP = 85
 
-	if err := g.UseItem("p1", "item.sword"); err == nil {
+	if _, err := g.UseItem("p1", "item.sword"); err == nil {
 		t.Error("expected error using non-consumable item")
 	}
 
-	if err := g.UseItem("p1", "item.potion"); err != nil {
+	useLog, err := g.UseItem("p1", "item.potion")
+	if err != nil {
 		t.Fatalf("UseItem potion failed: %v", err)
+	}
+	if useLog.ItemID != "item.potion" || useLog.Effect != 15 {
+		t.Errorf("unexpected RFCItemUse: got %+v, want ItemID=item.potion Effect=15", useLog)
 	}
 	// 85 + 25 should cap at MaxHP (100)
 	if p.CurrentHP != 100 {
@@ -720,8 +724,15 @@ func TestSimulatePlayerAttack_SharedBossKill(t *testing.T) {
 	}
 	boss := g.World.NPCs["npc.boss"]
 
-	if _, err := g.SimulatePlayerAttack("p1", "npc.boss"); err != nil {
+	log, err := g.SimulatePlayerAttack("p1", "npc.boss")
+	if err != nil {
 		t.Fatalf("SimulatePlayerAttack failed: %v", err)
+	}
+	if log.TargetHP != 0 || log.DamageDealt != boss.MaxHP || !log.TargetKilled {
+		t.Errorf("unexpected boss kill log: %+v", log)
+	}
+	if boss.CurrentHP != boss.MaxHP {
+		t.Errorf("expected boss CurrentHP to reset to MaxHP (%d), got %d", boss.MaxHP, boss.CurrentHP)
 	}
 
 	for _, p := range []*world.Player{p1, p2} {
@@ -1090,8 +1101,8 @@ func TestMultiplayer_ConcurrentSharedBossFight(t *testing.T) {
 	wg.Wait()
 
 	boss := g.World.NPCs["npc.boss"]
-	if boss.CurrentHP != 0 {
-		t.Errorf("expected boss HP to be 0, got %d", boss.CurrentHP)
+	if boss.CurrentHP != boss.MaxHP {
+		t.Errorf("expected boss HP to reset to MaxHP (%d), got %d", boss.MaxHP, boss.CurrentHP)
 	}
 	if len(boss.Attackers) != 0 {
 		t.Errorf("expected boss.Attackers to be empty, got %d", len(boss.Attackers))
@@ -1120,8 +1131,8 @@ func TestMultiplayer_ConcurrentTakeDropAndLook(t *testing.T) {
 	go func() {
 		defer wg.Done()
 		for range 50 {
-			if err := g.TakeItem("p1", "item.sword"); err == nil {
-				_ = g.DropItem("p1", "item.sword")
+			if _, err := g.TakeItem("p1", "item.sword"); err == nil {
+				_, _ = g.DropItem("p1", "item.sword")
 			}
 		}
 	}()

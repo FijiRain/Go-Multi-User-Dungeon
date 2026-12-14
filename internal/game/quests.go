@@ -6,6 +6,9 @@ import (
 	"tap/protocol"
 )
 
+// TODO:
+// Differentiate deliver and fetch quests
+
 func isQuestAvailable(player *world.Player, quest *world.Quest) bool {
 	if _, ok := player.OngoingQuests[quest.ID]; ok {
 		return false

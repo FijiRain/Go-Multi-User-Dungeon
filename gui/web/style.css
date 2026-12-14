@@ -1,0 +1,55 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-areas:
+        "room inventory"
+        "room actions"
+        "chat logs";
+    flex: 1;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    min-height: 0;
+}
+
+.panel {
+    border: 1px solid #333;
+    padding: 12px;
+    background: #d3d1d1;
+    min-height: 0;
+    overflow-y: auto;
+}
+#topbar {
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#room {grid-area: room;}
+#inventory {grid-area: inventory;}
+#actions {grid-area: actions;}
+#chat {grid-area: chat;}
+#logs {grid-area: logs;}
+
+@media (max-width: 900px) {
+    /* Rules inside here only apply when the window is <= 700px wide */
+    body {height: auto;}
+    #layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas: "room" "actions" "inventory" "chat" "logs";
+    }
+}

@@ -80,23 +80,26 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 		}
 		s.mu.RUnlock()
-		client.logAndClient("ok", fmt.Sprintf("players=%d", count))
+		room, err := s.getClientRoom(client, "WHO")
+		if !err {
+			return nil
+		}
+		// WIP
+		displayMap := make(map[string]string) // {"room"; room.Players; "server"; count}
+		// displayMap["room"] = room.Players[]
+		// client.logAndClient("ok", fmt.Sprintf("players=%d", count))
+		// data, err := json.Marshal(inv)
+		// if err != nil {
+		// 	ErrLogger.Error("INVENTORY json marshal failed", "player", client.pseudo, "error", err)
+		// 	client.logAndClient("err", err.Error())
+		// 	return nil
+		// }
+		// client.logAndClient("ok", string(data))
 		return nil
 
 	case "LOOK":
-		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
-		if err != nil {
-			switch {
-			case errors.Is(err, protocol.ErrPlayerNotFound):
-				ErrLogger.Error("LOOK player not found", "player", client.pseudo, "error", err)
-				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
-			case errors.Is(err, protocol.ErrRoomNotFound):
-				ErrLogger.Error("LOOK room not found", "player", client.pseudo, "error", err)
-				client.logAndClient("err", protocol.ErrRoomNotFound.Error())
-			default:
-				ErrLogger.Error("LOOK unexpected error", "player", client.pseudo, "error", err)
-				client.logAndClient("err", err.Error())
-			}
+		info, ok := s.getClientRoom(client, "LOOK")
+		if !ok {
 			return nil
 		}
 		data, err := json.Marshal(info)
@@ -131,19 +134,8 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			client.logAndClient("ok", "ambush")
 			return nil
 		}
-		info, err := s.game.GetPlayerRoomInfo(client.pseudo)
-		if err != nil {
-			switch {
-			case errors.Is(err, protocol.ErrPlayerNotFound):
-				ErrLogger.Error("MOVE room info player not found", "player", client.pseudo, "error", err)
-				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
-			case errors.Is(err, protocol.ErrRoomNotFound):
-				ErrLogger.Error("MOVE room info room not found", "player", client.pseudo, "error", err)
-				client.logAndClient("err", protocol.ErrRoomNotFound.Error())
-			default:
-				ErrLogger.Error("MOVE room info unexpected error", "player", client.pseudo, "error", err)
-				client.logAndClient("err", err.Error())
-			}
+		info, ok := s.getClientRoom(client, "MOVE")
+		if !ok {
 			return nil
 		}
 		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
@@ -355,7 +347,6 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("dropped=%s", item))
 
 // Combat commands ____________________________________________
-	// Toujours erreur avec NCP hostile pas detecté
 	case "ATTACK":
 		combatLog, err := s.game.SimulatePlayerAttack(client.pseudo, msg)
 		if err != nil {

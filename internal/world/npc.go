@@ -1,6 +1,7 @@
 package world
 
 import (
+	"slices"
 	"time"
 )
 
@@ -50,17 +51,16 @@ func (n *NPC) TakeDamage(player *Player, damage int) bool {
 func (n *NPC) PlayDead() {
 	// Add NPC to player's defeated enemies and give the player the NPC's drop item
 	currentTime := time.Now()
-	for _, killer := range n.Attackers {
+	killers := slices.Clone(n.Attackers)
+	for _, killer := range killers {
 		killer.DefeatedEnemies[n.ID] = currentTime
 		if n.DropID != "" {
 			killer.Inventory[n.DropID]++
 		}
 	}
 	n.Attackers = nil
-}
-
-type Encounter struct {
-	Enemies         []*NPC
-	DestinationID   string
-	PlayerDefending bool
+	// Reset boss
+	if n.IsBoss {
+		n.CurrentHP = n.MaxHP
+	}
 }

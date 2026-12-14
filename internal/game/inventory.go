@@ -51,13 +51,6 @@ func (g *Game) TakeItem(playerID, target string) (string, error) {
 	}
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
-	// Track quest progress
-	for questID := range player.OngoingQuests {
-		quest := g.World.Quests[questID]
-		if quest.Target.ID == item.ID {
-			player.OngoingQuests[questID] = player.Inventory[item.ID]
-		}
-	}
 
 	return item.ID, nil
 }
@@ -85,13 +78,6 @@ func (g *Game) DropItem(playerID, target string) (string, error) {
 	location := g.World.Rooms[player.CurrentRoomID]
 	location.ItemIDs = append(location.ItemIDs, item.ID)
 	removeFromInventory(player, item.ID)
-	// Track quest progress
-	for questID := range player.OngoingQuests {
-		quest := g.World.Quests[questID]
-		if quest.Target.ID == item.ID {
-			player.OngoingQuests[questID] = player.Inventory[item.ID]
-		}
-	}
 
 	return item.ID, nil
 }

@@ -20,8 +20,8 @@ func (g *Game) getNPCDialogue(player *world.Player, NPC *world.NPC) string {
 			continue
 		}
 		// Check if quest is ready to submit or not
-		if progress, ok := player.OngoingQuests[quest.ID]; ok {
-			if progress >= quest.Target.Count {
+		if _, ok := player.OngoingQuests[quest.ID]; ok {
+			if getQuestProgress(player, quest) >= quest.Target.Count {
 				return quest.Dialogue.Submit
 			}
 			return quest.Dialogue.Ongoing

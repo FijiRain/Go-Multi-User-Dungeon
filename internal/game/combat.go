@@ -82,8 +82,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 		for _, p := range enemy.Attackers {
 			for questID := range p.OngoingQuests {
 				quest := g.World.Quests[questID]
-				if (quest.Type == "defeat" && quest.Target.ID == enemy.ID) ||
-					((quest.Type == "fetch" || quest.Type == "deliver") && quest.Target.ID == enemy.DropID) {
+				if quest.Type == "defeat" && quest.Target.ID == enemy.ID {
 					p.OngoingQuests[questID]++
 				}
 			}

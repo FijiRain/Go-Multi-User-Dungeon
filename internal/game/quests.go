@@ -25,14 +25,20 @@ func isQuestAvailable(player *world.Player, quest *world.Quest) bool {
 	return true
 }
 
+func getQuestProgress(player *world.Player, quest *world.Quest) int {
+	if quest.Type == "fetch" || quest.Type == "deliver" {
+		return player.Inventory[quest.Target.ID]
+	}
+	return player.OngoingQuests[quest.ID]
+}
+
 func canSubmitQuest(player *world.Player, quest *world.Quest) bool {
 	// Check if player has accepted the quest
-	progress, ok := player.OngoingQuests[quest.ID]
-	if !ok {
+	if _, ok := player.OngoingQuests[quest.ID]; !ok {
 		return false
 	}
 	// Check if player quest progress is equal to or greater than the requirement
-	if progress < quest.Target.Count {
+	if getQuestProgress(player, quest) < quest.Target.Count {
 		return false
 	}
 
@@ -41,8 +47,6 @@ func canSubmitQuest(player *world.Player, quest *world.Quest) bool {
 
 func initializeQuestProgress(player *world.Player, quest *world.Quest) int {
 	switch quest.Type {
-	case "fetch", "deliver":
-		return player.Inventory[quest.Target.ID]
 	case "defeat":
 		if !quest.Repeatable && !player.DefeatedEnemies[quest.Target.ID].IsZero() {
 			return 1
@@ -100,18 +104,16 @@ func (g *Game) GetQuestStatus(playerID, target string) (*world.RFCQuestStatus, e
 		return nil, protocol.ErrNoQuest
 	}
 	// Check if player has accepted the quest
-	var log *world.RFCQuestStatus
-	if progress, ok := player.OngoingQuests[quest.ID]; ok {
-		log = &world.RFCQuestStatus{
-			QuestID: quest.ID,
-			QuestName: quest.Name,
-			Target: quest.Target.ID,
-			TargetRequirement: quest.Target.Count,
-			CurrentProgress: progress,
-		}
-	}
-	if log == nil {
+	if _, ok := player.OngoingQuests[quest.ID]; !ok {
 		return nil, protocol.ErrNoQuest
+	}
+
+	log := &world.RFCQuestStatus{
+		QuestID:           quest.ID,
+		QuestName:         quest.Name,
+		Target:            quest.Target.ID,
+		TargetRequirement: quest.Target.Count,
+		CurrentProgress:   getQuestProgress(player, quest),
 	}
 
 	return log, nil
@@ -167,11 +169,11 @@ func (g *Game) AcceptQuest(playerID, target string) (*world.RFCQuestStatus, erro
 	player.OngoingQuests[quest.ID] = initializeQuestProgress(player, quest)
 
 	log := &world.RFCQuestStatus{
-		QuestID: quest.ID,
-		QuestName: quest.Name,
-		Target: quest.Target.ID,
+		QuestID:           quest.ID,
+		QuestName:         quest.Name,
+		Target:            quest.Target.ID,
 		TargetRequirement: quest.Target.Count,
-		CurrentProgress: player.OngoingQuests[quest.ID]}
+		CurrentProgress:   getQuestProgress(player, quest)}
 	return log, nil
 }
 
@@ -201,7 +203,7 @@ func (g *Game) SubmitQuest(playerID, target string) (*world.RFCQuestSubmission, 
 	if quest == nil {
 		return nil, protocol.ErrNoQuest
 	}
-	// Player loses quest requirements
+	// Player loses quest target if it was an item
 	if item, ok := g.World.Items[quest.Target.ID]; ok {
 		for range quest.Target.Count {
 			removeFromInventory(player, item.ID)

@@ -21,14 +21,21 @@ type RFCPlayerStatus struct {
 }
 
 type RFCCombatLog struct {
-	PlayerHP int
+	PlayerHP    int `json:"player_hp"`
+	PlayerMaxHP int `json:"player_max_hp"`
 
-	TargetID string
-	TargetHP int
+	TargetID    string `json:"target_id"`
+	TargetHP    int    `json:"target_hp"`
+	TargetMaxHP int    `json:"target_max_hp"`
 
-	DamageDealt    int
-	DamageReceived int
+	DamageDealt    int `json:"damage_dealt"`
+	DamageReceived int `json:"damage_received"`
 
-	TargetKilled bool
-	CombatStatus string
+	TargetKilled bool   `json:"target_killed"`
+	CombatStatus string `json:"combat_status"`
+}
+
+type RFCItemUse struct {
+	ItemID string `json:"item_id"`
+	Effect int    `json:"effect"`
 }

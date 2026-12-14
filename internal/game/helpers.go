@@ -9,6 +9,9 @@ import (
 	"tap/protocol"
 )
 
+// TODO:
+// Location-based ambush enemy pools in runAmbushChance (replace hardcoded npc.goblin)
+
 func (g *Game) resolveItemReference(input string) (*world.Item, bool) {
 	// Check if the input refers to an item ID
 	if item, ok := g.World.Items[input]; ok {

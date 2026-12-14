@@ -6,7 +6,8 @@ import (
 	"tap/protocol"
 )
 
-// Send RFC item logs for TAKE and DROP
+// TODO:
+// Hook item pickups into fetch/deliver quest progress tracking
 
 func removeFromInventory(player *world.Player, itemID string) {
 	player.Inventory[itemID]--
@@ -24,81 +25,81 @@ func unequipSlot(player *world.Player, slot *string) {
 }
 
 // Player action
-func (g *Game) TakeItem(playerID, target string) error {
+func (g *Game) TakeItem(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return protocol.ErrItemNotFound
+		return "", protocol.ErrItemNotFound
 	}
 	// Check that the item exists in the room and save its index in the slice
 	location := g.World.Rooms[player.CurrentRoomID]
 	index := slices.Index(location.ItemIDs, item.ID)
 	if index == -1 {
-		return protocol.ErrItemNotFound
+		return "", protocol.ErrItemNotFound
 	}
 	// Check that the item is obtainable
 	if !g.World.Items[item.ID].Obtainable {
-		return protocol.ErrItemNotObtainable
+		return "", protocol.ErrItemNotObtainable
 	}
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
 
-	return nil
+	return item.ID, nil
 }
 
 // Player action
-func (g *Game) DropItem(playerID, target string) error {
+func (g *Game) DropItem(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return protocol.ErrItemNotFound
+		return "", protocol.ErrItemNotFound
 	}
 	// Check that the player actually owns the item
 	if nb := player.Inventory[item.ID]; nb == 0 {
-		return protocol.ErrItemNotInventory
+		return "", protocol.ErrItemNotInventory
 	}
 	// Move item from player inventory to room
 	location := g.World.Rooms[player.CurrentRoomID]
 	location.ItemIDs = append(location.ItemIDs, item.ID)
 	removeFromInventory(player, item.ID)
 
-	return nil
+	return item.ID, nil
 }
 
 // Player action
-func (g *Game) EquipItem(playerID, target string) error {
+func (g *Game) EquipItem(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Find item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return protocol.ErrItemNotFound
+		return "", protocol.ErrItemNotFound
 	}
 	_, ok = player.Inventory[item.ID]
 	if !ok {
-		return protocol.ErrItemNotInventory
+		return "", protocol.ErrItemNotInventory
 	}
 	// Check item type and equip it if possible
 	switch item.Type {
@@ -112,29 +113,29 @@ func (g *Game) EquipItem(playerID, target string) error {
 		unequipSlot(player, &player.Trinket)
 		player.Trinket = item.ID
 	default:
-		return protocol.ErrItemNotEquippable
+		return "", protocol.ErrItemNotEquippable
 	}
 	// Remove equipped item from inventory
 	removeFromInventory(player, item.ID)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
 
-	return nil
+	return item.ID, nil
 }
 
 // Player action
-func (g *Game) UnequipItem(playerID, target string) error {
+func (g *Game) UnequipItem(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Check empty input
 	if target == "" {
-		return protocol.ErrMissingArg
+		return "", protocol.ErrMissingArg
 	}
 	// Find item or slot
 	var input string
@@ -146,7 +147,7 @@ func (g *Game) UnequipItem(playerID, target string) error {
 		if slices.Contains(validSlots, target) {
 			input = target
 		} else {
-			return protocol.ErrItemNotFound
+			return "", protocol.ErrItemNotFound
 		}
 	}
 	// Find item to unequip
@@ -159,46 +160,49 @@ func (g *Game) UnequipItem(playerID, target string) error {
 	case "trinket", player.Trinket:
 		slot = &player.Trinket
 	default:
-		return protocol.ErrItemNotEquipped
+		return "", protocol.ErrItemNotEquipped
 	}
 	if *slot == "" {
-		return protocol.ErrItemNotEquipped
+		return "", protocol.ErrItemNotEquipped
 	}
+	output := *slot
 	// Unequip the selected item
 	unequipSlot(player, slot)
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
 
-	return nil
+	return output, nil
 }
 
 // Player action
-func (g *Game) UseItem(playerID, target string) error {
+func (g *Game) UseItem(playerID, target string) (*world.RFCItemUse, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return nil, protocol.ErrPlayerNotFound
 	}
 	// Find and validate item
 	item, ok := g.resolveItemReference(target)
 	if !ok {
-		return protocol.ErrItemNotFound
+		return nil, protocol.ErrItemNotFound
 	}
 	if itemCount := player.Inventory[item.ID]; itemCount == 0 {
-		return protocol.ErrItemNotInventory
+		return nil, protocol.ErrItemNotInventory
 	}
 	if item.Type != "consumable" {
-		return protocol.ErrItemNotConsumable
+		return nil, protocol.ErrItemNotConsumable
 	}
 	// Apply item effect and cap health at MaxHP
-	player.CurrentHP = min(player.MaxHP, player.CurrentHP+item.Heal)
+	healEffect := min(item.Heal, player.MaxHP - player.CurrentHP)
+	player.CurrentHP = player.CurrentHP+healEffect
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
 
-	return nil
+	log := &world.RFCItemUse{ItemID: item.ID, Effect: healEffect}
+	return log, nil
 }
 
 // Player action

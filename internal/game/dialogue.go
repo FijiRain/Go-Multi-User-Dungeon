@@ -8,8 +8,14 @@ import (
 )
 
 // TODO:
-// Item purchasing and selling
-// Quest accepting and submission
+// Quest system: QUEST/QUESTS commands, accepting/submitting, tracking objectives
+//   Types: defeat, fetch, explore, talk, deliver
+//   Lock quests behind prerequisites
+//   Implement repeatable quests
+//   Implement quest rewards
+// Shops:
+//   Buying/selling items with merchants (ShopItemIDs + Player.Balance)
+//   Resting at inns (10g full heal)
 
 func (g *Game) getNPCDialogue(player *world.Player, NPC *world.NPC) string {
 	// Check for an ongoing quest

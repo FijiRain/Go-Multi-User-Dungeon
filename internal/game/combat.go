@@ -8,6 +8,8 @@ import (
 	"tap/protocol"
 )
 
+// TODO:
+// Hook combat kills into defeat quest progress tracking
 
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()
@@ -44,9 +46,6 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	if !ok {
 		return nil, protocol.ErrPlayerNotFound
 	}
-	if player.ActiveEncounter == nil {
-		return nil, protocol.ErrNotInCombat
-	}
 	// Find enemy definition
 	enemyDefinition, ok := g.resolveNPCReference(target)
 	if !ok {
@@ -58,6 +57,9 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 			return nil, protocol.ErrNPCNotFound
 		}
 		return nil, protocol.ErrNPCNotHostile
+	}
+	if player.ActiveEncounter == nil {
+		return nil, protocol.ErrNotInCombat
 	}
 	// Find enemy in player encounter
 	var enemy *world.NPC
@@ -76,6 +78,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	// Calculate and apply damage
 	damage := calculateDamage(player.EntityStats, enemy.EntityStats)
 	enemyDied := enemy.TakeDamage(player, damage)
+	enemyHPAfter := enemy.CurrentHP
 	ambushWon := false
 	if enemyDied {
 		// Update player encounters
@@ -120,9 +123,11 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	// Log combat result
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
+		PlayerMaxHP:    player.MaxHP,
 		TargetID:       enemy.ID,
-		TargetHP:       enemy.CurrentHP,
-		DamageDealt:    enemyHPBefore - enemy.CurrentHP,
+		TargetHP:       enemyHPAfter,
+		TargetMaxHP:    enemy.MaxHP,
+		DamageDealt:    enemyHPBefore - enemyHPAfter,
 		DamageReceived: playerHPBefore - playerHP,
 		TargetKilled:   enemyDied,
 		CombatStatus:   combatStatus,
@@ -158,6 +163,7 @@ func (g *Game) ApplyPlayerBlock(playerID string) (*world.RFCCombatLog, error) {
 	}
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
+		PlayerMaxHP:    player.MaxHP,
 		DamageReceived: playerHPBefore - playerHP,
 		CombatStatus:   combatStatus,
 	}
@@ -205,6 +211,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 		}
 		log := &world.RFCCombatLog{
 			PlayerHP:       playerHP,
+			PlayerMaxHP:    player.MaxHP,
 			DamageReceived: playerHPBefore - playerHP,
 			CombatStatus:   combatStatus,
 		}
@@ -221,6 +228,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 
 	log := &world.RFCCombatLog{
 		PlayerHP:     player.CurrentHP,
+		PlayerMaxHP:  player.MaxHP,
 		CombatStatus: "escaped",
 	}
 

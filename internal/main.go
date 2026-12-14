@@ -69,27 +69,27 @@ func main() {
 	startRoom.ItemIDs = append(startRoom.ItemIDs, "item.iron_shortsword", "item.minor_healing_potion")
 
 	fmt.Print("Taking 'item.iron_shortsword' and 'item.minor_healing_potion'...\n")
-	if err = gameData.TakeItem(player.ID, "item.iron_shortsword"); err != nil {
+	if _, err = gameData.TakeItem(player.ID, "item.iron_shortsword"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
-	if err = gameData.TakeItem(player.ID, "item.minor_healing_potion"); err != nil {
+	if _, err = gameData.TakeItem(player.ID, "item.minor_healing_potion"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	inv, _ := gameData.ListInventory(player.ID)
 	fmt.Printf("Player inventory: %v\n", inv)
 
 	fmt.Printf("Equipping 'item.iron_shortsword' (Attack before: %d)...\n", player.Attack)
-	if err = gameData.EquipItem(player.ID, "item.iron_shortsword"); err != nil {
+	if _, err = gameData.EquipItem(player.ID, "item.iron_shortsword"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	inv, _ = gameData.ListInventory(player.ID)
 	fmt.Printf("Equipped weapon: %q (Attack after: %d), inventory: %v\n", player.Weapon, player.Attack, inv)
 
 	fmt.Print("Dropping 'item.minor_healing_potion' and picking it back up...\n")
-	if err = gameData.DropItem(player.ID, "item.minor_healing_potion"); err != nil {
+	if _, err = gameData.DropItem(player.ID, "item.minor_healing_potion"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
-	if err = gameData.TakeItem(player.ID, "item.minor_healing_potion"); err != nil {
+	if _, err = gameData.TakeItem(player.ID, "item.minor_healing_potion"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	inv, _ = gameData.ListInventory(player.ID)
@@ -130,7 +130,7 @@ func main() {
 	fmt.Printf("Status after combat: %d/%d HP (%s)\n", status.CurrentHP, status.MaxHP, status.Status)
 
 	fmt.Print("Using 'item.minor_healing_potion'...\n")
-	if err = gameData.UseItem(player.ID, "item.minor_healing_potion"); err != nil {
+	if _, err = gameData.UseItem(player.ID, "item.minor_healing_potion"); err != nil {
 		fmt.Printf("%v\n", err)
 	}
 	status, _ = gameData.GetPlayerStatus(player.ID)

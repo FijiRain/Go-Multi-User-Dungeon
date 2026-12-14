@@ -28,7 +28,7 @@ func (g *Game) GetGroupMembers(groupID string) ([]string, error) {
 }
 
 // Player action
-func (g *Game) CreateGroup(playerID string, gName string) error {
+func (g *Game) CreateGroup(playerID, gName string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -37,26 +37,26 @@ func (g *Game) CreateGroup(playerID string, gName string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Check if player is already in a group
 	if player.GroupID != "" {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Check empty group name
 	if gName == "" {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Check if group already exists
 	if _, ok := g.Groups[gNameLower]; ok {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Create group and add player to it as leader
 	group := &world.Group{ID: gNameLower, LeaderID: playerID, MemberIDs: []string{playerID}, InvitedIDs: []string{}}
 	g.Groups[gNameLower] = group
 	player.GroupID = group.ID
 
-	return nil
+	return group.ID, nil
 }
 
 // Player action
@@ -97,7 +97,7 @@ func (g *Game) InviteToGroup(inviterID, inviteeID string) error {
 }
 
 // Player action
-func (g *Game) JoinGroup(playerID, groupID string) error {
+func (g *Game) JoinGroup(playerID, groupID string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -106,28 +106,28 @@ func (g *Game) JoinGroup(playerID, groupID string) error {
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Check if player is already in a group
 	if player.GroupID != "" {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Find group
 	group, ok := g.Groups[gNameLower]
 	if !ok {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Check if player has been invited to the group
 	var i int
 	if i = slices.Index(group.InvitedIDs, playerID); i == -1 {
-		return protocol.ErrInvalidUTF8
+		return "", protocol.ErrInvalidUTF8
 	}
 	// Add player to group
 	group.MemberIDs = append(group.MemberIDs, playerID)
 	group.InvitedIDs = slices.Delete(group.InvitedIDs, i, i+1)
 	player.GroupID = group.ID
 
-	return nil
+	return group.ID, nil
 }
 
 // Player action

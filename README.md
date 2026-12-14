@@ -37,6 +37,17 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 
 All custom codes stay within the non-fatal `3xx`/`4xx` ranges (never `9xx`) so clients continue normal operation upon receiving them (RFC §7.3).
 
+### Additional Commands (RFC Extensions)
+
+To support equipment slots and consumable items alongside RFC §6.1.1 combat mechanics, the server implements the following additional commands:
+
+| Command | Syntax | Success Response | Error Codes | Purpose |
+|---|---|---|---|---|
+| `EQUIPMENT` | `EQUIPMENT` | `OK {"weapon":"...","armor":"...","trinket":"..."}` | `404 PLAYER_NOT_FOUND` | Lists the player's currently equipped items as a JSON object. |
+| `EQUIP` | `EQUIP <item-id \| name>` | `OK <item-id> equipped` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `408 ITEM_NOT_EQUIPPABLE` | Equips a weapon, armor, or trinket from inventory (swapping any previously equipped item back to inventory) and updates player stats. |
+| `UNEQUIP` | `UNEQUIP <slot \| item-id \| name>` | `OK <item-id> unequipped` | `400 MISSING_ARGUMENT`, `404 ITEM_NOT_FOUND`, `409 ITEM_NOT_EQUIPPED` | Unequips the specified slot (`weapon`, `armor`, `trinket`) or item back into inventory and recalculates player stats. |
+| `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `410 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
+
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** Implemented strictly according to RFC §5.2.2 (`OK players=<count>`) counting authenticated players only (RFC §1.2).
 

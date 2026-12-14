@@ -35,11 +35,11 @@ func (g *Game) CreateGroup(playerID, gName string) (string, error) {
 		return "", protocol.ErrInvalidUTF8
 	}
 	// Create group and add player to it as leader
-	group := &world.Group{ID: gNameLower, LeaderID: playerID, MemberIDs: []string{playerID}, InvitedIDs: []string{}}
+	group := &world.Group{ID: gNameLower, Name: gName, LeaderID: playerID, MemberIDs: []string{playerID}, InvitedIDs: []string{}}
 	g.Groups[gNameLower] = group
 	player.GroupID = group.ID
 
-	return group.ID, nil
+	return group.Name, nil
 }
 
 // Player action
@@ -110,7 +110,7 @@ func (g *Game) JoinGroup(playerID, groupID string) (string, error) {
 	group.InvitedIDs = slices.Delete(group.InvitedIDs, i, i+1)
 	player.GroupID = group.ID
 
-	return group.ID, nil
+	return group.Name, nil
 }
 
 // Player action

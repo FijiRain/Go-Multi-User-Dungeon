@@ -7,6 +7,7 @@ import (
 
 type Group struct {
 	ID         string
+	Name       string
 	LeaderID   string
 	MemberIDs  []string
 	InvitedIDs []string

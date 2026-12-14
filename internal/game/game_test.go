@@ -1262,14 +1262,14 @@ func TestGroupSharedEncounter(t *testing.T) {
 	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
 	p3 := addTestPlayer(t, g, "p3", "Solo", "room.town")
 
-	if _, err := g.CreateGroup("p1", "party"); err != nil {
-		t.Fatalf("CreateGroup failed: %v", err)
+	if name, err := g.CreateGroup("p1", "MyParty"); err != nil || name != "MyParty" {
+		t.Fatalf("CreateGroup failed: name=%q err=%v", name, err)
 	}
 	if err := g.InviteToGroup("p1", "p2"); err != nil {
 		t.Fatalf("InviteToGroup failed: %v", err)
 	}
-	if _, err := g.JoinGroup("p2", "party"); err != nil {
-		t.Fatalf("JoinGroup failed: %v", err)
+	if name, err := g.JoinGroup("p2", "myparty"); err != nil || name != "MyParty" {
+		t.Fatalf("JoinGroup failed: name=%q err=%v", name, err)
 	}
 
 	// p2 recently defeated the goblin, so it's on p2's personal respawn cooldown
@@ -1328,14 +1328,14 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
 	_ = addTestPlayer(t, g, "p3", "Charlie", "room.town")
 
-	if _, err := g.CreateGroup("p1", "party"); err != nil {
-		t.Fatalf("CreateGroup failed: %v", err)
+	if name, err := g.CreateGroup("p1", "MyParty"); err != nil || name != "MyParty" {
+		t.Fatalf("CreateGroup failed: name=%q err=%v", name, err)
 	}
 	if err := g.InviteToGroup("p1", "p2"); err != nil {
 		t.Fatalf("InviteToGroup failed: %v", err)
 	}
-	if _, err := g.JoinGroup("p2", "party"); err != nil {
-		t.Fatalf("JoinGroup failed: %v", err)
+	if name, err := g.JoinGroup("p2", "myparty"); err != nil || name != "MyParty" {
+		t.Fatalf("JoinGroup failed: name=%q err=%v", name, err)
 	}
 	if err := g.InviteToGroup("p1", "p3"); err != nil {
 		t.Fatalf("InviteToGroup p3 failed: %v", err)
@@ -1350,7 +1350,7 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 
 	// p3 disconnects -> scrubbed from pending invites
 	g.RemovePlayer("p3")
-	if slices.Contains(g.Groups["party"].InvitedIDs, "p3") {
+	if slices.Contains(g.Groups["myparty"].InvitedIDs, "p3") {
 		t.Error("expected disconnected player p3 to be removed from pending invites")
 	}
 
@@ -1362,13 +1362,13 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 	if !slices.Contains(g.World.NPCs["npc.boss"].Attackers, p2) {
 		t.Error("expected p2 to remain in boss attackers")
 	}
-	if g.Groups["party"].LeaderID != "p2" {
-		t.Errorf("expected p2 to be promoted to leader, got %q", g.Groups["party"].LeaderID)
+	if g.Groups["myparty"].LeaderID != "p2" {
+		t.Errorf("expected p2 to be promoted to leader, got %q", g.Groups["myparty"].LeaderID)
 	}
 
 	// Last member p2 disconnects -> group deleted
 	g.RemovePlayer("p2")
-	if _, ok := g.Groups["party"]; ok {
+	if _, ok := g.Groups["myparty"]; ok {
 		t.Error("expected empty group to be deleted after last member disconnects")
 	}
 }

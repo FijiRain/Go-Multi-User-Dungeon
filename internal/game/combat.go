@@ -197,9 +197,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 	}
 	// Clear current encounter and move the player
 	for _, enemy := range player.ActiveEncounter.Enemies {
-		if i := slices.Index(enemy.Attackers, player); i != -1 {
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
-		}
+		enemy.RemoveAttacker(player)
 	}
 	player.ActiveEncounter = nil
 	g.ChangePlayerLocation(player, destinationRoom)

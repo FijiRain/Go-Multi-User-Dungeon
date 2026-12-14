@@ -27,9 +27,7 @@ func (g *Game) ResetPlayerCombat(playerID string) error {
 	}
 	// Remove player from enemy attackers
 	for _, enemy := range player.ActiveEncounter.Enemies {
-		if i := slices.Index(enemy.Attackers, player); i != -1 {
-			enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
-		}
+		enemy.RemoveAttacker(player)
 	}
 	// Reset player encounter
 	player.ActiveEncounter = nil

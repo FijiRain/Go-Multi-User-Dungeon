@@ -64,3 +64,12 @@ func (n *NPC) PlayDead() {
 		n.CurrentHP = n.MaxHP
 	}
 }
+
+func (n *NPC) RemoveAttacker(player *Player) {
+	if i := slices.Index(n.Attackers, player); i != -1 {
+		n.Attackers = slices.Delete(n.Attackers, i, i+1)
+	}
+	if n.IsBoss && len(n.Attackers) == 0 {
+		n.CurrentHP = n.MaxHP
+	}
+}

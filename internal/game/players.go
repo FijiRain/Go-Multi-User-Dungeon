@@ -56,9 +56,7 @@ func (g *Game) RemovePlayer(playerID string) {
 	// Remove player from enemy/boss attackers
 	if player.ActiveEncounter != nil {
 		for _, enemy := range player.ActiveEncounter.Enemies {
-			if i := slices.Index(enemy.Attackers, player); i != -1 {
-				enemy.Attackers = slices.Delete(enemy.Attackers, i, i+1)
-			}
+			enemy.RemoveAttacker(player)
 		}
 		player.ActiveEncounter = nil
 	}

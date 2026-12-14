@@ -24,16 +24,25 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 | `404` | `PLAYER_NOT_FOUND` | Game State | Returned when a referenced player ID does not exist in active game state. |
 | `404` | `ROOM_NOT_FOUND` | Game State | Returned when a referenced room ID does not exist in world data. |
 | `404` | `ENEMY_NOT_FOUND` | Combat | Returned when the targeted enemy does not exist or is not part of the active encounter. |
+| `404` | `GROUP_NOT_FOUND` | Group | Returned when the referenced group does not exist. |
 | `407` | `ITEM_NOT_OBTAINABLE` | Inventory | Returned when attempting to `TAKE` a non-obtainable world item. |
 | `408` | `ITEM_NOT_EQUIPPABLE` | Inventory | Returned when attempting to equip an item that is not a weapon, armor, or trinket. |
 | `409` | `ITEM_NOT_EQUIPPED` | Inventory | Returned when attempting to unequip an item or slot that is not currently equipped. |
-| `410` | `ITEM_NOT_CONSUMABLE` | Inventory | Returned when attempting to use an item that is not consumable. |
-| `411` | `NPC_IS_HOSTILE` | Dialogue | Returned when attempting to `TALK` to a hostile NPC. |
-| `412` | `NPC_IS_DEAD` | Dialogue | Returned when attempting to `TALK` to a defeated NPC. |
-| `413` | `NOT_IN_COMBAT` | Combat | Returned when using a combat-only action (`ATTACK`, `DEFEND`, `FLEE`) outside an active encounter. |
-| `414` | `ALREADY_IN_COMBAT` | Combat | Returned when attempting to initiate a new encounter while already in combat. |
-| `415` | `NO_ENEMY_PRESENT` | Combat | Returned when no living enemies are available to start an encounter. |
-| `416` | `FLEE_FAILED` | Combat | Returned when a player's `FLEE` attempt fails its escape roll. |
+| `410` | `ITEM_EQUIPPED` | Inventory | Returned when attempting to `DROP` an item that is currently equipped. |
+| `411` | `ITEM_NOT_CONSUMABLE` | Inventory | Returned when attempting to use an item that is not consumable. |
+| `412` | `NPC_IS_HOSTILE` | Dialogue | Returned when attempting to `TALK` to a hostile NPC. |
+| `413` | `NPC_IS_DEAD` | Dialogue | Returned when attempting to `TALK` to a defeated NPC. |
+| `414` | `NOT_IN_COMBAT` | Combat | Returned when using a combat-only action (`ATTACK`, `DEFEND`, `FLEE`) outside an active encounter. |
+| `415` | `ALREADY_IN_COMBAT` | Combat | Returned when attempting to initiate a new encounter while already in combat. |
+| `416` | `NO_ENEMY_PRESENT` | Combat | Returned when no living enemies are available to start an encounter. |
+| `417` | `FLEE_FAILED` | Combat | Returned when a player's `FLEE` attempt fails to find an escape exit. |
+| `418` | `GROUP_ALREADY_EXISTS` | Group | Returned when attempting to create a group with a name/ID that already exists. |
+| `419` | `NOT_GROUP_LEADER` | Group | Returned when a non-leader member attempts a leader-only action (such as `GROUP INVITE`). |
+| `420` | `NOT_INVITED_TO_GROUP` | Group | Returned when a player attempts to `GROUP JOIN` a group without a pending invitation. |
+| `421` | `NPC_NOT_MERCHANT` | Shop | Returned when attempting to trade with an NPC that is not a merchant. |
+| `422` | `NO_SELLER_FOR_ITEM` | Shop | Returned when no merchant in the room sells the requested item. |
+| `423` | `INSUFFICIENT_FUNDS` | Shop | Returned when a player does not have enough currency to buy the requested item. |
+| `424` | `ITEM_NOT_SELLABLE` | Shop | Returned when attempting to sell a non-sellable item (such as a quest item). |
 
 All custom codes stay within the non-fatal `3xx`/`4xx` ranges (never `9xx`) so clients continue normal operation upon receiving them (RFC §7.3).
 
@@ -46,7 +55,7 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `EQUIPMENT` | `EQUIPMENT` | `OK {"weapon":"...","armor":"...","trinket":"..."}` | `404 PLAYER_NOT_FOUND` | Lists the player's currently equipped items as a JSON object. |
 | `EQUIP` | `EQUIP <item-id \| name>` | `OK <item-id> equipped` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `408 ITEM_NOT_EQUIPPABLE` | Equips a weapon, armor, or trinket from inventory (swapping any previously equipped item back to inventory) and updates player stats. |
 | `UNEQUIP` | `UNEQUIP <slot \| item-id \| name>` | `OK <item-id> unequipped` | `400 MISSING_ARGUMENT`, `404 ITEM_NOT_FOUND`, `409 ITEM_NOT_EQUIPPED` | Unequips the specified slot (`weapon`, `armor`, `trinket`) or item back into inventory and recalculates player stats. |
-| `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `410 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
+| `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `411 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
 
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** Implemented strictly according to RFC §5.2.2 (`OK players=<count>`) counting authenticated players only (RFC §1.2).

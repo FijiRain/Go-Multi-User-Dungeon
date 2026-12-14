@@ -56,3 +56,15 @@ type RFCQuestSubmission struct {
 	RewardItems    []string `json:"reward_items"`
 	RewardCurrency int      `json:"reward_currency"`
 }
+
+type RFCTransaction struct {
+	MerchantID       string `json:"merchant_id"`
+	MerchantName     string `json:"merchant_name"`
+	MerchantDialogue string `json:"merchant_dialogue"`
+
+	ItemID   string `json:"item_id"`
+	ItemName string `json:"item_name"`
+
+	PlayerBalance int `json:"player_balance"`
+	Gain          int `json:"gain"`
+}

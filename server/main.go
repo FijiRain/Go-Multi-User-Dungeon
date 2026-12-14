@@ -6,6 +6,8 @@ import (
 	"sync"
 	"tap/internal/game"
 	"tap/internal/world"
+	"slices"
+	"fmt"
 )
 
 // Useful to pass args to function
@@ -14,6 +16,34 @@ type Server struct {
 	mu         sync.RWMutex
 	game       *game.Game
 	chatStream chan Chat
+}
+
+func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string){
+	s.mu.RLock()
+	for _, client := range s.allClients {
+		if client.state == A {
+			if slices.Contains(info.Players, client.pseudo) {
+				client.logAndClient("evt", msg)
+			}
+		}
+	}
+	s.mu.RUnlock()
+}
+
+func (s *Server) broadcastStats(){
+	count := 0
+	s.mu.RLock()
+	for _, c := range s.allClients{
+		if c.state == A {
+			count++
+		}
+	}
+	for _, c := range s.allClients{
+		if c.state == A{
+			c.logAndClient("evt", fmt.Sprintf("STATS players=%d", count))
+		}
+	}
+	s.mu.RUnlock()
 }
 
 func main() {

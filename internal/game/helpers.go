@@ -42,6 +42,21 @@ func (g *Game) resolveNPCReference(input string) (*world.NPC, bool) {
 	return nil, false
 }
 
+func (g *Game) resolveQuestReference(input string) (*world.Quest, bool) {
+	// Check if the input refers to a Quest ID
+	if quest, ok := g.World.Quests[input]; ok {
+		return quest, true
+	}
+	// Check if the input refers to a Quest Name
+	for _, quest := range g.World.Quests {
+		if strings.EqualFold(quest.Name, input) {
+			return quest, true
+		}
+	}
+
+	return nil, false
+}
+
 func (g *Game) calculateStats(p *world.Player) {
 	total := p.BaseStats
 	for _, itemID := range []string{p.Weapon, p.Armor, p.Trinket} {

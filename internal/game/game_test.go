@@ -1378,6 +1378,9 @@ func TestSimulatePlayerAttack_CombatLog(t *testing.T) {
 	if log.TargetKilled || log.CombatStatus != "ongoing" {
 		t.Errorf("expected TargetKilled=false CombatStatus=ongoing, got %+v", log)
 	}
+	if log.PlayerMaxHP != p.MaxHP || log.TargetMaxHP != g.World.NPCs["npc.goblin"].MaxHP {
+		t.Errorf("expected PlayerMaxHP=%d TargetMaxHP=%d, got %+v", p.MaxHP, g.World.NPCs["npc.goblin"].MaxHP, log)
+	}
 	if log.DamageDealt <= 0 || log.DamageReceived <= 0 {
 		t.Errorf("expected positive DamageDealt and DamageReceived, got %+v", log)
 	}
@@ -1429,8 +1432,8 @@ func TestApplyPlayerBlockAndFlee_CombatLog(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ApplyPlayerBlock failed: %v", err)
 	}
-	if log.CombatStatus != "defeat" || log.PlayerHP != 0 || log.DamageReceived != 1 {
-		t.Errorf("expected block defeat log (PlayerHP=0, DamageReceived=1), got %+v", log)
+	if log.CombatStatus != "defeat" || log.PlayerHP != 0 || log.PlayerMaxHP != p.MaxHP || log.DamageReceived != 1 {
+		t.Errorf("expected block defeat log (PlayerHP=0, PlayerMaxHP=%d, DamageReceived=1), got %+v", p.MaxHP, log)
 	}
 
 	// 2. Flee attempt: run until we observe both escaped and failed outcomes
@@ -1447,12 +1450,12 @@ func TestApplyPlayerBlockAndFlee_CombatLog(t *testing.T) {
 		fleeLog, err := g2.PlayerFleeAttempt("p2")
 		if err == nil {
 			sawEscaped = true
-			if fleeLog.CombatStatus != "escaped" || fleeLog.DamageReceived != 0 || fleeLog.PlayerHP != p2.CurrentHP {
+			if fleeLog.CombatStatus != "escaped" || fleeLog.DamageReceived != 0 || fleeLog.PlayerHP != p2.CurrentHP || fleeLog.PlayerMaxHP != p2.MaxHP {
 				t.Errorf("unexpected escaped flee log: %+v", fleeLog)
 			}
 		} else if errors.Is(err, protocol.ErrFleeFailed) {
 			sawFailed = true
-			if fleeLog == nil || fleeLog.CombatStatus != "ongoing" || fleeLog.DamageReceived <= 0 {
+			if fleeLog == nil || fleeLog.CombatStatus != "ongoing" || fleeLog.PlayerMaxHP != p2.MaxHP || fleeLog.DamageReceived <= 0 {
 				t.Errorf("unexpected failed flee log: %+v", fleeLog)
 			}
 		} else {

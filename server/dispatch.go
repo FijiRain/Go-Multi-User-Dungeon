@@ -70,7 +70,6 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("err", protocol.ErrAlreadyConnected.Error())
 
 // Exploration commands ____________________________________________
-	// a revoir pour afficher : { "room": ["alice", "bob"], "server": 5 }, sujet n'est pas pareil a RFC
 	case "WHO":
 		count := 0
 		s.mu.RLock()
@@ -84,17 +83,17 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		if !err {
 			return nil
 		}
-		// WIP
-		displayMap := make(map[string]string) // {"room"; room.Players; "server"; count}
-		// displayMap["room"] = room.Players[]
-		// client.logAndClient("ok", fmt.Sprintf("players=%d", count))
-		// data, err := json.Marshal(inv)
-		// if err != nil {
-		// 	ErrLogger.Error("INVENTORY json marshal failed", "player", client.pseudo, "error", err)
-		// 	client.logAndClient("err", err.Error())
-		// 	return nil
-		// }
-		// client.logAndClient("ok", string(data))
+		displayMap := make(map[string]any) // {"room": room.Players; "server": count}
+		displayMap["room"] = room.Players
+		displayMap["server"] = count
+		// Potentiel refactor a faire pour la mise en JSON
+		data, e := json.Marshal(displayMap)
+		if e != nil {
+			ErrLogger.Error("WHO json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", e.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
 		return nil
 
 	case "LOOK":

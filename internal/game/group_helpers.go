@@ -15,7 +15,7 @@ func (g *Game) GetGroupMembers(groupID string) ([]string, error) {
 	// Find group
 	group, ok := g.Groups[groupID]
 	if !ok {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrGroupNotFound
 	}
 	// Find group members
 	members := slices.Clone(group.MemberIDs)

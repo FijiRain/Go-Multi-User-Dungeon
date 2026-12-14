@@ -10,7 +10,6 @@ import (
 // TODO:
 // Shops:
 //   Resting at inns (10g full heal)
-//   Send correct error when NPC is not a merchant, when no merchant was found, when too poor to buy item, or when trying to sell a quest item
 
 // Player action
 func (g *Game) RunConversation(playerID string, target string) (string, error) {
@@ -95,7 +94,7 @@ func (g *Game) WindowShop(playerID, target string) (map[string]int, error) {
 	}
 	// Check if NPC is a merchant
 	if !NPC.IsMerchant {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrNPCNotMerchant
 	}
 	// Get merchant wares
 	items := make(map[string]int)
@@ -133,7 +132,7 @@ func (g *Game) BuyItem(playerID, target string) (*world.RFCTransaction, error) {
 		}
 	}
 	if vendor == nil {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrNoSellerForItem
 	}
 	if strings.EqualFold(vendor.Behavior, "hostile") {
 		return nil, protocol.ErrNPCHostile
@@ -143,7 +142,7 @@ func (g *Game) BuyItem(playerID, target string) (*world.RFCTransaction, error) {
 	}
 	// Attempt to buy the item
 	if player.Balance < item.Value {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrInsufficientFunds
 	}
 	player.Balance -= item.Value
 	player.Inventory[item.ID]++
@@ -186,7 +185,7 @@ func (g *Game) SellItem(playerID, target string) (*world.RFCTransaction, error) 
 		}
 	}
 	if buyer == nil {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrNPCNotMerchant
 	}
 	if strings.EqualFold(buyer.Behavior, "hostile") {
 		return nil, protocol.ErrNPCHostile
@@ -199,7 +198,7 @@ func (g *Game) SellItem(playerID, target string) (*world.RFCTransaction, error) 
 		return nil, protocol.ErrItemNotInventory
 	}
 	if item.Type == "quest" {
-		return nil, protocol.ErrInvalidUTF8
+		return nil, protocol.ErrItemNotSellable
 	}
 	gain := item.Value / 2
 	player.Balance += gain

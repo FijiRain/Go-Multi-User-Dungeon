@@ -88,7 +88,6 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	if !ok {
 		return nil, protocol.ErrPlayerNotFound
 	}
-
 	// Get player info
 	var pStatus string
 	percentageHP := (player.CurrentHP * 100) / player.MaxHP
@@ -104,7 +103,6 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	default:
 		pStatus = "Healthy"
 	}
-
 	// Return the data in RFC format
 	status := world.RFCPlayerStatus{MaxHP: player.MaxHP, CurrentHP: player.CurrentHP, Status: pStatus}
 

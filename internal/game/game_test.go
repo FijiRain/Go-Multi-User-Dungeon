@@ -1545,3 +1545,405 @@ func TestMovePlayer_RoadAmbush(t *testing.T) {
 		t.Errorf("expected ChangePlayerLocation to start room.cave boss encounter upon arrival, got %+v", p2.ActiveEncounter)
 	}
 }
+
+
+// --- Quests ---
+
+func newQuestTestGame() *Game {
+	g := newTestGame()
+
+	g.World.Quests = map[string]*world.Quest{
+		"quest.fetch_potions": {
+			ID:             "quest.fetch_potions",
+			Name:           "Potion Run",
+			Type:           "fetch",
+			GiverNPCID:     "npc.guide",
+			Target:         world.QuestTarget{ID: "item.potion", Count: 2},
+			RewardItemIDs:  []string{"item.ring"},
+			RewardCurrency: 50,
+			Dialogue: world.QuestDialogue{
+				Available: "Bring me two potions.",
+				Ongoing:   "Still waiting on those potions.",
+				Submit:    "You have the potions! Turn them in.",
+				Complete:  "Thanks again for the potions.",
+			},
+		},
+		"quest.defeat_goblin": {
+			ID:              "quest.defeat_goblin",
+			Name:            "Goblin Hunt",
+			Type:            "defeat",
+			GiverNPCID:      "npc.guide",
+			PrerequisiteIDs: []string{"quest.fetch_potions"},
+			Target:          world.QuestTarget{ID: "npc.goblin", Count: 1},
+			RewardCurrency:  30,
+		},
+		"quest.repeatable_ears": {
+			ID:             "quest.repeatable_ears",
+			Name:           "Ear Bounty",
+			Type:           "fetch",
+			GiverNPCID:     "npc.guide",
+			Repeatable:     true,
+			Target:         world.QuestTarget{ID: "item.goblin_ear", Count: 1},
+			RewardCurrency: 15,
+		},
+		"quest.explore_village": {
+			ID:         "quest.explore_village",
+			Name:       "Scout the Village",
+			Type:       "explore",
+			GiverNPCID: "npc.guide",
+			Target:     world.QuestTarget{ID: "room.village", Count: 1},
+		},
+		"quest.talk_merchant": {
+			ID:         "quest.talk_merchant",
+			Name:       "Word with the Merchant",
+			Type:       "talk",
+			GiverNPCID: "npc.guide",
+			Target:     world.QuestTarget{ID: "npc.shady_merchant", Count: 1},
+		},
+		"quest.defeat_boss": {
+			ID:         "quest.defeat_boss",
+			Name:       "Slay the Automaton",
+			Type:       "defeat",
+			GiverNPCID: "npc.guide",
+			Repeatable: true,
+			Target:     world.QuestTarget{ID: "npc.boss", Count: 1},
+		},
+	}
+
+	g.World.NPCs["npc.guide"].QuestIDs = []string{
+		"quest.fetch_potions",
+		"quest.defeat_goblin",
+		"quest.repeatable_ears",
+		"quest.explore_village",
+		"quest.talk_merchant",
+		"quest.defeat_boss",
+	}
+
+	return g
+}
+
+func TestAcceptQuest_ByQuestOrNPCAndValidation(t *testing.T) {
+	g := newQuestTestGame()
+	addTestPlayer(t, g, "p1", "Alice", "room.town")
+
+	// Unknown player
+	if _, err := g.AcceptQuest("missing", "npc.guide"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	// Unknown target
+	if _, err := g.AcceptQuest("p1", "quest.nonexistent"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest for unknown target, got %v", err)
+	}
+	// Prerequisite not met
+	if _, err := g.AcceptQuest("p1", "quest.defeat_goblin"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest when prerequisite is unmet, got %v", err)
+	}
+
+	// Accept first available quest via NPC name (case-insensitive)
+	status, err := g.AcceptQuest("p1", "town guide")
+	if err != nil {
+		t.Fatalf("AcceptQuest by NPC name failed: %v", err)
+	}
+	if status.QuestID != "quest.fetch_potions" || status.TargetRequirement != 2 || status.CurrentProgress != 0 {
+		t.Errorf("unexpected quest status: %+v", status)
+	}
+
+	// Re-accepting an already ongoing quest should fail
+	if _, err := g.AcceptQuest("p1", "quest.fetch_potions"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest when re-accepting ongoing quest, got %v", err)
+	}
+
+	// Accept another quest by case-insensitive quest name
+	status, err = g.AcceptQuest("p1", "scout the village")
+	if err != nil {
+		t.Fatalf("AcceptQuest by quest name failed: %v", err)
+	}
+	if status.QuestID != "quest.explore_village" {
+		t.Errorf("expected quest.explore_village, got %q", status.QuestID)
+	}
+
+	// GetPlayerOngoingQuests returns sorted IDs
+	ongoing, err := g.GetPlayerOngoingQuests("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerOngoingQuests failed: %v", err)
+	}
+	want := []string{"quest.explore_village", "quest.fetch_potions"}
+	if !slices.Equal(ongoing, want) {
+		t.Errorf("ongoing quests = %v, want %v", ongoing, want)
+	}
+
+	// Accepting when giver NPC is not in player's current room fails
+	addTestPlayer(t, g, "p2", "Bob", "room.village")
+	if _, err := g.AcceptQuest("p2", "npc.guide"); !errors.Is(err, protocol.ErrNPCNotFound) {
+		t.Errorf("expected ErrNPCNotFound when giver NPC is in another room, got %v", err)
+	}
+	if _, err := g.AcceptQuest("p2", "quest.fetch_potions"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest when quest giver is in another room, got %v", err)
+	}
+}
+
+func TestAcceptQuest_RetroactiveProgress(t *testing.T) {
+	g := newQuestTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+
+	// Fetch quest sees items already in inventory
+	p.Inventory["item.potion"] = 1
+	status, err := g.AcceptQuest("p1", "quest.fetch_potions")
+	if err != nil {
+		t.Fatalf("AcceptQuest fetch failed: %v", err)
+	}
+	if status.CurrentProgress != 1 {
+		t.Errorf("expected retroactive fetch progress 1, got %d", status.CurrentProgress)
+	}
+
+	// Non-repeatable defeat quest credits a prior kill; repeatable defeat quest does not
+	p.CompletedQuests = append(p.CompletedQuests, "quest.fetch_potions")
+	p.DefeatedEnemies["npc.goblin"] = time.Now()
+	p.DefeatedEnemies["npc.boss"] = time.Now()
+
+	status, err = g.AcceptQuest("p1", "quest.defeat_goblin")
+	if err != nil {
+		t.Fatalf("AcceptQuest defeat failed: %v", err)
+	}
+	if status.CurrentProgress != 1 {
+		t.Errorf("expected retroactive defeat progress 1, got %d", status.CurrentProgress)
+	}
+
+	status, err = g.AcceptQuest("p1", "quest.defeat_boss")
+	if err != nil {
+		t.Fatalf("AcceptQuest repeatable defeat failed: %v", err)
+	}
+	if status.CurrentProgress != 0 {
+		t.Errorf("expected repeatable defeat quest to start at 0, got %d", status.CurrentProgress)
+	}
+
+	// Explore quest credits being in the target room already
+	g.World.Quests["quest.explore_town"] = &world.Quest{
+		ID:         "quest.explore_town",
+		Name:       "Explore Town",
+		Type:       "explore",
+		GiverNPCID: "npc.guide",
+		Target:     world.QuestTarget{ID: "room.town", Count: 1},
+	}
+	status, err = g.AcceptQuest("p1", "quest.explore_town")
+	if err != nil {
+		t.Fatalf("AcceptQuest explore failed: %v", err)
+	}
+	if status.CurrentProgress != 1 {
+		t.Errorf("expected retroactive explore progress 1, got %d", status.CurrentProgress)
+	}
+}
+
+func TestQuestTracking_FetchStaysInSyncWithInventory(t *testing.T) {
+	g := newQuestTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	g.World.Rooms["room.town"].ItemIDs = append(g.World.Rooms["room.town"].ItemIDs, "item.potion")
+
+	if _, err := g.AcceptQuest("p1", "quest.fetch_potions"); err != nil {
+		t.Fatalf("AcceptQuest failed: %v", err)
+	}
+
+	// Picking up two potions makes the quest ready to submit
+	for range 2 {
+		if _, err := g.TakeItem("p1", "item.potion"); err != nil {
+			t.Fatalf("TakeItem failed: %v", err)
+		}
+	}
+	status, err := g.GetQuestStatus("p1", "quest.fetch_potions")
+	if err != nil {
+		t.Fatalf("GetQuestStatus failed: %v", err)
+	}
+	if status.CurrentProgress != 2 {
+		t.Errorf("expected progress 2 after taking potions, got %d", status.CurrentProgress)
+	}
+	dialogue, err := g.RunConversation("p1", "npc.guide")
+	if err != nil {
+		t.Fatalf("RunConversation failed: %v", err)
+	}
+	if dialogue != "You have the potions! Turn them in." {
+		t.Errorf("expected Submit dialogue, got %q", dialogue)
+	}
+
+	// Consuming one potion drops progress back to 1 and prevents submission
+	p.CurrentHP = 50
+	if _, err := g.UseItem("p1", "item.potion"); err != nil {
+		t.Fatalf("UseItem failed: %v", err)
+	}
+	status, _ = g.GetQuestStatus("p1", "quest.fetch_potions")
+	if status.CurrentProgress != 1 {
+		t.Errorf("expected progress 1 after consuming potion, got %d", status.CurrentProgress)
+	}
+	if _, err := g.SubmitQuest("p1", "quest.fetch_potions"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest after consuming required potion, got %v", err)
+	}
+	dialogue, _ = g.RunConversation("p1", "npc.guide")
+	if dialogue != "Still waiting on those potions." {
+		t.Errorf("expected Ongoing dialogue, got %q", dialogue)
+	}
+
+	// Dropping the last potion brings progress to 0
+	if _, err := g.DropItem("p1", "item.potion"); err != nil {
+		t.Fatalf("DropItem failed: %v", err)
+	}
+	status, _ = g.GetQuestStatus("p1", "quest.fetch_potions")
+	if status.CurrentProgress != 0 {
+		t.Errorf("expected progress 0 after dropping potion, got %d", status.CurrentProgress)
+	}
+}
+
+func TestQuestTracking_DefeatExploreTalkAndEnemyDrop(t *testing.T) {
+	g := newQuestTestGame()
+	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
+	p1.Attack = 50
+	p2.Attack = 50
+
+	// Unlock defeat_goblin for p1
+	p1.CompletedQuests = append(p1.CompletedQuests, "quest.fetch_potions")
+
+	for _, qid := range []string{"quest.defeat_goblin", "quest.repeatable_ears", "quest.explore_village", "quest.talk_merchant", "quest.defeat_boss"} {
+		if _, err := g.AcceptQuest("p1", qid); err != nil {
+			t.Fatalf("AcceptQuest(%q) failed: %v", qid, err)
+		}
+	}
+	if _, err := g.AcceptQuest("p2", "quest.defeat_boss"); err != nil {
+		t.Fatalf("AcceptQuest boss for p2 failed: %v", err)
+	}
+
+	// Talk quest
+	if _, err := g.RunConversation("p1", "npc.shady_merchant"); err != nil {
+		t.Fatalf("RunConversation failed: %v", err)
+	}
+	if st, _ := g.GetQuestStatus("p1", "quest.talk_merchant"); st.CurrentProgress != 1 {
+		t.Errorf("expected talk quest progress 1, got %d", st.CurrentProgress)
+	}
+
+	// Move to forest -> triggers goblin encounter, kill goblin -> advances defeat + goblin_ear fetch quest
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
+		t.Fatalf("MovePlayer to forest failed: %v", err)
+	}
+	if _, err := g.SimulatePlayerAttack("p1", "npc.goblin"); err != nil {
+		t.Fatalf("SimulatePlayerAttack goblin failed: %v", err)
+	}
+	if st, _ := g.GetQuestStatus("p1", "quest.defeat_goblin"); st.CurrentProgress != 1 {
+		t.Errorf("expected defeat quest progress 1, got %d", st.CurrentProgress)
+	}
+	if st, _ := g.GetQuestStatus("p1", "quest.repeatable_ears"); st.CurrentProgress != 1 {
+		t.Errorf("expected goblin_ear fetch quest progress 1 from enemy drop, got %d", st.CurrentProgress)
+	}
+
+	// Explore quest: move to village
+	if _, err := g.MovePlayer("p1", "north"); err != nil {
+		t.Fatalf("MovePlayer to village failed: %v", err)
+	}
+	if st, _ := g.GetQuestStatus("p1", "quest.explore_village"); st.CurrentProgress != 1 {
+		t.Errorf("expected explore quest progress 1, got %d", st.CurrentProgress)
+	}
+
+	// Shared boss kill credits both attackers
+	p1.CurrentRoomID = "room.cave"
+	p2.CurrentRoomID = "room.cave"
+	g.startEncounter(p1, testNPCs(g, "npc.boss"), "")
+	g.startEncounter(p2, testNPCs(g, "npc.boss"), "")
+	if _, err := g.SimulatePlayerAttack("p1", "npc.boss"); err != nil {
+		t.Fatalf("SimulatePlayerAttack boss failed: %v", err)
+	}
+	for _, pid := range []string{"p1", "p2"} {
+		if st, _ := g.GetQuestStatus(pid, "quest.defeat_boss"); st.CurrentProgress != 1 {
+			t.Errorf("expected boss defeat quest progress 1 for %s, got %d", pid, st.CurrentProgress)
+		}
+	}
+}
+
+func TestSubmitQuest_RewardsPrerequisitesAndRepeatable(t *testing.T) {
+	g := newQuestTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+
+	if _, err := g.AcceptQuest("p1", "quest.fetch_potions"); err != nil {
+		t.Fatalf("AcceptQuest failed: %v", err)
+	}
+	// Cannot submit without required items
+	if _, err := g.SubmitQuest("p1", "npc.guide"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest when requirements unmet, got %v", err)
+	}
+
+	// Give 3 potions (quest requires 2 -> 1 should remain)
+	p.Inventory["item.potion"] = 3
+	sub, err := g.SubmitQuest("p1", "npc.guide")
+	if err != nil {
+		t.Fatalf("SubmitQuest failed: %v", err)
+	}
+	if sub.QuestID != "quest.fetch_potions" || sub.RewardCurrency != 50 || !slices.Equal(sub.RewardItems, []string{"item.ring"}) {
+		t.Errorf("unexpected RFCQuestSubmission: %+v", sub)
+	}
+	if p.Inventory["item.potion"] != 1 {
+		t.Errorf("expected 1 potion remaining, got %d", p.Inventory["item.potion"])
+	}
+	if p.Inventory["item.ring"] != 1 || p.Balance != 50 {
+		t.Errorf("expected reward item and 50 balance, got ring=%d balance=%d", p.Inventory["item.ring"], p.Balance)
+	}
+	if _, ongoing := p.OngoingQuests["quest.fetch_potions"]; ongoing {
+		t.Error("expected quest to be removed from OngoingQuests")
+	}
+	if !slices.Contains(p.CompletedQuests, "quest.fetch_potions") {
+		t.Error("expected quest to be recorded in CompletedQuests")
+	}
+
+	// Non-repeatable quest cannot be re-accepted
+	if _, err := g.AcceptQuest("p1", "quest.fetch_potions"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest re-accepting non-repeatable quest, got %v", err)
+	}
+
+	// Prerequisite quest is now unlocked
+	if _, err := g.AcceptQuest("p1", "quest.defeat_goblin"); err != nil {
+		t.Errorf("expected prerequisite quest to be unlocked, got %v", err)
+	}
+
+	// Repeatable quest can be completed twice without duplicating CompletedQuests entry
+	for range 2 {
+		p.Inventory["item.goblin_ear"] = 1
+		if _, err := g.AcceptQuest("p1", "quest.repeatable_ears"); err != nil {
+			t.Fatalf("AcceptQuest repeatable failed: %v", err)
+		}
+		if _, err := g.SubmitQuest("p1", "quest.repeatable_ears"); err != nil {
+			t.Fatalf("SubmitQuest repeatable failed: %v", err)
+		}
+	}
+	count := 0
+	for _, id := range p.CompletedQuests {
+		if id == "quest.repeatable_ears" {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Errorf("expected repeatable quest to appear once in CompletedQuests, appeared %d times", count)
+	}
+}
+
+func TestGetQuestStatus_ErrorsAndRemoteAccess(t *testing.T) {
+	g := newQuestTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+
+	if _, err := g.GetQuestStatus("missing", "quest.fetch_potions"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	if _, err := g.GetQuestStatus("p1", "quest.missing"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest for unknown quest, got %v", err)
+	}
+	if _, err := g.GetQuestStatus("p1", "quest.fetch_potions"); !errors.Is(err, protocol.ErrNoQuest) {
+		t.Errorf("expected ErrNoQuest for unaccepted quest, got %v", err)
+	}
+
+	if _, err := g.AcceptQuest("p1", "quest.fetch_potions"); err != nil {
+		t.Fatalf("AcceptQuest failed: %v", err)
+	}
+	// Checking status from a different room should still succeed
+	p.CurrentRoomID = "room.village"
+	status, err := g.GetQuestStatus("p1", "Potion Run")
+	if err != nil {
+		t.Fatalf("GetQuestStatus from another room failed: %v", err)
+	}
+	if status.QuestID != "quest.fetch_potions" || status.QuestName != "Potion Run" {
+		t.Errorf("unexpected status: %+v", status)
+	}
+}

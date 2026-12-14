@@ -1262,13 +1262,13 @@ func TestGroupSharedEncounter(t *testing.T) {
 	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
 	p3 := addTestPlayer(t, g, "p3", "Solo", "room.town")
 
-	if err := g.CreateGroup("p1", "party"); err != nil {
+	if _, err := g.CreateGroup("p1", "party"); err != nil {
 		t.Fatalf("CreateGroup failed: %v", err)
 	}
 	if err := g.InviteToGroup("p1", "p2"); err != nil {
 		t.Fatalf("InviteToGroup failed: %v", err)
 	}
-	if err := g.JoinGroup("p2", "party"); err != nil {
+	if _, err := g.JoinGroup("p2", "party"); err != nil {
 		t.Fatalf("JoinGroup failed: %v", err)
 	}
 
@@ -1328,13 +1328,13 @@ func TestRemovePlayerCleansUpGroupAndEncounter(t *testing.T) {
 	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
 	_ = addTestPlayer(t, g, "p3", "Charlie", "room.town")
 
-	if err := g.CreateGroup("p1", "party"); err != nil {
+	if _, err := g.CreateGroup("p1", "party"); err != nil {
 		t.Fatalf("CreateGroup failed: %v", err)
 	}
 	if err := g.InviteToGroup("p1", "p2"); err != nil {
 		t.Fatalf("InviteToGroup failed: %v", err)
 	}
-	if err := g.JoinGroup("p2", "party"); err != nil {
+	if _, err := g.JoinGroup("p2", "party"); err != nil {
 		t.Fatalf("JoinGroup failed: %v", err)
 	}
 	if err := g.InviteToGroup("p1", "p3"); err != nil {

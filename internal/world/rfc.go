@@ -34,3 +34,8 @@ type RFCCombatLog struct {
 	TargetKilled bool   `json:"target_killed"`
 	CombatStatus string `json:"combat_status"`
 }
+
+type RFCItemUse struct {
+	ItemID string `json:"item_id"`
+	Effect int    `json:"effect"`
+}

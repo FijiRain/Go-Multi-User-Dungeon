@@ -120,8 +120,10 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	// Log combat result
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
+		PlayerMaxHP:    player.MaxHP,
 		TargetID:       enemy.ID,
 		TargetHP:       enemy.CurrentHP,
+		TargetMaxHP:    enemy.MaxHP,
 		DamageDealt:    enemyHPBefore - enemy.CurrentHP,
 		DamageReceived: playerHPBefore - playerHP,
 		TargetKilled:   enemyDied,
@@ -158,6 +160,7 @@ func (g *Game) ApplyPlayerBlock(playerID string) (*world.RFCCombatLog, error) {
 	}
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
+		PlayerMaxHP:    player.MaxHP,
 		DamageReceived: playerHPBefore - playerHP,
 		CombatStatus:   combatStatus,
 	}
@@ -205,6 +208,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 		}
 		log := &world.RFCCombatLog{
 			PlayerHP:       playerHP,
+			PlayerMaxHP:    player.MaxHP,
 			DamageReceived: playerHPBefore - playerHP,
 			CombatStatus:   combatStatus,
 		}
@@ -221,6 +225,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 
 	log := &world.RFCCombatLog{
 		PlayerHP:     player.CurrentHP,
+		PlayerMaxHP:  player.MaxHP,
 		CombatStatus: "escaped",
 	}
 

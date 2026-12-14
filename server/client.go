@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"sync"
@@ -27,23 +28,26 @@ type Client struct {
 }
 
 func (s *Server) clientConnection(client *Client) {
-	defer client.clientCon.Close()
-	defer func() {
+	defer func(){
 		s.mu.Lock()
 		delete(s.allClients, client.clientCon)
 		s.mu.Unlock()
-	}()
-	defer func() {
 		if client.pseudo != "" {
+			currRoom, err := s.game.GetPlayerRoomInfo(client.pseudo)
+			if err != nil{
+				ErrLogger.Error("room not found", "player", client.pseudo, "error", err)
+				// client.logAndClient("err", protocol.ErrRoomNotFound.Error())
+			}
 			s.game.RemovePlayer(client.pseudo)
-		}
-	}()
-	defer func() {
-		if client.pseudo == "" {
-			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
-		} else {
+			if err == nil{
+				s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo))
+			}
 			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
+			s.broadcastStats()
+		} else {
+			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
 		}
+		client.clientCon.Close()
 	}()
 
 	InfLogger.Info("client connected", "ip", client.clientCon.RemoteAddr().String())

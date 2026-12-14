@@ -336,6 +336,8 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			case errors.Is(err, protocol.ErrPlayerNotFound):
 				ErrLogger.Error("DROP player not found", "player", client.pseudo, "error", err)
 				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
+			case errors.Is(err,protocol.ErrItemEquipped):
+				client.logAndClient("err", protocol.ErrItemEquipped.Error())
 			default:
 				ErrLogger.Error("DROP unexpected error", "player", client.pseudo, "error", err)
 				client.logAndClient("err", err.Error())

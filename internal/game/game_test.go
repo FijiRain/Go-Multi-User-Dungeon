@@ -1946,3 +1946,312 @@ func TestGetQuestStatus_ErrorsAndRemoteAccess(t *testing.T) {
 		t.Errorf("unexpected status: %+v", status)
 	}
 }
+
+
+// --- Groups ---
+
+func TestGroups_LifecycleAndValidation(t *testing.T) {
+	g := newTestGame()
+	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p2 := addTestPlayer(t, g, "p2", "Bob", "room.town")
+	addTestPlayer(t, g, "p3", "Charlie", "room.town")
+
+	// Unknown player errors
+	if _, err := g.CreateGroup("missing", "MyParty"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound on CreateGroup, got %v", err)
+	}
+	if err := g.InviteToGroup("missing", "p2"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound on InviteToGroup inviter, got %v", err)
+	}
+	if err := g.InviteToGroup("p1", "missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound on InviteToGroup invitee, got %v", err)
+	}
+	if _, err := g.JoinGroup("missing", "MyParty"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound on JoinGroup, got %v", err)
+	}
+	if err := g.LeaveGroup("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound on LeaveGroup, got %v", err)
+	}
+
+	// Empty name fails
+	if _, err := g.CreateGroup("p1", ""); err == nil {
+		t.Error("expected error creating group with empty name")
+	}
+
+	// Create group preserving capitalization in Name while storing lowercase ID
+	name, err := g.CreateGroup("p1", "MyParty")
+	if err != nil || name != "MyParty" {
+		t.Fatalf("CreateGroup failed: name=%q err=%v", name, err)
+	}
+	if p1.GroupID != "myparty" || g.Groups["myparty"].Name != "MyParty" {
+		t.Errorf("unexpected group state: player.GroupID=%q group=%+v", p1.GroupID, g.Groups["myparty"])
+	}
+
+	// Duplicate group name (different casing) and already-in-group fail
+	if _, err := g.CreateGroup("p2", "myparty"); err == nil {
+		t.Error("expected error creating duplicate group with different casing")
+	}
+	if _, err := g.CreateGroup("p1", "OtherParty"); err == nil {
+		t.Error("expected error creating group while already in one")
+	}
+
+	// Non-member cannot invite; leader inviting self fails
+	if err := g.InviteToGroup("p2", "p3"); err == nil {
+		t.Error("expected error when non-member invites")
+	}
+	if err := g.InviteToGroup("p1", "p1"); err == nil {
+		t.Error("expected error inviting existing member")
+	}
+
+	// Leader invites p2 (duplicate invite should not duplicate entry)
+	if err := g.InviteToGroup("p1", "p2"); err != nil {
+		t.Fatalf("InviteToGroup failed: %v", err)
+	}
+	if err := g.InviteToGroup("p1", "p2"); err != nil {
+		t.Fatalf("duplicate InviteToGroup failed: %v", err)
+	}
+	if len(g.Groups["myparty"].InvitedIDs) != 1 {
+		t.Errorf("expected 1 invite entry, got %v", g.Groups["myparty"].InvitedIDs)
+	}
+
+	// Uninvited player and unknown group cannot be joined
+	if _, err := g.JoinGroup("p3", "MyParty"); err == nil {
+		t.Error("expected error joining group without invite")
+	}
+	if _, err := g.JoinGroup("p2", "NoSuchGroup"); err == nil {
+		t.Error("expected error joining nonexistent group")
+	}
+
+	// Invited p2 joins case-insensitively and receives preserved group Name
+	joinedName, err := g.JoinGroup("p2", "MYPARTY")
+	if err != nil || joinedName != "MyParty" {
+		t.Fatalf("JoinGroup failed: name=%q err=%v", joinedName, err)
+	}
+	if p2.GroupID != "myparty" || len(g.Groups["myparty"].InvitedIDs) != 0 {
+		t.Errorf("unexpected state after join: p2.GroupID=%q invited=%v", p2.GroupID, g.Groups["myparty"].InvitedIDs)
+	}
+
+	// Non-leader member cannot invite
+	if err := g.InviteToGroup("p2", "p3"); err == nil {
+		t.Error("expected error when non-leader invites")
+	}
+
+	// GetGroupMembers (case-insensitive, returns cloned slice)
+	if _, err := g.GetGroupMembers("missing"); err == nil {
+		t.Error("expected error for unknown group")
+	}
+	members, err := g.GetGroupMembers("MYPARTY")
+	if err != nil {
+		t.Fatalf("GetGroupMembers failed: %v", err)
+	}
+	if !slices.Equal(members, []string{"p1", "p2"}) {
+		t.Errorf("members = %v, want [p1 p2]", members)
+	}
+
+	// Player not in a group cannot leave
+	if err := g.LeaveGroup("p3"); err == nil {
+		t.Error("expected error leaving when not in a group")
+	}
+
+	// Leader leaves -> p2 promoted to leader
+	if err := g.LeaveGroup("p1"); err != nil {
+		t.Fatalf("LeaveGroup leader failed: %v", err)
+	}
+	if p1.GroupID != "" || g.Groups["myparty"].LeaderID != "p2" {
+		t.Errorf("unexpected state after leader leave: p1.GroupID=%q leader=%q", p1.GroupID, g.Groups["myparty"].LeaderID)
+	}
+
+	// Last member leaves -> group deleted
+	if err := g.LeaveGroup("p2"); err != nil {
+		t.Fatalf("LeaveGroup last member failed: %v", err)
+	}
+	if p2.GroupID != "" {
+		t.Errorf("expected p2.GroupID cleared, got %q", p2.GroupID)
+	}
+	if _, exists := g.Groups["myparty"]; exists {
+		t.Error("expected empty group to be deleted")
+	}
+}
+
+// --- Shops & Balance ---
+
+func newShopTestGame() *Game {
+	g := newTestGame()
+
+	g.World.Items["item.potion"].Value = 20
+	g.World.Items["item.sword"].Value = 50
+	g.World.Items["item.goblin_ear"].Value = 0
+
+	merchant := g.World.NPCs["npc.shady_merchant"]
+	merchant.IsMerchant = true
+	merchant.ShopItemIDs = []string{"item.potion", "item.sword"}
+	merchant.Dialogue = world.NPCDialogue{
+		Default:    "Care to browse?",
+		BoughtItem: "Pleasure doing business.",
+		SoldItem:   "I'll take that off your hands.",
+	}
+
+	return g
+}
+
+func TestGetBalanceAndWindowShop(t *testing.T) {
+	g := newShopTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p.Balance = 75
+
+	// GetBalance
+	if _, err := g.GetBalance("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	bal, err := g.GetBalance("p1")
+	if err != nil || bal != 75 {
+		t.Fatalf("GetBalance = (%d, %v), want (75, nil)", bal, err)
+	}
+
+	// WindowShop validation
+	if _, err := g.WindowShop("missing", "npc.shady_merchant"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	if _, err := g.WindowShop("p1", "npc.missing"); !errors.Is(err, protocol.ErrNPCNotFound) {
+		t.Errorf("expected ErrNPCNotFound for unknown NPC, got %v", err)
+	}
+	if _, err := g.WindowShop("p1", "npc.goblin"); !errors.Is(err, protocol.ErrNPCNotFound) {
+		t.Errorf("expected ErrNPCNotFound for NPC in another room, got %v", err)
+	}
+	if _, err := g.WindowShop("p1", "npc.guide"); err == nil {
+		t.Error("expected error window shopping at non-merchant NPC")
+	}
+
+	// Valid WindowShop
+	wares, err := g.WindowShop("p1", "shady merchant")
+	if err != nil {
+		t.Fatalf("WindowShop failed: %v", err)
+	}
+	if len(wares) != 2 || wares["item.potion"] != 20 || wares["item.sword"] != 50 {
+		t.Errorf("unexpected wares: %v", wares)
+	}
+
+	// Hostile and dead merchant checks
+	g.World.NPCs["npc.shady_merchant"].Behavior = "hostile"
+	if _, err := g.WindowShop("p1", "npc.shady_merchant"); !errors.Is(err, protocol.ErrNPCHostile) {
+		t.Errorf("expected ErrNPCHostile, got %v", err)
+	}
+	g.World.NPCs["npc.shady_merchant"].Behavior = "neutral"
+	p.DefeatedEnemies["npc.shady_merchant"] = time.Now()
+	if _, err := g.WindowShop("p1", "npc.shady_merchant"); !errors.Is(err, protocol.ErrNPCDead) {
+		t.Errorf("expected ErrNPCDead, got %v", err)
+	}
+}
+
+func TestBuyItem(t *testing.T) {
+	g := newShopTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p.Balance = 30
+
+	// Basic validation
+	if _, err := g.BuyItem("missing", "item.potion"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	if _, err := g.BuyItem("p1", "item.missing"); !errors.Is(err, protocol.ErrItemNotFound) {
+		t.Errorf("expected ErrItemNotFound, got %v", err)
+	}
+	if _, err := g.BuyItem("p1", "item.ring"); err == nil {
+		t.Error("expected error buying item not sold by any merchant in room")
+	}
+	if _, err := g.BuyItem("p1", "item.sword"); err == nil {
+		t.Error("expected error when balance is too low")
+	}
+	if p.Balance != 30 || p.Inventory["item.sword"] != 0 {
+		t.Errorf("failed purchase should not modify balance or inventory: bal=%d inv=%v", p.Balance, p.Inventory)
+	}
+
+	// Successful purchase by item name
+	tx, err := g.BuyItem("p1", "minor healing potion")
+	if err != nil {
+		t.Fatalf("BuyItem failed: %v", err)
+	}
+	if tx.MerchantID != "npc.shady_merchant" || tx.MerchantDialogue != "Pleasure doing business." ||
+		tx.ItemID != "item.potion" || tx.PlayerBalance != 10 || tx.Gain != -20 {
+		t.Errorf("unexpected RFCTransaction: %+v", tx)
+	}
+	if p.Balance != 10 || p.Inventory["item.potion"] != 1 {
+		t.Errorf("unexpected player state after buy: bal=%d inv=%v", p.Balance, p.Inventory)
+	}
+
+	// Hostile and dead merchant checks
+	p.Balance = 100
+	g.World.NPCs["npc.shady_merchant"].Behavior = "hostile"
+	if _, err := g.BuyItem("p1", "item.potion"); !errors.Is(err, protocol.ErrNPCHostile) {
+		t.Errorf("expected ErrNPCHostile, got %v", err)
+	}
+	g.World.NPCs["npc.shady_merchant"].Behavior = "neutral"
+	p.DefeatedEnemies["npc.shady_merchant"] = time.Now()
+	if _, err := g.BuyItem("p1", "item.potion"); !errors.Is(err, protocol.ErrNPCDead) {
+		t.Errorf("expected ErrNPCDead, got %v", err)
+	}
+}
+
+func TestSellItem(t *testing.T) {
+	g := newShopTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p.Inventory["item.sword"] = 1
+	p.Inventory["item.goblin_ear"] = 1
+	p.Inventory["item.boss_core"] = 1
+
+	// Basic validation
+	if _, err := g.SellItem("missing", "item.sword"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+		t.Errorf("expected ErrPlayerNotFound, got %v", err)
+	}
+	if _, err := g.SellItem("p1", "item.missing"); !errors.Is(err, protocol.ErrItemNotFound) {
+		t.Errorf("expected ErrItemNotFound, got %v", err)
+	}
+	if _, err := g.SellItem("p1", "item.potion"); !errors.Is(err, protocol.ErrItemNotInventory) {
+		t.Errorf("expected ErrItemNotInventory, got %v", err)
+	}
+
+	// Quest items cannot be sold
+	if _, err := g.SellItem("p1", "item.boss_core"); err == nil {
+		t.Error("expected error selling quest item")
+	}
+	if p.Inventory["item.boss_core"] != 1 {
+		t.Error("quest item should remain in inventory after rejected sale")
+	}
+
+	// Selling a normal item pays half its value
+	tx, err := g.SellItem("p1", "iron shortsword")
+	if err != nil {
+		t.Fatalf("SellItem sword failed: %v", err)
+	}
+	if tx.MerchantID != "npc.shady_merchant" || tx.MerchantDialogue != "I'll take that off your hands." ||
+		tx.ItemID != "item.sword" || tx.PlayerBalance != 25 || tx.Gain != 25 {
+		t.Errorf("unexpected RFCTransaction: %+v", tx)
+	}
+	if p.Balance != 25 || p.Inventory["item.sword"] != 0 {
+		t.Errorf("unexpected player state after sell: bal=%d inv=%v", p.Balance, p.Inventory)
+	}
+
+	// Selling a 0-value non-quest item is allowed
+	tx, err = g.SellItem("p1", "item.goblin_ear")
+	if err != nil {
+		t.Fatalf("SellItem 0-value item failed: %v", err)
+	}
+	if tx.Gain != 0 || tx.PlayerBalance != 25 || p.Inventory["item.goblin_ear"] != 0 {
+		t.Errorf("unexpected state after 0-value sell: tx=%+v inv=%v", tx, p.Inventory)
+	}
+
+	// Hostile, dead, and missing merchant checks
+	p.Inventory["item.sword"] = 1
+	g.World.NPCs["npc.shady_merchant"].Behavior = "hostile"
+	if _, err := g.SellItem("p1", "item.sword"); !errors.Is(err, protocol.ErrNPCHostile) {
+		t.Errorf("expected ErrNPCHostile, got %v", err)
+	}
+	g.World.NPCs["npc.shady_merchant"].Behavior = "neutral"
+	p.DefeatedEnemies["npc.shady_merchant"] = time.Now()
+	if _, err := g.SellItem("p1", "item.sword"); !errors.Is(err, protocol.ErrNPCDead) {
+		t.Errorf("expected ErrNPCDead, got %v", err)
+	}
+	p.CurrentRoomID = "room.village"
+	if _, err := g.SellItem("p1", "item.sword"); err == nil {
+		t.Error("expected error selling in room with no merchant")
+	}
+}

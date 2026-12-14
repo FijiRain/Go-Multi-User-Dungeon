@@ -58,7 +58,7 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `411 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
 
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
-* **`WHO` response format:** Implemented strictly according to RFC §5.2.2 (`OK players=<count>`) counting authenticated players only (RFC §1.2).
+* **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
 
 
 

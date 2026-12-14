@@ -336,9 +336,17 @@ func (w *World) validateQuests() error {
 			if _, ok := w.NPCs[q.Target.ID]; !ok {
 				errs = append(errs, fmt.Errorf("Defeat quest %q targets undefined NPC %q", key, q.Target.ID))
 			}
+		case "talk":
+			if _, ok := w.NPCs[q.Target.ID]; !ok {
+				errs = append(errs, fmt.Errorf("Talk quest %q targets undefined NPC %q", key, q.Target.ID))
+			}
 		case "fetch":
 			if _, ok := w.Items[q.Target.ID]; !ok {
 				errs = append(errs, fmt.Errorf("Fetch quest %q targets undefined item %q", key, q.Target.ID))
+			}
+		case "deliver":
+			if _, ok := w.Items[q.Target.ID]; !ok {
+				errs = append(errs, fmt.Errorf("Deliver quest %q targets undefined item %q", key, q.Target.ID))
 			}
 		case "?":
 			// Placeholder quest type while world data is in progress

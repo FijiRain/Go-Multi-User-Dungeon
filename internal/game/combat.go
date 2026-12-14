@@ -8,9 +8,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Hook combat kills into defeat quest progress tracking
-
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -81,8 +78,15 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	enemyHPAfter := enemy.CurrentHP
 	ambushWon := false
 	if enemyDied {
-		// Update player encounters
+		// Update player encounters and quest progress for all attackers
 		for _, p := range enemy.Attackers {
+			for questID := range p.OngoingQuests {
+				quest := g.World.Quests[questID]
+				if (quest.Type == "defeat" && quest.Target.ID == enemy.ID) ||
+					((quest.Type == "fetch" || quest.Type == "deliver") && quest.Target.ID == enemy.DropID) {
+					p.OngoingQuests[questID]++
+				}
+			}
 			if p.ActiveEncounter == nil {
 				continue
 			}

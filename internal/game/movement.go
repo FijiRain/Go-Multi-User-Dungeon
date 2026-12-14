@@ -9,7 +9,6 @@ import (
 
 // TODO:
 // Special room gates (Ent Village pacifist check, Floating Island access, CHAT ROOM puzzle unlock)
-// Hook room entry into explore quest progress tracking
 
 // Player action
 func (g *Game) MovePlayer(playerID, target string) (bool, error) {

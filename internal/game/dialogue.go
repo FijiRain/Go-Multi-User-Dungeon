@@ -52,8 +52,8 @@ func (g *Game) getNPCDialogue(player *world.Player, NPC *world.NPC) string {
 
 // Player action
 func (g *Game) RunConversation(playerID string, NPCID string) (string, error) {
-	g.mu.RLock()
-	defer g.mu.RUnlock()
+	g.mu.Lock()
+	defer g.mu.Unlock()
 
 	// Find the player
 	player, ok := g.Players[playerID]
@@ -79,6 +79,13 @@ func (g *Game) RunConversation(playerID string, NPCID string) (string, error) {
 	}
 	// Get NPC dialogue
 	dialogue := g.getNPCDialogue(player, NPC)
+	// Track quest progress
+	for questID := range player.OngoingQuests {
+		quest := g.World.Quests[questID]
+		if quest.Type == "talk" && quest.Target.ID == NPC.ID {
+			player.OngoingQuests[questID] = 1
+		}
+	}
 
 	return dialogue, nil
 }

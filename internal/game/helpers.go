@@ -77,6 +77,13 @@ func (g *Game) ChangePlayerLocation(player *world.Player, destination *world.Roo
 	if destination.SafeZone {
 		player.LastSafeRoomID = destination.ID
 	}
+	// Track explore quest progress
+	for questID := range player.OngoingQuests {
+		quest := g.World.Quests[questID]
+		if quest.Type == "explore" && quest.Target.ID == destination.ID {
+			player.OngoingQuests[questID] = 1
+		}
+	}
 	// Attempt to start encounter if an enemy is in destination room
 	NPCs := []*world.NPC{}
 	for _, NPCID := range destination.NPCIDs {

@@ -77,11 +77,11 @@ func (g *Game) InviteToGroup(inviterID, inviteeID string) error {
 }
 
 // Player action
-func (g *Game) JoinGroup(playerID, groupID string) (string, error) {
+func (g *Game) JoinGroup(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	gNameLower := strings.ToLower(groupID)
+	gNameLower := strings.ToLower(target)
 
 	// Find player
 	player, ok := g.Players[playerID]

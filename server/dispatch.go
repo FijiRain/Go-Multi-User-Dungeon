@@ -52,7 +52,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		return nil
 	}
 	if client.state == C {
-		// Ajouter broadcast EVT, EVT ROOM PRESENCE ENTER/LEAVE + EVT STATS players=<count>
+		// Ajouter broadcast EVT, EVT ROOM PRESENCE ENTER/LEAVE + EVT STATS players=<count> a tous les joueurs
 		if action == "CONNECT" {
 			err := s.login(msg, client)
 			if err != nil {
@@ -178,7 +178,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	// TODO
 	// Broadcast EVT: GROUP INVITE/JOIN/LEAVE.
 	case "GROUP":
-		fmt.Fprintf(client.clientCon, "TODO\n")
+		err := s.handleGroup(client, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
 
 // Object commands ____________________________________________
 	case "INVENTORY":
@@ -458,9 +462,6 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"status", combatLog.CombatStatus,
 		)
 		client.logAndClient("ok", string(data))
-
-	case "PENIS":
-		client.logAndClient("err", "haha c'est malin ca")
 
 	default:
 		client.logAndClient("err", protocol.ErrUnknownCommand.Error())

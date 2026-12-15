@@ -6,9 +6,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Return correct error when trying to drop an equipped item
-
 // Player action
 func (g *Game) TakeItem(playerID, target string) (string, error) {
 	g.mu.Lock()
@@ -57,6 +54,10 @@ func (g *Game) DropItem(playerID, target string) (string, error) {
 	}
 	// Check that the player actually owns the item
 	if nb := player.Inventory[item.ID]; nb == 0 {
+		// Check if the player has equipped the item
+		if player.Weapon == item.ID || player.Armor == item.ID || player.Trinket == item.ID {
+			return "", protocol.ErrItemEquipped
+		}
 		return "", protocol.ErrItemNotInventory
 	}
 	// Move item from player inventory to room

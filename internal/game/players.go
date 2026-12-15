@@ -151,10 +151,9 @@ func (g *Game) InspectTarget(playerID, target string) (*world.RFCInspection, err
 		if !inRoom && !playerOwns && !purchasable {
 			return nil, protocol.ErrItemNotFound
 		}
-
+		// Return item information
 		return buildItemInspection(item), nil
 	}
-
 	// Check if target is an NPC
 	if npcDef, ok := g.resolveNPCReference(target); ok {
 		var targetNPC *world.NPC
@@ -175,7 +174,7 @@ func (g *Game) InspectTarget(playerID, target string) (*world.RFCInspection, err
 			}
 			targetNPC = npcDef
 		}
-
+		// Return NPC information
 		return buildNPCInspection(targetNPC), nil
 	}
 

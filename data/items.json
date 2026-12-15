@@ -297,5 +297,18 @@
       "Defense": 0,
       "MaxHP": 0,
       "Heal": 0
+    },
+    "item.inn_room": {
+      "ID": "item.inn_room",
+      "Name": "Inn Room",
+      "Quality": "",
+      "Description": "A warm bed for the night. Restores full HP.",
+      "Type": "misc",
+      "Value": 10,
+      "Obtainable": false,
+      "Attack": 0,
+      "Defense": 0,
+      "MaxHP": 0,
+      "Heal": 0
     }
 }

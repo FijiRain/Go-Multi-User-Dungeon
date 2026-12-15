@@ -154,7 +154,7 @@
       "Name": "Innkeeper (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
-      "IsMerchant": false,
+      "IsMerchant": true,
       "IsBoss": false,
       "Dialogue": {},
       "MaxHP": 20,
@@ -162,7 +162,7 @@
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": [],
+      "ShopItemIDs": ["item.inn_room"],
       "RespawnTime": 0
     },
     "npc.barkeep": {
@@ -253,7 +253,7 @@
       "Name": "Village Innkeeper (TBD)",
       "Description": "TBD",
       "Behavior": "friendly",
-      "IsMerchant": false,
+      "IsMerchant": true,
       "IsBoss": false,
       "Dialogue": {},
       "MaxHP": 20,
@@ -261,7 +261,7 @@
       "Attack": 0,
       "Defense": 0,
       "DropID": "",
-      "ShopItemIDs": [],
+      "ShopItemIDs": ["item.inn_room"],
       "RespawnTime": 0
     },
     "npc.troll_quest_villager": {

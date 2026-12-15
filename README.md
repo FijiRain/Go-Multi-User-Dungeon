@@ -21,6 +21,7 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 | `400` | `EMPTY_MESSAGE` | Chat | Rejects `CHAT` commands with an empty message body. |
 | `400` | `MISSING_ARGUMENT` | Input / Parsing | Rejects commands missing a required target/argument. |
 | `400` | `UNKNOWN_COMMAND` | Input / Parsing | Rejects unrecognized command names (RFC §9.3). |
+| `400` | `UNKNOWN_GROUP_COMMAND` | Group | Rejects unknown `GROUP` subcommands (valid: `CREATE`, `INVITE`, `JOIN`, `LEAVE`, `MEMBERS`). |
 | `404` | `PLAYER_NOT_FOUND` | Game State | Returned when a referenced player ID does not exist in active game state. |
 | `404` | `ROOM_NOT_FOUND` | Game State | Returned when a referenced room ID does not exist in world data. |
 | `404` | `ENEMY_NOT_FOUND` | Combat | Returned when the targeted enemy does not exist or is not part of the active encounter. |
@@ -56,9 +57,11 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `EQUIP` | `EQUIP <item-id \| name>` | `OK <item-id> equipped` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `408 ITEM_NOT_EQUIPPABLE` | Equips a weapon, armor, or trinket from inventory (swapping any previously equipped item back to inventory) and updates player stats. |
 | `UNEQUIP` | `UNEQUIP <slot \| item-id \| name>` | `OK <item-id> unequipped` | `400 MISSING_ARGUMENT`, `404 ITEM_NOT_FOUND`, `409 ITEM_NOT_EQUIPPED` | Unequips the specified slot (`weapon`, `armor`, `trinket`) or item back into inventory and recalculates player stats. |
 | `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `411 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
+| `GROUP MEMBERS` | `GROUP MEMBERS <group-name>` | `OK ["player1","player2"]` | `400 MISSING_ARGUMENT`, `404 GROUP_NOT_FOUND` | Lists the current members of the specified group as a JSON array. |
 
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
+* **Named groups (`GROUP CREATE` / `GROUP JOIN` / `EVT GROUP INVITE`):** Rather than anonymous leader-keyed groups (RFC §5.3), groups have explicit player-chosen names: `GROUP CREATE <group-name>`, `GROUP JOIN <group-name>`, and `EVT GROUP INVITE <leader> <group-name>` so invited players know both who invited them and which group name to join.
 
 
 

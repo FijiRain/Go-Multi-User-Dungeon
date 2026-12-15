@@ -28,6 +28,7 @@ var (
 	ErrEmptyMsg       = errors.New("400 EMPTY_MESSAGE")
 	ErrMissingArg     = errors.New("400 MISSING_ARGUMENT")
 	ErrUnknownCommand = errors.New("400 UNKNOWN_COMMAND")
+	ErrGroupCmd		  = errors.New("400 UNKNOWN_GROUP_COMMAND")
 )
 
 // Authentication/session errors

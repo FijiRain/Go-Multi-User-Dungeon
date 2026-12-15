@@ -25,9 +25,17 @@ func (s *Server) chatDispatch() {
 				}
 			}
 			s.mu.RUnlock()
+
 		case "GROUP":
-			fmt.Println("TODO")
-			// evt, utiliser getplayergroup(psuedo)
+			groupName, err := s.game.GetPlayerGroup(chat.sender)
+			if err != nil {
+				continue
+			}
+			members, err := s.game.GetGroupMembers(groupName)
+			if err != nil {
+				continue
+			}
+			s.broadcastGroup(members, "evt", fmt.Sprintf("GROUP CHAT %s %s", chat.sender, chat.text))
 
 		case "ROOM":
 			info, err := s.game.GetPlayerRoomInfo(chat.sender)
@@ -59,7 +67,12 @@ func (s *Server) handleChat(c *Client, m string) error {
 		return protocol.ErrEmptyMsg
 	}
 	// verifier aussi si msg n'est pas un mot interdit ? = moins rigolo
-
+	if scope == "GROUP"{
+		_, err := s.game.GetPlayerGroup(c.pseudo)
+		if err != nil{
+			return protocol.ErrNotInGroup
+		}
+	}
 	chat := Chat{
 		sender: c.pseudo,
 		text:   msg,

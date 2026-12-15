@@ -179,5 +179,5 @@ func (g *Game) InspectTarget(playerID, target string) (*world.RFCInspection, err
 		return buildNPCInspection(targetNPC), nil
 	}
 
-	return nil, protocol.ErrItemNotFound
+	return nil, protocol.ErrMissingArg
 }

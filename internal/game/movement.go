@@ -54,7 +54,7 @@ func (g *Game) MovePlayer(playerID, target string) (bool, error) {
 		player.ActiveEncounter = nil
 	}
 	// Check if player gets ambushed before moving
-	ambush, ambushEnemies := g.runAmbushChance(exit)
+	ambush, ambushEnemies := g.checkAmbush(exit)
 	if ambush {
 		g.startEncounter(player, ambushEnemies, exit.DestinationID)
 		return true, nil

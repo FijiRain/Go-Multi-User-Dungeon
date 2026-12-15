@@ -27,6 +27,8 @@ func (s *Server) chatDispatch() {
 			s.mu.RUnlock()
 		case "GROUP":
 			fmt.Println("TODO")
+			// evt, utiliser getplayergroup(psuedo)
+
 		case "ROOM":
 			info, err := s.game.GetPlayerRoomInfo(chat.sender)
 			if err != nil {

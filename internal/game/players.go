@@ -77,7 +77,7 @@ func (g *Game) GetLocalPlayers(roomID string) []*world.Player {
 	return present
 }
 
-// Player actions
+// Player action
 func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
@@ -115,4 +115,69 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	}
 
 	return &status, nil
+}
+
+// Player action
+func (g *Game) InspectTarget(playerID, target string) (*world.RFCInspection, error) {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
+	// Find player and their current room
+	player, ok := g.Players[playerID]
+	if !ok {
+		return nil, protocol.ErrPlayerNotFound
+	}
+	room := g.World.Rooms[player.CurrentRoomID]
+	// Check if target is an item
+	if item, ok := g.resolveItemReference(target); ok {
+		inRoom := slices.Contains(room.ItemIDs, item.ID)
+		playerOwns := player.Inventory[item.ID] > 0 ||
+			player.Weapon == item.ID ||
+			player.Armor == item.ID ||
+			player.Trinket == item.ID
+		purchasable := false
+		if !inRoom && !playerOwns {
+			for _, npcID := range room.NPCIDs {
+				npc := g.World.NPCs[npcID]
+				if npc.IsMerchant &&
+					player.IsNPCAlive(npc) &&
+					!strings.EqualFold(npc.Behavior, "hostile") &&
+					slices.Contains(npc.ShopItemIDs, item.ID) {
+					purchasable = true
+					break
+				}
+			}
+		}
+		if !inRoom && !playerOwns && !purchasable {
+			return nil, protocol.ErrItemNotFound
+		}
+
+		return buildItemInspection(item), nil
+	}
+
+	// Check if target is an NPC
+	if npcDef, ok := g.resolveNPCReference(target); ok {
+		var targetNPC *world.NPC
+		if player.ActiveEncounter != nil {
+			for _, enemy := range player.ActiveEncounter.Enemies {
+				if strings.EqualFold(enemy.ID, npcDef.ID) {
+					targetNPC = enemy
+					break
+				}
+			}
+		}
+		if targetNPC == nil {
+			if !slices.Contains(room.NPCIDs, npcDef.ID) {
+				return nil, protocol.ErrNPCNotFound
+			}
+			if !player.IsNPCAlive(npcDef) {
+				return nil, protocol.ErrNPCDead
+			}
+			targetNPC = npcDef
+		}
+
+		return buildNPCInspection(targetNPC), nil
+	}
+
+	return nil, protocol.ErrItemNotFound
 }

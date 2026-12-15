@@ -1973,7 +1973,7 @@ func TestGroups_LifecycleAndValidation(t *testing.T) {
 	if _, err := g.JoinGroup("missing", "MyParty"); !errors.Is(err, protocol.ErrPlayerNotFound) {
 		t.Errorf("expected ErrPlayerNotFound on JoinGroup, got %v", err)
 	}
-	if err := g.LeaveGroup("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
+	if _, err := g.LeaveGroup("missing"); !errors.Is(err, protocol.ErrPlayerNotFound) {
 		t.Errorf("expected ErrPlayerNotFound on LeaveGroup, got %v", err)
 	}
 
@@ -2053,12 +2053,12 @@ func TestGroups_LifecycleAndValidation(t *testing.T) {
 	}
 
 	// Player not in a group cannot leave
-	if err := g.LeaveGroup("p3"); err == nil {
+	if _, err := g.LeaveGroup("p3"); err == nil {
 		t.Error("expected error leaving when not in a group")
 	}
 
 	// Leader leaves -> p2 promoted to leader
-	if err := g.LeaveGroup("p1"); err != nil {
+	if _, err := g.LeaveGroup("p1"); err != nil {
 		t.Fatalf("LeaveGroup leader failed: %v", err)
 	}
 	if p1.GroupID != "" || g.Groups["myparty"].LeaderID != "p2" {
@@ -2066,7 +2066,7 @@ func TestGroups_LifecycleAndValidation(t *testing.T) {
 	}
 
 	// Last member leaves -> group deleted
-	if err := g.LeaveGroup("p2"); err != nil {
+	if _, err := g.LeaveGroup("p2"); err != nil {
 		t.Fatalf("LeaveGroup last member failed: %v", err)
 	}
 	if p2.GroupID != "" {

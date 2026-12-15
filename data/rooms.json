@@ -5,34 +5,36 @@
       "ID": "loc.city_square",
       "Name": "City Square",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A sunlit cobblestone plaza buzzing with street musicians, fluttering banners, and curious townsfolk. At its center towers the Ancient Summoning Monument—a pale spiral-carved obelisk hauled from the eastern ruins—humming softly where newly summoned outsiders appear.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.greeter"
       ],
-      "ItemIDs": [],
+      "ItemIDs": [
+        "item.ancient_monument"
+      ],
       "Exits": {
         "north": {
           "DestinationID": "loc.tavern",
-          "Name": "TBD",
+          "Name": "Lantern-Lit Tavern Lane",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "east": {
           "DestinationID": "loc.eastern_gate",
-          "Name": "TBD",
+          "Name": "Eastern Causeway",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "south": {
           "DestinationID": "loc.guild",
-          "Name": "TBD",
+          "Name": "Guild Hall Steps",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "west": {
           "DestinationID": "loc.market",
-          "Name": "TBD",
+          "Name": "Market Archway",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -42,7 +44,7 @@
       "ID": "loc.market",
       "Name": "Market",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A lively open-air bazaar beneath striped canvas awnings, ringing with hammer strikes, potion bubbles, and playful haggling. Stalls of blades, bows, staves, armor, and suspiciously priced vials line the square.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.potion_brewer",
@@ -55,25 +57,25 @@
       "Exits": {
         "north": {
           "DestinationID": "loc.northern_gate",
-          "Name": "TBD",
+          "Name": "Northbound Cobble Road",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "east": {
           "DestinationID": "loc.city_square",
-          "Name": "TBD",
+          "Name": "Square Promenade",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "south": {
           "DestinationID": "loc.alleys",
-          "Name": "TBD",
+          "Name": "Narrow Back-Alley",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "west": {
           "DestinationID": "loc.inn",
-          "Name": "TBD",
+          "Name": "Warm Hearth Inn Door",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -83,7 +85,7 @@
       "ID": "loc.inn",
       "Name": "Inn",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A cozy timber-framed sanctuary smelling of baked bread, cedarwood, and fresh linens. A crackling fireplace warms rows of armchairs while keys to upstairs rooms gleam behind the desk.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.innkeeper"
@@ -92,7 +94,7 @@
       "Exits": {
         "east": {
           "DestinationID": "loc.market",
-          "Name": "TBD",
+          "Name": "Market Doorway",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -102,7 +104,7 @@
       "ID": "loc.tavern",
       "Name": "Tavern",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A boisterous, low-beamed taproom thick with laughter, lute chords, and the aroma of spiced stew. Adventurers swap tall tales over foaming mugs while a carved noticeboard rattles near the bar.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.barkeep",
@@ -112,13 +114,13 @@
       "Exits": {
         "south": {
           "DestinationID": "loc.city_square",
-          "Name": "TBD",
+          "Name": "Square Courtyard",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "west": {
           "DestinationID": "loc.northern_gate",
-          "Name": "TBD",
+          "Name": "Watchman's Walk",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -128,7 +130,7 @@
       "ID": "loc.guild",
       "Name": "Guild Hall",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A grand timber hall hung with monster trophies, faded maps of the outer zones, and parchment bounties pinned three layers deep. Clerks hurry behind an oak counter welcoming fresh recruits.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.guild_receptionist",
@@ -138,13 +140,13 @@
       "Exits": {
         "north": {
           "DestinationID": "loc.city_square",
-          "Name": "TBD",
+          "Name": "Grand Entrance",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "west": {
           "DestinationID": "loc.alleys",
-          "Name": "TBD",
+          "Name": "Side Service Alley",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -154,7 +156,7 @@
       "ID": "loc.alleys",
       "Name": "Alleys",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A crooked maze of laundry lines, stacked crates, and whispering shadows tucked behind the Market and Guild Hall. Stray cats nap atop rain barrels while a trench-coated figure beckons from a recessed doorway.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.shady_merchant"
@@ -163,13 +165,13 @@
       "Exits": {
         "north": {
           "DestinationID": "loc.market",
-          "Name": "TBD",
+          "Name": "Market Side-Passage",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "east": {
           "DestinationID": "loc.guild",
-          "Name": "TBD",
+          "Name": "Guild Back-Door",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -179,7 +181,7 @@
       "ID": "loc.northern_gate",
       "Name": "Northern Security Gate",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A sturdy stone portcullis flanked by twin watchtowers overlooking rolling northern pastures and the distant shimmer of the Magical Forest. Guards check departing travelers' packs with practiced warmth.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.north_gate_guard"
@@ -188,19 +190,19 @@
       "Exits": {
         "north": {
           "DestinationID": "loc.z1_north_outskirts_1",
-          "Name": "TBD",
+          "Name": "Northern Dirt Road",
           "Activity": 0.05,
           "Safety": 0.9
         },
         "east": {
           "DestinationID": "loc.tavern",
-          "Name": "TBD",
+          "Name": "Tavern Alley",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "south": {
           "DestinationID": "loc.market",
-          "Name": "TBD",
+          "Name": "Market Street",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -210,7 +212,7 @@
       "ID": "loc.eastern_gate",
       "Name": "Eastern Security Gate",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "An ivy-draped stone archway facing the quiet eastern hills. Beyond the iron gate, a weathered flagstone highway stretches toward the distant silhouettes of the Ancient City Ruins.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.east_gate_guard"
@@ -219,13 +221,13 @@
       "Exits": {
         "east": {
           "DestinationID": "loc.z1_east_outskirts_1",
-          "Name": "TBD",
+          "Name": "Old Flagstone Highway",
           "Activity": 0.05,
           "Safety": 0.9
         },
         "west": {
           "DestinationID": "loc.city_square",
-          "Name": "TBD",
+          "Name": "City Square Avenue",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -235,7 +237,7 @@
       "ID": "loc.z1_north_outskirts_1",
       "Name": "Village",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A peaceful hamlet of thatched cottages, vegetable gardens, and grazing sheep nestled along the northern road. Smoke curls cheerfully from a small country inn, though broken fences hint at recent trouble from the eastern cave.",
       "SafeZone": true,
       "NPCIDs": [
         "npc.village_innkeeper",
@@ -245,19 +247,19 @@
       "Exits": {
         "north": {
           "DestinationID": "loc.z1_north_outskirts_2",
-          "Name": "TBD",
+          "Name": "Windy Prairie Trail",
           "Activity": 0.1,
           "Safety": 0.8
         },
         "east": {
           "DestinationID": "loc.z1_north_branch_1",
-          "Name": "TBD",
+          "Name": "Rocky Cave Path",
           "Activity": 0.1,
           "Safety": 0.8
         },
         "south": {
           "DestinationID": "loc.northern_gate",
-          "Name": "TBD",
+          "Name": "Road to the City",
           "Activity": 0.05,
           "Safety": 0.9
         }
@@ -267,7 +269,7 @@
       "ID": "loc.z1_north_branch_1",
       "Name": "Cave",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A damp limestone cavern littered with gnawed bones, splintered fence posts, and heavy footprints pressed deep into the mud. The air reeks of wet moss and simmering temper.",
       "SafeZone": false,
       "NPCIDs": [
         "npc.troll"
@@ -276,7 +278,7 @@
       "Exits": {
         "west": {
           "DestinationID": "loc.z1_north_outskirts_1",
-          "Name": "TBD",
+          "Name": "Cave Mouth",
           "Activity": 0.1,
           "Safety": 0.8
         }
@@ -286,26 +288,26 @@
       "ID": "loc.z1_north_outskirts_2",
       "Name": "Prairie",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A wide sea of swaying golden grass swept by cool northern breezes. To the north rises the shimmering canopy of the Magical Forest, while smoke from a rowdy goblin campfire curls up to the west.",
       "SafeZone": false,
       "NPCIDs": [],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_1",
-          "Name": "TBD",
+          "Name": "Magical Forest Treeline",
           "Activity": 0.2,
           "Safety": 0.65
         },
         "south": {
           "DestinationID": "loc.z1_north_outskirts_1",
-          "Name": "TBD",
+          "Name": "Village Footpath",
           "Activity": 0.1,
           "Safety": 0.8
         },
         "west": {
           "DestinationID": "loc.z1_north_branch_2",
-          "Name": "TBD",
+          "Name": "Trampled Goblin Track",
           "Activity": 0.15,
           "Safety": 0.75
         }
@@ -315,7 +317,7 @@
       "ID": "loc.z1_north_branch_2",
       "Name": "Goblin Camp",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A chaotic cluster of patched canvas tents, overturned carts, and a smoldering firepit surrounded by stolen turnips. Cackling goblins dart between crates clutching rusty cleavers.",
       "SafeZone": false,
       "NPCIDs": [
         "npc.goblin"
@@ -324,7 +326,7 @@
       "Exits": {
         "east": {
           "DestinationID": "loc.z1_north_outskirts_2",
-          "Name": "TBD",
+          "Name": "Prairie Trail",
           "Activity": 0.15,
           "Safety": 0.75
         }
@@ -334,26 +336,26 @@
       "ID": "loc.z1_east_outskirts_1",
       "Name": "Abandoned Road",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A cracked stone highway overtaken by wildflowers and creeping thyme. Weathered mile-markers carved with ancient spirals point steadily east toward the fallen city.",
       "SafeZone": false,
       "NPCIDs": [],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z1_east_branch_1",
-          "Name": "TBD",
+          "Name": "Overgrown Cabin Path",
           "Activity": 0.1,
           "Safety": 0.8
         },
         "east": {
           "DestinationID": "loc.z1_east_outskirts_2",
-          "Name": "TBD",
+          "Name": "Broken Causeway",
           "Activity": 0.15,
           "Safety": 0.75
         },
         "west": {
           "DestinationID": "loc.eastern_gate",
-          "Name": "TBD",
+          "Name": "Western City Road",
           "Activity": 0.05,
           "Safety": 0.9
         }
@@ -363,7 +365,7 @@
       "ID": "loc.z1_east_branch_1",
       "Name": "Old Shack",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "A crooked wooden cabin propped up against a mossy boulder, its porch crammed with brass astrolabes, cracked stone rubbings, and hand-drawn charts of the eastern sky.",
       "SafeZone": false,
       "NPCIDs": [
         "npc.shack_old_man"
@@ -372,13 +374,13 @@
       "Exits": {
         "east": {
           "DestinationID": "loc.z1_east_outskirts_2",
-          "Name": "TBD",
+          "Name": "Ridge Shortcut",
           "Activity": 0.15,
           "Safety": 0.7
         },
         "south": {
           "DestinationID": "loc.z1_east_outskirts_1",
-          "Name": "TBD",
+          "Name": "Shack Footpath",
           "Activity": 0.1,
           "Safety": 0.8
         }
@@ -388,28 +390,28 @@
       "ID": "loc.z1_east_outskirts_2",
       "Name": "Ruined Wall",
       "Area": "zone_1",
-      "Description": "TBD",
+      "Description": "The shattered outer rampart of the Ancient City, where giant marble blocks lie toppled like children's toys. Beyond the breached archway, silent bronze towers rise against the eastern horizon.",
       "SafeZone": false,
       "NPCIDs": [
-        "npc.ruined_wall_enemy"
+        "npc.ruin_scavenger"
       ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z1_east_branch_1",
-          "Name": "TBD",
+          "Name": "Rocky Hill Trail",
           "Activity": 0.15,
           "Safety": 0.7
         },
         "east": {
           "DestinationID": "loc.z3_ruins_1",
-          "Name": "TBD",
+          "Name": "Breached City Arch",
           "Activity": 0.3,
           "Safety": 0.45
         },
         "west": {
           "DestinationID": "loc.z1_east_outskirts_1",
-          "Name": "TBD",
+          "Name": "Abandoned Highway",
           "Activity": 0.15,
           "Safety": 0.75
         }
@@ -417,34 +419,36 @@
     },
     "loc.z2_forest_1": {
       "ID": "loc.z2_forest_1",
-      "Name": "Magical Forest 1 (TBD)",
+      "Name": "Luminous Threshold",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "Tall silver-barked trees arch overhead, filtering the sunlight into emerald and gold motes. Giant bioluminescent ferns curl gently as you pass, while a hunter's camp smolders beside the trail.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.forest_hunter"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_2",
-          "Name": "TBD",
+          "Name": "Sunlit Canopy Trail",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "east": {
           "DestinationID": "loc.z2_forest_3",
-          "Name": "TBD",
+          "Name": "Mossy Creek Path",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "south": {
           "DestinationID": "loc.z1_north_outskirts_2",
-          "Name": "TBD",
+          "Name": "Prairie Edge",
           "Activity": 0.2,
           "Safety": 0.65
         },
         "west": {
           "DestinationID": "loc.z2_forest_4",
-          "Name": "TBD",
+          "Name": "Fern-Lined Hollow",
           "Activity": 0.25,
           "Safety": 0.6
         }
@@ -452,34 +456,36 @@
     },
     "loc.z2_forest_2": {
       "ID": "loc.z2_forest_2",
-      "Name": "Magical Forest 2 (TBD)",
+      "Name": "Starleaf Clearing",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "A serene woodland clearing carpeted in glowing blue clover and chiming blossoms. Further north, however, the canopy darkens abruptly where wisps of violet ash drift through the branches.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.glowstag"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_7",
-          "Name": "TBD",
+          "Name": "Withered North Trail",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z2_forest_5",
-          "Name": "TBD",
+          "Name": "Misty Bracken Path",
           "Activity": 0.25,
           "Safety": 0.55
         },
         "south": {
           "DestinationID": "loc.z2_forest_1",
-          "Name": "TBD",
+          "Name": "Southern Forest Path",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "west": {
           "DestinationID": "loc.z2_forest_6",
-          "Name": "TBD",
+          "Name": "Ancient Rootway",
           "Activity": 0.25,
           "Safety": 0.6
         }
@@ -487,22 +493,24 @@
     },
     "loc.z2_forest_3": {
       "ID": "loc.z2_forest_3",
-      "Name": "Magical Forest 3 (TBD)",
+      "Name": "Whispering Glade",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "A quiet pocket of wind-carved birches where ribbons of golden breeze swirl around a hollow stump. Nestled among the moss lies an elegantly curved bow that hums faintly with the wind.",
       "SafeZone": false,
       "NPCIDs": [],
-      "ItemIDs": [],
+      "ItemIDs": [
+        "item.kestrel"
+      ],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_5",
-          "Name": "TBD",
+          "Name": "Tangled Thicket",
           "Activity": 0.25,
           "Safety": 0.55
         },
         "west": {
           "DestinationID": "loc.z2_forest_1",
-          "Name": "TBD",
+          "Name": "Threshold Path",
           "Activity": 0.25,
           "Safety": 0.6
         }
@@ -510,22 +518,24 @@
     },
     "loc.z2_forest_4": {
       "ID": "loc.z2_forest_4",
-      "Name": "Magical Forest 4 (TBD)",
+      "Name": "Moonpool Grove",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "A shallow spring reflecting constellations even in broad daylight. Luminous stags come here to drink beneath weeping willows draped in pale lantern-moss.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.glowstag"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_6",
-          "Name": "TBD",
+          "Name": "Lantern-Moss Trail",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "east": {
           "DestinationID": "loc.z2_forest_1",
-          "Name": "TBD",
+          "Name": "Fern Crossing",
           "Activity": 0.25,
           "Safety": 0.6
         }
@@ -533,28 +543,30 @@
     },
     "loc.z2_forest_5": {
       "ID": "loc.z2_forest_5",
-      "Name": "Magical Forest 5 (TBD)",
+      "Name": "Duskwood Thicket",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "The whimsical glow of the southern woods falters here. Thorny briars twist upward toward a dim sky, and erratic violet sparks dart between the trunks as corrupted sprites hiss from the shadows.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.blighted_sprite"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_8",
-          "Name": "TBD",
+          "Name": "Blighted Ravine",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "south": {
           "DestinationID": "loc.z2_forest_3",
-          "Name": "TBD",
+          "Name": "Glade Footpath",
           "Activity": 0.25,
           "Safety": 0.55
         },
         "west": {
           "DestinationID": "loc.z2_forest_2",
-          "Name": "TBD",
+          "Name": "Clearing Trail",
           "Activity": 0.25,
           "Safety": 0.55
         }
@@ -562,28 +574,30 @@
     },
     "loc.z2_forest_6": {
       "ID": "loc.z2_forest_6",
-      "Name": "Magical Forest 6 (TBD)",
+      "Name": "Rootbound Arch",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "Colossal living roots weave together into a towering archway facing west, humming with quiet, watchful magic. Those who have never harmed the forest's gentle beasts feel the branches part in welcome.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.glowstag"
+      ],
       "ItemIDs": [],
       "Exits": {
         "east": {
           "DestinationID": "loc.z2_forest_2",
-          "Name": "TBD",
+          "Name": "Starleaf Path",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "south": {
           "DestinationID": "loc.z2_forest_4",
-          "Name": "TBD",
+          "Name": "Moonpool Trail",
           "Activity": 0.25,
           "Safety": 0.6
         },
         "west": {
           "DestinationID": "loc.z2_ent_village",
-          "Name": "TBD",
+          "Name": "Living Bough Gate",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -591,16 +605,19 @@
     },
     "loc.z2_ent_village": {
       "ID": "loc.z2_ent_village",
-      "Name": "Hidden Ent Village (TBD)",
+      "Name": "Hidden Ent Village",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "A tranquil sanctuary woven seamlessly into colossal ancient oaks, bathed in warm golden mist and gentle wind-chimes. Towering ent-folk tend luminous gardens safely shielded from the northern blight.",
       "SafeZone": true,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.ent_elder",
+        "npc.ent_merchant"
+      ],
       "ItemIDs": [],
       "Exits": {
         "east": {
           "DestinationID": "loc.z2_forest_6",
-          "Name": "TBD",
+          "Name": "Forest Archway",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -608,28 +625,31 @@
     },
     "loc.z2_forest_7": {
       "ID": "loc.z2_forest_7",
-      "Name": "Corrupted Forest 1 (TBD)",
+      "Name": "Blighted Canopy",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "Once-lush trees stand petrified and split with glowing violet veins. Ash drifts down like dark snow while corrupted sprites and warped treants lumber through the dead undergrowth.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.blighted_sprite",
+        "npc.twisted_treant"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z2_forest_9",
-          "Name": "TBD",
+          "Name": "Ashen Timberline",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "east": {
           "DestinationID": "loc.z2_forest_8",
-          "Name": "TBD",
+          "Name": "Charred Hollow",
           "Activity": 0.4,
           "Safety": 0.3
         },
         "south": {
           "DestinationID": "loc.z2_forest_2",
-          "Name": "TBD",
+          "Name": "Southern Clearing Path",
           "Activity": 0.35,
           "Safety": 0.35
         }
@@ -637,22 +657,25 @@
     },
     "loc.z2_forest_8": {
       "ID": "loc.z2_forest_8",
-      "Name": "Corrupted Forest 2 (TBD)",
+      "Name": "Rotroot Hollow",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "A sunken basin choked with blackened roots and hissing violet mist. Twisted treants drag their splintered limbs across the mud as corrupted sprites wheel overhead.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.blighted_sprite",
+        "npc.twisted_treant"
+      ],
       "ItemIDs": [],
       "Exits": {
         "south": {
           "DestinationID": "loc.z2_forest_5",
-          "Name": "TBD",
+          "Name": "Duskwood Rise",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "west": {
           "DestinationID": "loc.z2_forest_7",
-          "Name": "TBD",
+          "Name": "Blighted Trail",
           "Activity": 0.4,
           "Safety": 0.3
         }
@@ -660,22 +683,24 @@
     },
     "loc.z2_forest_9": {
       "ID": "loc.z2_forest_9",
-      "Name": "Corrupted Forest Border (TBD)",
+      "Name": "Corrupted Forest Border",
       "Area": "zone_2",
-      "Description": "TBD",
+      "Description": "The final line of dead, ash-crusted trees before the earth cracks open into the obsidian wasteland to the north. A freezing violet wind pours out of the Ashen Rift, carrying a faint, metallic groan from far ahead.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.twisted_treant"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z4_dark_1",
-          "Name": "TBD",
+          "Name": "Rift Crossing",
           "Activity": 0.45,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z2_forest_7",
-          "Name": "TBD",
+          "Name": "Blighted Canopy Path",
           "Activity": 0.4,
           "Safety": 0.25
         }
@@ -683,34 +708,36 @@
     },
     "loc.z3_ruins_1": {
       "ID": "loc.z3_ruins_1",
-      "Name": "Ancient Ruins 1 (TBD)",
+      "Name": "Shattered Concourse",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A grand marble plaza cracked by centuries of root and weather. Toppled statues depict robed scholars raising an obelisk identical to the Main City's summoning monument—now watched over by a creaking bronze sentinel.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.rusted_sentinel"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_2",
-          "Name": "TBD",
+          "Name": "Conservatory Steps",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z3_ruins_3",
-          "Name": "TBD",
+          "Name": "Sunken Avenue",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "south": {
           "DestinationID": "loc.z3_ruins_4",
-          "Name": "TBD",
+          "Name": "Armory Passage",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "west": {
           "DestinationID": "loc.z1_east_outskirts_2",
-          "Name": "TBD",
+          "Name": "Outer Breach",
           "Activity": 0.3,
           "Safety": 0.45
         }
@@ -718,22 +745,24 @@
     },
     "loc.z3_ruins_2": {
       "ID": "loc.z3_ruins_2",
-      "Name": "Ancient Ruins 2 (TBD)",
+      "Name": "Overgrown Conservatory",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A domed glasshouse whose shattered ribs still cradle clusters of strange pale-blue vines. Plump, buoyant Sky Berries hang within reach above the cracked stone planters.",
       "SafeZone": false,
       "NPCIDs": [],
-      "ItemIDs": [],
+      "ItemIDs": [
+        "item.sky_berry"
+      ],
       "Exits": {
         "east": {
           "DestinationID": "loc.z3_ruins_5",
-          "Name": "TBD",
+          "Name": "Windward Stairway",
           "Activity": 0.35,
           "Safety": 0.3
         },
         "south": {
           "DestinationID": "loc.z3_ruins_1",
-          "Name": "TBD",
+          "Name": "Concourse Walkway",
           "Activity": 0.35,
           "Safety": 0.35
         }
@@ -741,34 +770,36 @@
     },
     "loc.z3_ruins_3": {
       "ID": "loc.z3_ruins_3",
-      "Name": "Ancient Ruins 3 (TBD)",
+      "Name": "Hall of Broken Gears",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A cavernous colonnade littered with brass flywheels and half-assembled automaton frames. Scorch marks radiate across the ceiling—evidence of a desperate last stand against something that tore through the city.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.rusted_sentinel"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_5",
-          "Name": "TBD",
+          "Name": "Sky Perch Ascent",
           "Activity": 0.35,
           "Safety": 0.3
         },
         "east": {
           "DestinationID": "loc.z3_ruins_7",
-          "Name": "TBD",
+          "Name": "Inner Sanctum Bridge",
           "Activity": 0.4,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z3_ruins_6",
-          "Name": "TBD",
+          "Name": "Archive Cloister",
           "Activity": 0.35,
           "Safety": 0.3
         },
         "west": {
           "DestinationID": "loc.z3_ruins_1",
-          "Name": "TBD",
+          "Name": "Concourse Arch",
           "Activity": 0.35,
           "Safety": 0.35
         }
@@ -776,22 +807,26 @@
     },
     "loc.z3_ruins_4": {
       "ID": "loc.z3_ruins_4",
-      "Name": "Ancient Ruins 4 (TBD)",
+      "Name": "Collapsed Armory",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "Rows of ancient bronze weapon racks lie crushed beneath fallen masonry, guarded by a hovering marble prism. In an intact alcove gleams a slender alloy sword humming with resonant energy.",
       "SafeZone": false,
-      "NPCIDs": [],
-      "ItemIDs": [],
+      "NPCIDs": [
+        "npc.arcane_construct"
+      ],
+      "ItemIDs": [
+        "item.humming_blade"
+      ],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_1",
-          "Name": "TBD",
+          "Name": "Concourse Archway",
           "Activity": 0.35,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z3_ruins_6",
-          "Name": "TBD",
+          "Name": "Cloister Corridor",
           "Activity": 0.35,
           "Safety": 0.3
         }
@@ -799,34 +834,36 @@
     },
     "loc.z3_ruins_5": {
       "ID": "loc.z3_ruins_5",
-      "Name": "Ancient Ruins 5 - Sky Perch (TBD)",
+      "Name": "Sky Perch",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A windswept marble balcony jutting out above a sheer canyon. High above the drifting clouds floats a silent, lifeless island of ancient stone—reachable only on the wings of the watchful Sky Griffin perched here.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.sky_griffin"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_floating_island_1",
-          "Name": "TBD",
+          "Name": "Griffin Flight",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "east": {
           "DestinationID": "loc.z3_ruins_8",
-          "Name": "TBD",
+          "Name": "High Gallery Walk",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "south": {
           "DestinationID": "loc.z3_ruins_3",
-          "Name": "TBD",
+          "Name": "Gear Hall Steps",
           "Activity": 0.35,
           "Safety": 0.3
         },
         "west": {
           "DestinationID": "loc.z3_ruins_2",
-          "Name": "TBD",
+          "Name": "Conservatory Terrace",
           "Activity": 0.35,
           "Safety": 0.3
         }
@@ -834,28 +871,30 @@
     },
     "loc.z3_ruins_6": {
       "ID": "loc.z3_ruins_6",
-      "Name": "Ancient Ruins 6 (TBD)",
+      "Name": "Sunken Archives",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "Flooded marble vaults lined with bronze scroll cylinders. Legible plaques describe an ambitious project to tap power from other worlds—and frantic final entries begging the automatons to seal the rift.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.rusted_sentinel"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_3",
-          "Name": "TBD",
+          "Name": "Gear Hall Arch",
           "Activity": 0.35,
           "Safety": 0.3
         },
         "east": {
           "DestinationID": "loc.z3_ruins_9",
-          "Name": "TBD",
+          "Name": "Foundry Tunnel",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_4",
-          "Name": "TBD",
+          "Name": "Armory Hallway",
           "Activity": 0.35,
           "Safety": 0.3
         }
@@ -863,34 +902,36 @@
     },
     "loc.z3_ruins_7": {
       "ID": "loc.z3_ruins_7",
-      "Name": "Ancient Ruins 7 (TBD)",
+      "Name": "Sanctum Crossroads",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "An octagonal chamber of inlaid gold conduits pulsing with residual power. To the east loom colossal bronze doors etched with the warning 'WARDEN CHAMBER — DO NOT BREACH'.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.arcane_construct"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_8",
-          "Name": "TBD",
+          "Name": "Northern Gallery",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "east": {
           "DestinationID": "loc.z3_ruins_10",
-          "Name": "TBD",
+          "Name": "Warden Chamber Doors",
           "Activity": 0.4,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z3_ruins_9",
-          "Name": "TBD",
+          "Name": "Southern Foundry Gate",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_3",
-          "Name": "TBD",
+          "Name": "Gear Hall Bridge",
           "Activity": 0.4,
           "Safety": 0.25
         }
@@ -898,22 +939,24 @@
     },
     "loc.z3_ruins_8": {
       "ID": "loc.z3_ruins_8",
-      "Name": "Ancient Ruins 8 (TBD)",
+      "Name": "Astral Observatory",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A cracked circular dome housing a frozen brass orrery. Several planetary spheres have been melted clean through as though pierced by a beam from outside the sky.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.rusted_sentinel"
+      ],
       "ItemIDs": [],
       "Exits": {
         "south": {
           "DestinationID": "loc.z3_ruins_7",
-          "Name": "TBD",
+          "Name": "Sanctum Stair",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_5",
-          "Name": "TBD",
+          "Name": "Sky Perch Gallery",
           "Activity": 0.4,
           "Safety": 0.25
         }
@@ -921,22 +964,24 @@
     },
     "loc.z3_ruins_9": {
       "ID": "loc.z3_ruins_9",
-      "Name": "Ancient Ruins 9 (TBD)",
+      "Name": "Core Foundry",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A silent subterranean forge where the Ancient City once cast golden containment cores for its great wardens. Cracked crucibles glow faintly beneath hovering arcane sentries.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.arcane_construct"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_ruins_7",
-          "Name": "TBD",
+          "Name": "Sanctum Ramp",
           "Activity": 0.4,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_6",
-          "Name": "TBD",
+          "Name": "Archive Passage",
           "Activity": 0.4,
           "Safety": 0.25
         }
@@ -944,16 +989,18 @@
     },
     "loc.z3_ruins_10": {
       "ID": "loc.z3_ruins_10",
-      "Name": "Ancient Ruins 10 - Automaton Boss (TBD)",
+      "Name": "Vault of the Ancient Warden",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A vast, sunlit rotunda pierced by a collapsed dome. At its center rises the towering Ancient Automaton, its golden core flaring to life as it lifts a massive halberd to test all who enter.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.ancient_automaton"
+      ],
       "ItemIDs": [],
       "Exits": {
         "west": {
           "DestinationID": "loc.z3_ruins_7",
-          "Name": "TBD",
+          "Name": "Bronze Vault Doors",
           "Activity": 0.4,
           "Safety": 0.2
         }
@@ -961,22 +1008,24 @@
     },
     "loc.z3_floating_island_1": {
       "ID": "loc.z3_floating_island_1",
-      "Name": "Floating Island 1 (Hidden - TBD)",
+      "Name": "Silent Floating Island",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A lifeless plateau of pale stone suspended high above the clouds. No grass grows and no wind blows; before a seamless blank monolith to the north rests a weathered stone tablet.",
       "SafeZone": true,
       "NPCIDs": [],
-      "ItemIDs": [],
+      "ItemIDs": [
+        "item.stone_tablet"
+      ],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_floating_island_2",
-          "Name": "TBD",
+          "Name": "Hidden Monolith Seam",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "south": {
           "DestinationID": "loc.z3_ruins_5",
-          "Name": "TBD",
+          "Name": "Return Flight to Sky Perch",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -984,22 +1033,22 @@
     },
     "loc.z3_floating_island_2": {
       "ID": "loc.z3_floating_island_2",
-      "Name": "Floating Island 2 - Secret Passage (Hidden - TBD)",
+      "Name": "Whisperless Passage",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A narrow corridor carved straight through the heart of the floating stone, revealed only to those who answered the tablet's riddle with silence. Faint murals along the walls depict an entity from beyond the stars seizing a great golden automaton.",
       "SafeZone": true,
       "NPCIDs": [],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z3_floating_island_3",
-          "Name": "TBD",
+          "Name": "Inner Vault Arch",
           "Activity": 0.0,
           "Safety": 1.0
         },
         "south": {
           "DestinationID": "loc.z3_floating_island_1",
-          "Name": "TBD",
+          "Name": "Monolith Exit",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -1007,16 +1056,18 @@
     },
     "loc.z3_floating_island_3": {
       "ID": "loc.z3_floating_island_3",
-      "Name": "Floating Island 3 - Inner Chamber (Hidden - TBD)",
+      "Name": "Sanctum of the Last Warning",
       "Area": "zone_3",
-      "Description": "TBD",
+      "Description": "A dust-choked chamber scattered with rusted astrolabes, snapped staves, and shattered gears—no legendary treasure, only the last desperate testimony of the Ancient City. Upon a cracked pedestal lies the Shattered Containment Seal.",
       "SafeZone": true,
       "NPCIDs": [],
-      "ItemIDs": [],
+      "ItemIDs": [
+        "item.shattered_seal"
+      ],
       "Exits": {
         "south": {
           "DestinationID": "loc.z3_floating_island_2",
-          "Name": "TBD",
+          "Name": "Passage Return",
           "Activity": 0.0,
           "Safety": 1.0
         }
@@ -1024,34 +1075,36 @@
     },
     "loc.z4_dark_1": {
       "ID": "loc.z4_dark_1",
-      "Name": "Dark Area 1 (TBD)",
+      "Name": "Ashen Threshold",
       "Area": "zone_4",
-      "Description": "TBD",
+      "Description": "The ground fractures into jagged obsidian sheets beneath a bruising violet sky. Twisted ancient pylons lean at unnatural angles, leaking the corruption that poisons the woods to the south.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.void_hound"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z4_dark_4",
-          "Name": "TBD",
+          "Name": "Obsidian Causeway",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "east": {
           "DestinationID": "loc.z4_dark_3",
-          "Name": "TBD",
+          "Name": "Shattered Pylon Ridge",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "south": {
           "DestinationID": "loc.z2_forest_9",
-          "Name": "TBD",
+          "Name": "Forest Border Trail",
           "Activity": 0.45,
           "Safety": 0.2
         },
         "west": {
           "DestinationID": "loc.z4_dark_2",
-          "Name": "TBD",
+          "Name": "Cinder Chasm Path",
           "Activity": 0.5,
           "Safety": 0.1
         }
@@ -1059,22 +1112,25 @@
     },
     "loc.z4_dark_2": {
       "ID": "loc.z4_dark_2",
-      "Name": "Dark Area 2 (TBD)",
+      "Name": "Cinder Scar",
       "Area": "zone_4",
-      "Description": "TBD",
+      "Description": "A smoking trench of vitrified glass where reality itself seems frayed at the edges. Void Hounds and Rift Stalkers prowl between half-buried bronze ribs torn from ancient automatons.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.void_hound",
+        "npc.rift_stalker"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z4_dark_4",
-          "Name": "TBD",
+          "Name": "Dread Spire Approach",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "east": {
           "DestinationID": "loc.z4_dark_1",
-          "Name": "TBD",
+          "Name": "Threshold Flats",
           "Activity": 0.5,
           "Safety": 0.1
         }
@@ -1082,22 +1138,25 @@
     },
     "loc.z4_dark_3": {
       "ID": "loc.z4_dark_3",
-      "Name": "Dark Area 3 (TBD)",
+      "Name": "Pylon Wastes",
       "Area": "zone_4",
-      "Description": "TBD",
+      "Description": "A field of cracked containment obelisks humming with discordant violet static. Each pylon mirrors the spiral carvings of the City Square monument—warped into a beacon of hunger.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.void_hound",
+        "npc.rift_stalker"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z4_dark_4",
-          "Name": "TBD",
+          "Name": "Throne Approach",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "west": {
           "DestinationID": "loc.z4_dark_1",
-          "Name": "TBD",
+          "Name": "Ashen Flats",
           "Activity": 0.5,
           "Safety": 0.1
         }
@@ -1105,34 +1164,36 @@
     },
     "loc.z4_dark_4": {
       "ID": "loc.z4_dark_4",
-      "Name": "Dark Area 4 (TBD)",
+      "Name": "Gate of the Hollow Throne",
       "Area": "zone_4",
-      "Description": "TBD",
+      "Description": "A monumental basalt archway split down the middle by a floating seam of starless void. Beyond it waits the source of the realm's corruption, guarded by flickering Rift Stalkers.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.rift_stalker"
+      ],
       "ItemIDs": [],
       "Exits": {
         "north": {
           "DestinationID": "loc.z4_boss_room",
-          "Name": "TBD",
+          "Name": "Hollow Throne Threshold",
           "Activity": 0.5,
           "Safety": 0.05
         },
         "east": {
           "DestinationID": "loc.z4_dark_3",
-          "Name": "TBD",
+          "Name": "Pylon Ridge",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "south": {
           "DestinationID": "loc.z4_dark_1",
-          "Name": "TBD",
+          "Name": "Obsidian Causeway",
           "Activity": 0.5,
           "Safety": 0.1
         },
         "west": {
           "DestinationID": "loc.z4_dark_2",
-          "Name": "TBD",
+          "Name": "Cinder Scar Trail",
           "Activity": 0.5,
           "Safety": 0.1
         }
@@ -1140,16 +1201,18 @@
     },
     "loc.z4_boss_room": {
       "ID": "loc.z4_boss_room",
-      "Name": "Dark Area 5 - Final Boss (TBD)",
+      "Name": "The Hollow Throne",
       "Area": "zone_4",
-      "Description": "TBD",
+      "Description": "A vast circular crater of blackened obsidian beneath a swirling tear in the heavens. At its center towers the Corrupted Automaton—its ancient golden frame drowned in violet tendrils—while a suffocating presence from another world watches from behind its cracked mask.",
       "SafeZone": false,
-      "NPCIDs": [],
+      "NPCIDs": [
+        "npc.corrupted_automaton"
+      ],
       "ItemIDs": [],
       "Exits": {
         "south": {
           "DestinationID": "loc.z4_dark_4",
-          "Name": "TBD",
+          "Name": "Gate of the Hollow Throne",
           "Activity": 0.5,
           "Safety": 0.05
         }

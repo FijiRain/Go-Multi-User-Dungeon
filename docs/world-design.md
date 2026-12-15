@@ -15,12 +15,10 @@
   - Like the players, the entity comes from another world (a different one than the players').
   - Its goal was to acquire the power left behind by the Ancient City.
 - **Normal vs. True Ending:**
-  - *Normal path:* Players confront and defeat the corrupted automaton in Zone 4.
-  - *True ending path:* On the Floating Island (in Zone 3), a pickupable stone tablet hints at a `CHAT ROOM` keyword puzzle (example: a soldier/king/philosopher/wanderer story hinting at sending `CHAT ROOM` with no message or `CHAT ROOM nothing`). Solving it opens a secret passage containing old, broken items and cryptic information revealing how to uncover the otherworldly entity, unlocking the "true" final boss fight against it.
+  - *Normal path:* Players confront and defeat the Corrupted Automaton in Zone 4 (`loc.z4_boss_room`).
+  - *True ending path:* On the Floating Island (in Zone 3), a pickupable `Stone Tablet` hints at a `CHAT ROOM` keyword puzzle (saying `"nothing"`). Solving it opens the Secret Passage and Inner Chamber containing the `Shattered Seal`, which reveals the banishing phrase (`"unveil the hollow"`). Speaking that phrase via `CHAT ROOM` in the Zone 4 boss room shatters the veil and exposes **The Unbound** (the otherworldly entity), triggering the true final boss fight (which drops `Excalibur`).
 - **Storytelling / Clues:** Hints connecting the world's mysteries (such as the link between Zone 3's automatons and Zone 4's boss) are surfaced through **`LOOK` descriptions** of monsters and locations.
-- **Open threads:**
-  - Why did the Ancient City fall?
-  - What does the clue inside the Floating Island's secret passage instruct players to do to expose the entity?
+- **Why the Ancient City Fell:** Out of hubris, the Ancient City built the summoning monument to draw power from other worlds, accidentally pulled **The Unbound** into the realm, and fell trying to contain it with their automatons. The Main City later salvaged that same monument and unknowingly continues using it to summon outsiders (the players).
 
 ## Regions & Map Layout
 - **Structure:** Open landscape that players can explore freely, with Zone 1 (Starting Area) as the hub.
@@ -51,23 +49,24 @@
      - `NB2` — **Goblin Camp**: Respawning `Goblin` NPC.
    - **Eastern Outskirts (3 rooms):**
      - `E1` — **Abandoned Road**: Empty road east toward the ruins.
-     - `EB1` — **Old Shack**: `Old Man` NPC warning players away from the Ancient Ruins (possibly hinting at the Floating Island).
-     - `E2` — **Ruined Wall**: Houses a hostile enemy *(type TBD)*.
+     - `EB1` — **Old Shack**: `Hermit Silas` NPC warning players away from the Ancient Ruins and hinting at the Sky Griffin & Floating Island.
+     - `E2` — **Ruined Wall**: Houses a hostile `Ruin Scavenger`.
    - Roads near the city are safe; ambush chances increase farther from the city. Some areas may contain monster dens for fighting enemies.
 2. **Zone 2 - Magical Forest** *(North of Zone 1)*
    - Magical forest biome full of whimsy, magical plants, animals, and landscapes.
-   - Contains non-aggressive forest mobs. Hunting these animals could be tied to a separate quest (offering money or a powerful item), creating a tradeoff with the Hidden Village.
-   - **Corruption:** Gradually corrupted toward the north as it borders Zone 4, with a large portion of the forest rooms housing evil monsters from the corruption.
-   - **Hidden Village:** Inhabited by reclusive humanoid ent-like creatures *(details TBD)*. Enterable like a normal room, *unless* the player has ever killed one of the forest's non-aggressive mobs, in which case they are not allowed in.
-     - *Payoff:* Grants access to a safe area, a unique quest, and a merchant selling unique items.
+   - Contains non-aggressive `Glowstag` mobs (`neutral`). Hunting them for `Trapper Corvus`'s quest (`quest.forest_hunting`) rewards `Wolf Fang` (+15 Atk) + gold, locking out the Hidden Ent Village.
+   - Contains the Special bow `Kestrel` hidden in the Whispering Glade (`loc.z2_forest_3`).
+   - **Corruption:** Gradually corrupted toward the north as it borders Zone 4, housing `Blighted Sprite`s and `Twisted Treant`s.
+   - **Hidden Ent Village (`loc.z2_ent_village`):** Inhabited by reclusive ent-like creatures (`Elder Rootweaver` and `Sapling Peddler Moss`). Enterable like a normal room *unless* the player has ever killed a `Glowstag`.
+     - *Payoff:* Safe zone, unique quest (`quest.ent_village` — defeat 3 `Twisted Treant`s for `Hero's Clothes` + gold), and a merchant selling `Starlight Branch` and `Lion Heart`.
 3. **Zone 3 - Ruins of an Ancient City** *(East of Zone 1 - separate branch)*
-   - Ancient city ruins overrun by common enemies *(type TBD)*, with occasional ancient automatons.
-   - **Area Boss (Ancient Automaton):** Defeating it rewards an item that helps in the final battle (part of the main quest, though nothing technically stops players from fighting the final boss without it).
-   - **The Floating Island:** A room within Zone 3, only accessible under certain conditions (a magical beast flies players there; potentially multiple ways to reach it). Lifeless and without secret legendary loot; contains a pickupable stone tablet hinting at a `CHAT ROOM` puzzle (e.g., saying nothing / `"nothing"`) that opens a secret passage holding old, broken items and cryptic information revealing how to uncover the otherworldly entity for the true ending.
-4. **Zone 4 - Dark Area (Final Boss)** *(North of Zone 2)*
-   - A darker area where the final boss lies *(biome/details TBD)*.
+   - Ancient city ruins overrun by `Ruin Scavenger`s, `Rusted Sentinel`s, and `Arcane Construct`s. Contains the Special sword `Hummingblade` in the Collapsed Armory (`loc.z3_ruins_4`).
+   - **Area Boss (`Ancient Automaton`):** Defeating it drops the `Ancient Core` trinket (+10 Atk, +10 Def, +25 MaxHP), aiding in the final battle.
+   - **The Floating Island:** Reached from Sky Perch (`loc.z3_ruins_5`) via the `Sky Griffin` (befriended with a `Sky Berry` offering). Lifeless and without legendary loot; contains the pickupable `Stone Tablet` hinting at the `CHAT ROOM` `"nothing"` puzzle that opens the Secret Passage and Inner Chamber holding the `Shattered Seal` (revealing the `"unveil the hollow"` banishing phrase for Zone 4).
+4. **Zone 4 - The Ashen Rift (Final Boss)** *(North of Zone 2)*
+   - A blighted obsidian wasteland choked with violet-black miasma and twisted ancient pylons, guarded by `Void Hound`s and `Rift Stalker`s.
    - Source of the gradual corruption spreading into Zone 2.
-   - *(Optional / low-priority mechanic idea)*: Monsters from the corruption could eventually overrun the Main City if players don't kill them.
+   - **Final Bosses (`loc.z4_boss_room`):** `Corrupted Automaton` (normal ending) and **The Unbound** (true ending boss exposed via `CHAT ROOM`, drops Mythical `Excalibur`).
 
 ## Gameplay Systems (World-Relevant)
 - **Data Format:** Static world split across 4 JSON files in `data/`, using keys that match the Go structs in [world.go](../internal/world/world.go):
@@ -114,19 +113,20 @@
     - `trinket`: can modify any stat; only one can be equipped at a time
   - All items have a `Value` (in gold) and an `Obtainable` boolean flag.
   - **Weapons (10 total):** Only **swords**, **bows**, and **staves** exist.
-    - `Common`: Iron Shortsword, Maple Shortbow, Oak Staff (~9 Atk, 50g)
-    - `Premium`: Tempered Steel Sword, Recurve Hunting Bow, Runed Willow Staff (~17 Atk, 175g)
-    - `Special`: *(Sword TBD)*, *(Bow TBD)*, Starlight Branch (~27–30 Atk, 450g)
-    - `Mythical`: Excalibur *(placeholder name; 50 Atk, 1000g)*
+    - `Common`: Iron Shortsword, Maple Shortbow, Oak Staff (10 Atk, 50g — Zone 1 Market)
+    - `Premium`: Tempered Steel Sword, Recurve Hunting Bow, Runed Willow Staff (20 Atk, 175g — Zone 1 Market)
+    - `Special`: Hummingblade (Zone 3 Ruins), Kestrel (Zone 2 Forest), Starlight Branch (Ent Village Merchant) (30 Atk, 450g)
+    - `Mythical`: Excalibur (50 Atk, 1000g — True Final Boss drop)
   - **Armor (4 total, no Mythical armor):** Class-agnostic outfits.
     - *(Starting)*: Odd Attire (2 Def, 10g)
-    - `Common`: Traveler's Tunic (4 Def, 50g)
-    - `Premium`: Wayfarer's Garb (9 Def, 175g)
-    - `Special`: Hero's Clothes (20 Def, 500g)
-  - **Trinkets (3 total, all `Special`):**
-    - Wolf Fang (+15 Attack, 500g)
-    - Poor Man's Shield (+20 Defense, 500g)
-    - Lion Heart (+50 MaxHP, 500g)
+    - `Common`: Traveler's Tunic (4 Def, 50g — Zone 1 Market)
+    - `Premium`: Wayfarer's Garb (9 Def, 175g — Zone 1 Market)
+    - `Special`: Hero's Clothes (20 Def, 500g — Ent Village quest reward)
+  - **Trinkets (4 total, all `Special`):**
+    - Wolf Fang (+15 Attack, 500g — Forest Hunting quest reward)
+    - Poor Man's Shield (+20 Defense, 500g — Zone 1 Cave Troll quest reward)
+    - Lion Heart (+50 MaxHP, 500g — Ent Village Merchant)
+    - Ancient Core (+10 Attack, +10 Defense, +25 MaxHP, 600g — Zone 3 Ancient Automaton boss drop)
   - **Consumables (3 potions, all `Common`):** *(Potion brewers are clearly swindlers — bigger bottles cost more gold per HP!)*
     - Minor Healing Potion (+25 HP, 50g)
     - Healing Potion (+50 HP, 125g)

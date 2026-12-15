@@ -1,8 +1,8 @@
 {
   "quest.main_1_magical_forest": {
     "ID": "quest.main_1_magical_forest",
-    "Name": "Into the Magical Forest (TBD)",
-    "Description": "Investigate the Magical Forest to the north of the Main City.",
+    "Name": "Into the Magical Forest",
+    "Description": "Investigate the spreading corruption in the Magical Forest north of the Main City and reach the Corrupted Forest Border.",
     "Type": "explore",
     "GiverNPCID": "npc.guild_receptionist",
     "Repeatable": false,
@@ -12,102 +12,106 @@
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0,
+    "RewardCurrency": 100,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "Our scouts report that the Magical Forest to the north is withering from a creeping blight. Travel past the Village and Prairie all the way to the Corrupted Forest Border and confirm how far it has spread.",
+      "Ongoing": "Have you reached the northern border of the Magical Forest yet? Be careful—the deeper woods grow hostile.",
+      "Submit": "So the blight pours directly out of the northern wasteland... Thank you for confirming it. Here is your scout's stipend.",
+      "Complete": "Your report on the northern forest border has already been filed with the city council."
     }
   },
   "quest.main_2_ancient_automaton": {
     "ID": "quest.main_2_ancient_automaton",
-    "Name": "The Ancient Automaton (TBD)",
-    "Description": "Travel east to the Ancient City Ruins and defeat the Ancient Automaton to claim an item that will aid in the final battle.",
+    "Name": "The Ancient Automaton",
+    "Description": "Travel east to the Ancient City Ruins and defeat the Ancient Automaton to claim its Ancient Core for the final battle.",
     "Type": "defeat",
     "GiverNPCID": "npc.guild_receptionist",
     "Repeatable": false,
-    "PrerequisiteIDs": ["quest.main_1_magical_forest"],
+    "PrerequisiteIDs": [
+      "quest.main_1_magical_forest"
+    ],
     "Target": {
-      "ID": "npc.ancient_automaton_tbd",
+      "ID": "npc.ancient_automaton",
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0,
+    "RewardCurrency": 250,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "Before you march into the northern wasteland, our archives mention a towering Ancient Automaton in the eastern ruins. Its intact power core can shield you against the corruption. Defeat it and claim its power.",
+      "Ongoing": "The Ancient Automaton waits in the heart of the eastern ruins. Make sure you're well-equipped before facing it.",
+      "Submit": "You actually bested the Ancient Automaton! Keep its Ancient Core close—you'll need every advantage it gives in the Ashen Rift.",
+      "Complete": "With the Ancient Automaton's core in your possession, you're as ready as any hero has ever been."
     }
   },
   "quest.main_3_final_boss": {
     "ID": "quest.main_3_final_boss",
-    "Name": "The Source of Corruption (TBD)",
-    "Description": "Venture into the Dark Area north of the Magical Forest and defeat the corrupted automaton.",
+    "Name": "The Source of Corruption",
+    "Description": "Venture into the Ashen Rift north of the Magical Forest and defeat the Corrupted Automaton.",
     "Type": "defeat",
     "GiverNPCID": "npc.guild_receptionist",
     "Repeatable": false,
-    "PrerequisiteIDs": ["quest.main_2_ancient_automaton"],
+    "PrerequisiteIDs": [
+      "quest.main_2_ancient_automaton"
+    ],
     "Target": {
-      "ID": "npc.final_boss_tbd",
+      "ID": "npc.corrupted_automaton",
       "Count": 1
     },
     "RewardItemIDs": [],
-    "RewardCurrency": 0,
+    "RewardCurrency": 500,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "This is it, outsider. Venture north beyond the Corrupted Forest Border into the Ashen Rift and destroy the Corrupted Automaton at its heart.",
+      "Ongoing": "The Corrupted Automaton still reigns over the Ashen Rift. Stock up on potions and rally allies if you can.",
+      "Submit": "You did it! The miasma is already thinning over the northern horizon! The entire city owes you a debt it can never repay—though five hundred gold is a decent start.",
+      "Complete": "Songs of your victory in the Ashen Rift are already echoing through the Tavern!"
     }
   },
   "quest.goblin_ears": {
     "ID": "quest.goblin_ears",
-    "Name": "Goblin Ears (TBD)",
-    "Description": "Collect goblin ears from the Goblin Camp in the northern outskirts and bring them to the Goblin Hater in the Guild Hall.",
+    "Name": "Goblin Menace",
+    "Description": "Collect 3 Goblin Ears from the Goblin Camp in the northern outskirts and bring them to Barnaby in the Guild Hall.",
     "Type": "fetch",
     "GiverNPCID": "npc.goblin_hater",
     "Repeatable": true,
     "PrerequisiteIDs": [],
     "Target": {
-      "ID": "item.goblin_ear_tbd",
+      "ID": "item.goblin_ear",
       "Count": 3
     },
     "RewardItemIDs": [],
     "RewardCurrency": 50,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "Those little green pests west of the Prairie ruined my prize turnip patch! Bring me three Goblin Ears and I'll hand over fifty gold—come back as many times as you like!",
+      "Ongoing": "Not enough ears yet! Get back out to the Goblin Camp and give 'em what-for!",
+      "Submit": "Hah! Three prime Goblin Ears! Here's your fifty gold—go get me three more whenever they crawl back!",
+      "Complete": "Always room in my jar for more Goblin Ears!"
     }
   },
   "quest.barkeep_shady_merchant": {
     "ID": "quest.barkeep_shady_merchant",
-    "Name": "Barkeep's Request (TBD)",
-    "Description": "Recover the item carried by the Shady Merchant in the Alleys and return it to the Barkeep.",
+    "Name": "Barkeep's Missing Ledger",
+    "Description": "Recover Barkeep Bram's Stolen Tavern Ledger from \"Honest\" Vex in the Alleys and return it to the Tavern.",
     "Type": "fetch",
     "GiverNPCID": "npc.barkeep",
     "Repeatable": false,
     "PrerequisiteIDs": [],
     "Target": {
-      "ID": "item.barkeep_quest_item_tbd",
+      "ID": "item.stolen_ledger",
       "Count": 1
     },
     "RewardItemIDs": [],
     "RewardCurrency": 75,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "That crooked peddler Vex in the Alleys swiped my tavern ledger—every regular's tab is in there! He won't hand it over nicely, so rough him up if you have to and bring it back to me.",
+      "Ongoing": "Still no sign of my ledger? Check the Alleys south of the Market—Vex is always lurking there.",
+      "Submit": "My ledger! Every single tab intact—even Old Barnacle's! Here's seventy-five gold for your trouble, friend.",
+      "Complete": "Thanks again for getting my ledger back. First mug's always on the house—figuratively speaking."
     }
   },
   "quest.hunt_cave_troll": {
     "ID": "quest.hunt_cave_troll",
-    "Name": "Cave Troll Hunt (TBD)",
-    "Description": "Defeat the Cave Troll in the cave east of the Village.",
+    "Name": "Cave Troll Hunt",
+    "Description": "Defeat the Cave Troll in the cave east of the Village and report back to Farmer Ned.",
     "Type": "defeat",
     "GiverNPCID": "npc.troll_quest_villager",
     "Repeatable": false,
@@ -116,55 +120,61 @@
       "ID": "npc.troll",
       "Count": 1
     },
-    "RewardItemIDs": [],
+    "RewardItemIDs": [
+      "item.poor_mans_shield"
+    ],
     "RewardCurrency": 100,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "A hulking Cave Troll moved into the cavern east of our village and keeps smashing our fences! Put it down and I'll reward you with a hundred gold and my grandfather's trusty Poor Man's Shield.",
+      "Ongoing": "Still hear that beast roaring from the eastern cave. Watch out for its club!",
+      "Submit": "You felled the troll! The village can finally sleep in peace. Take this gold and my granddad's shield—it's uglier than a mud fence, but nothing gets past it!",
+      "Complete": "Our sheep are grazing happily again thanks to you!"
     }
   },
   "quest.forest_hunting": {
     "ID": "quest.forest_hunting",
-    "Name": "Forest Hunt (TBD)",
-    "Description": "Hunt non-aggressive animals in the Magical Forest. Doing so will lock out access to the Hidden Ent Village.",
+    "Name": "Luminous Prey",
+    "Description": "Hunt 3 Glowstags in the Magical Forest for Trapper Corvus. Warning: spilling their blood will bar you from the Hidden Ent Village.",
     "Type": "defeat",
-    "GiverNPCID": "npc.forest_hunter_tbd",
+    "GiverNPCID": "npc.forest_hunter",
     "Repeatable": false,
     "PrerequisiteIDs": [],
     "Target": {
-      "ID": "npc.forest_animal_tbd",
+      "ID": "npc.glowstag",
       "Count": 3
     },
-    "RewardItemIDs": [],
-    "RewardCurrency": 0,
+    "RewardItemIDs": [
+      "item.wolf_fang"
+    ],
+    "RewardCurrency": 150,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "Glowstags wander the bright glades ahead. Bring down three of them and I'll trade you my prized Wolf Fang talisman plus a hundred and fifty gold. Just know the ents to the west won't forgive you for it.",
+      "Ongoing": "Three Glowstags, outsider. Don't lose your nerve—they're harmless until you swing first.",
+      "Submit": "Clean work. Here's your gold and the Wolf Fang—wear it well, and don't bother knocking on the ents' gate.",
+      "Complete": "That Wolf Fang suits a hunter like you."
     }
   },
   "quest.ent_village": {
     "ID": "quest.ent_village",
-    "Name": "Ent Village Quest (TBD)",
-    "Description": "Unique quest available in the Hidden Ent Village (requires never having killed a non-aggressive forest mob).",
-    "Type": "?",
-    "GiverNPCID": "npc.ent_elder_tbd",
+    "Name": "Pruning the Blight",
+    "Description": "Defeat 3 Twisted Treants in the northern corrupted woods and return to Elder Rootweaver in the Hidden Ent Village.",
+    "Type": "defeat",
+    "GiverNPCID": "npc.ent_elder",
     "Repeatable": false,
     "PrerequisiteIDs": [],
     "Target": {
-      "ID": "TBD",
-      "Count": 1
+      "ID": "npc.twisted_treant",
+      "Count": 3
     },
-    "RewardItemIDs": [],
-    "RewardCurrency": 0,
+    "RewardItemIDs": [
+      "item.heros_clothes"
+    ],
+    "RewardCurrency": 200,
     "Dialogue": {
-      "Available": "TBD",
-      "Ongoing": "TBD",
-      "Submit": "TBD",
-      "Complete": "TBD"
+      "Available": "The dark miasma to the north has twisted three of our ancient brothers into raging monsters. Spare them further torment by laying three Twisted Treants to rest, and our sanctuary will reward you with the Hero's Clothes.",
+      "Ongoing": "The Twisted Treants prowl the corrupted northern woods. Grant them peace, gentle traveler.",
+      "Submit": "Their roots rest quietly in the soil once more. Accept these Hero's Clothes and our gratitude—may our bark-silk shield you in the dark lands ahead.",
+      "Complete": "The grove remembers your mercy and your courage."
     }
   }
 }

@@ -39,6 +39,19 @@ func (s *Server) getClientRoom(client *Client, cmd string) (*world.RFCRoomInfo, 
 	return info, true
 }
 
+func (s *Server) getClientByPseudo(pseudo string) (*Client, bool){
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, client := range s.allClients {
+		if client.state == A {
+			if pseudo == client.pseudo{
+				return client, true
+			}
+		}
+	}
+	return nil, false
+}
+
 func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string){
 	s.mu.RLock()
 	for _, client := range s.allClients {
@@ -46,6 +59,26 @@ func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string){
 			if slices.Contains(info.Players, client.pseudo) {
 				client.logAndClient("evt", msg)
 			}
+		}
+	}
+	s.mu.RUnlock()
+}
+
+func (s *Server) broadcastGroup(members []string, flag string, msg string) {
+	s.mu.RLock()
+	for _, client := range s.allClients {
+		if client.state == A && slices.Contains(members, client.pseudo) {
+			client.logAndClient(flag, msg)
+		}
+	}
+	s.mu.RUnlock()
+}
+
+func (s *Server) broadcastAll(flag string, msg string){
+	s.mu.RLock()
+	for _, client := range s.allClients {
+		if client.state == A {
+			client.logAndClient(flag, msg)
 		}
 	}
 	s.mu.RUnlock()

@@ -7,10 +7,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Shops:
-//   Resting at inns (10g full heal)
-
 // Player action
 func (g *Game) RunConversation(playerID string, target string) (string, error) {
 	g.mu.Lock()
@@ -145,7 +141,13 @@ func (g *Game) BuyItem(playerID, target string) (*world.RFCTransaction, error) {
 		return nil, protocol.ErrInsufficientFunds
 	}
 	player.Balance -= item.Value
-	player.Inventory[item.ID]++
+	// Check whether the player is buying an item or a room in an inn (healing)
+	if item.ID == "item.inn_room" {
+		player.CurrentHP = player.MaxHP
+	} else {
+		// Add item to player inventory
+		player.Inventory[item.ID]++
+	}
 
 	log := &world.RFCTransaction{
 		MerchantID:       vendor.ID,

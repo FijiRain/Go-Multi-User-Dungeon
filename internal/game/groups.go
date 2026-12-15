@@ -77,11 +77,11 @@ func (g *Game) InviteToGroup(inviterID, inviteeID string) error {
 }
 
 // Player action
-func (g *Game) JoinGroup(playerID, groupID string) (string, error) {
+func (g *Game) JoinGroup(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	gNameLower := strings.ToLower(groupID)
+	gNameLower := strings.ToLower(target)
 
 	// Find player
 	player, ok := g.Players[playerID]
@@ -111,29 +111,29 @@ func (g *Game) JoinGroup(playerID, groupID string) (string, error) {
 }
 
 // Player action
-func (g *Game) LeaveGroup(playerID string) error {
+func (g *Game) LeaveGroup(playerID string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
 	if !ok {
-		return protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	// Verify player is in a group
 	if player.GroupID == "" {
-		return protocol.ErrNotInGroup
+		return "", protocol.ErrNotInGroup
 	}
 	groupID := strings.ToLower(player.GroupID)
 	// Find group reference in groups map and player index in member list
 	group, ok := g.Groups[groupID]
 	if !ok {
-		return protocol.ErrGroupNotFound
+		return "", protocol.ErrGroupNotFound
 	}
 	i := slices.Index(group.MemberIDs, playerID)
 	if i == -1 {
 		player.GroupID = ""
-		return protocol.ErrNotInGroup
+		return "", protocol.ErrNotInGroup
 	}
 	// Remove player from group
 	player.GroupID = ""
@@ -145,5 +145,5 @@ func (g *Game) LeaveGroup(playerID string) error {
 		group.LeaderID = group.MemberIDs[0]
 	}
 
-	return nil
+	return group.Name, nil
 }

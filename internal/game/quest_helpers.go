@@ -67,7 +67,14 @@ func initializeQuestProgress(player *world.Player, quest *world.Quest) int {
 	return 0
 }
 
-func (g *Game) resolveTargetQuests(player *world.Player, target string) ([]*world.Quest, error) {
+func getQuestTurnInNPCID(quest *world.Quest) string {
+	if quest.Type == "deliver" {
+		return quest.RecipientNPCID
+	}
+	return quest.GiverNPCID
+}
+
+func (g *Game) resolveAcceptQuests(player *world.Player, target string) ([]*world.Quest, error) {
 	roomNPCs := g.World.Rooms[player.CurrentRoomID].NPCIDs
 
 	// Check if target refers to a quest directly
@@ -90,6 +97,39 @@ func (g *Game) resolveTargetQuests(player *world.Player, target string) ([]*worl
 		if quest, ok := g.World.Quests[questID]; ok {
 			quests = append(quests, quest)
 		}
+	}
+
+	return quests, nil
+}
+
+func (g *Game) resolveSubmitQuests(player *world.Player, target string) ([]*world.Quest, error) {
+	roomNPCs := g.World.Rooms[player.CurrentRoomID].NPCIDs
+
+	// Check if target refers to a quest directly
+	if quest, ok := g.resolveQuestReference(target); ok {
+		if !slices.Contains(roomNPCs, getQuestTurnInNPCID(quest)) {
+			return nil, protocol.ErrNoQuest
+		}
+		return []*world.Quest{quest}, nil
+	}
+	// Otherwise check if target refers to an NPC in the current room
+	NPC, ok := g.resolveNPCReference(target)
+	if !ok {
+		return nil, protocol.ErrNoQuest
+	}
+	if !slices.Contains(roomNPCs, NPC.ID) {
+		return nil, protocol.ErrNPCNotFound
+	}
+	questIDs := []string{}
+	for questID := range player.OngoingQuests {
+		if quest, ok := g.World.Quests[questID]; ok && getQuestTurnInNPCID(quest) == NPC.ID {
+			questIDs = append(questIDs, questID)
+		}
+	}
+	slices.Sort(questIDs)
+	quests := make([]*world.Quest, 0, len(questIDs))
+	for _, questID := range questIDs {
+		quests = append(quests, g.World.Quests[questID])
 	}
 
 	return quests, nil

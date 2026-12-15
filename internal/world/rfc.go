@@ -18,6 +18,7 @@ type RFCPlayerStatus struct {
 	MaxHP     int    `json:"max_hp"`
 	CurrentHP int    `json:"hp"`
 	Status    string `json:"status"`
+	GroupID   string `json:"group_id"`
 }
 
 type RFCCombatLog struct {

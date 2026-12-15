@@ -6,9 +6,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Differentiate deliver and fetch quests
-
 // Player action
 func (g *Game) GetQuestStatus(playerID, target string) (*world.RFCQuestStatus, error) {
 	g.mu.RLock()
@@ -71,7 +68,7 @@ func (g *Game) AcceptQuest(playerID, target string) (*world.RFCQuestStatus, erro
 		return nil, protocol.ErrPlayerNotFound
 	}
 	// Resolve candidate quests from target (quest or NPC in the current room)
-	quests, err := g.resolveTargetQuests(player, target)
+	quests, err := g.resolveAcceptQuests(player, target)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +106,7 @@ func (g *Game) SubmitQuest(playerID, target string) (*world.RFCQuestSubmission, 
 		return nil, protocol.ErrPlayerNotFound
 	}
 	// Resolve candidate quests from target (quest or NPC in the current room)
-	quests, err := g.resolveTargetQuests(player, target)
+	quests, err := g.resolveSubmitQuests(player, target)
 	if err != nil {
 		return nil, err
 	}

@@ -186,16 +186,15 @@ func (g *Game) checkAmbush(path world.Path) (bool, []*world.NPC) {
 		room := g.World.Rooms[path.DestinationID]
 		var npc *world.NPC
 		var ok bool
-		// TODO: Add different enemies depending on location
 		switch room.Area {
 		case "zone_1":
 			npc, ok = g.World.NPCs["npc.goblin"]
 		case "zone_2":
-			npc, ok = g.World.NPCs["npc.goblin"]
+			npc, ok = g.World.NPCs["npc.blighted_sprite"]
 		case "zone_3":
-			npc, ok = g.World.NPCs["npc.goblin"]
+			npc, ok = g.World.NPCs["npc.ruin_scavenger"]
 		case "zone_4":
-			npc, ok = g.World.NPCs["npc.goblin"]
+			npc, ok = g.World.NPCs["npc.void_hound"]
 		}
 		if !ok {
 			return false, nil

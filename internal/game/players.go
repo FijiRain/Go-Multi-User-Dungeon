@@ -77,6 +77,7 @@ func (g *Game) GetLocalPlayers(roomID string) []*world.Player {
 	return present
 }
 
+// Player actions
 func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
@@ -101,8 +102,17 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	default:
 		pStatus = "Healthy"
 	}
+	group := "None"
+	if player.GroupID != "" {
+		group = player.GroupID
+	}
 	// Return the data in RFC format
-	status := world.RFCPlayerStatus{MaxHP: player.MaxHP, CurrentHP: player.CurrentHP, Status: pStatus}
+	status := world.RFCPlayerStatus{
+		MaxHP: player.MaxHP,
+		CurrentHP: player.CurrentHP,
+		Status: pStatus,
+		GroupID: group,
+	}
 
 	return &status, nil
 }

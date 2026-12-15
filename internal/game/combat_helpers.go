@@ -9,9 +9,6 @@ import (
 	"tap/protocol"
 )
 
-// TODO:
-// Location-based ambush enemy pools in runAmbushChance (replace hardcoded npc.goblin)
-
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -170,7 +167,7 @@ func (g *Game) startEncounter(player *world.Player, enemies []*world.NPC, destin
 	return nil
 }
 
-func (g *Game) runAmbushChance(path world.Path) (bool, []*world.NPC) {
+func (g *Game) checkAmbush(path world.Path) (bool, []*world.NPC) {
 	const maxEnemies = 4
 	// Determine if an ambush occurs
 	ambushOccurs := path.Activity > 0 && path.Safety < 1.0 && rand.Float64() < path.Activity
@@ -185,11 +182,25 @@ func (g *Game) runAmbushChance(path world.Path) (bool, []*world.NPC) {
 	// Add enemies to encounter
 	enemies := []*world.NPC{}
 	if count > 0 {
-		// TODO: Add possible enemies depending on location
-		npc, ok := g.World.NPCs["npc.goblin"]
+		// Get correct enemy type
+		room := g.World.Rooms[path.DestinationID]
+		var npc *world.NPC
+		var ok bool
+		// TODO: Add different enemies depending on location
+		switch room.Area {
+		case "zone_1":
+			npc, ok = g.World.NPCs["npc.goblin"]
+		case "zone_2":
+			npc, ok = g.World.NPCs["npc.goblin"]
+		case "zone_3":
+			npc, ok = g.World.NPCs["npc.goblin"]
+		case "zone_4":
+			npc, ok = g.World.NPCs["npc.goblin"]
+		}
 		if !ok {
 			return false, nil
 		}
+		// Add enemies to encounter
 		for range count {
 			enemies = append(enemies, npc)
 		}

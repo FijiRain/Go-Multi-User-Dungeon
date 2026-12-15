@@ -19,6 +19,7 @@ func newTestGame() *Game {
 				"room.town": {
 					ID:          "room.town",
 					Name:        "Main Town",
+					Area:        "zone_1",
 					Description: "A bustling starting town.",
 					SafeZone:    true,
 					NPCIDs:      []string{"npc.guide", "npc.shady_merchant"},
@@ -31,6 +32,7 @@ func newTestGame() *Game {
 				"room.forest": {
 					ID:          "room.forest",
 					Name:        "Dark Forest",
+					Area:        "zone_1",
 					Description: "Tall trees block the sunlight.",
 					SafeZone:    false,
 					NPCIDs:      []string{"npc.goblin"},
@@ -43,6 +45,7 @@ func newTestGame() *Game {
 				"room.village": {
 					ID:          "room.village",
 					Name:        "Quiet Village",
+					Area:        "zone_1",
 					Description: "A peaceful outpost.",
 					SafeZone:    true,
 					NPCIDs:      []string{},
@@ -54,6 +57,7 @@ func newTestGame() *Game {
 				"room.cave": {
 					ID:          "room.cave",
 					Name:        "Boss Cavern",
+					Area:        "zone_1",
 					Description: "An ominous cavern.",
 					SafeZone:    false,
 					NPCIDs:      []string{"npc.boss"},
@@ -2188,6 +2192,66 @@ func TestBuyItem(t *testing.T) {
 	p.DefeatedEnemies["npc.shady_merchant"] = time.Now()
 	if _, err := g.BuyItem("p1", "item.potion"); !errors.Is(err, protocol.ErrNPCDead) {
 		t.Errorf("expected ErrNPCDead, got %v", err)
+	}
+}
+
+func TestBuyItem_InnRest(t *testing.T) {
+	g := newShopTestGame()
+	g.World.Items["item.inn_room"] = &world.Item{
+		ID:         "item.inn_room",
+		Name:       "Inn Room",
+		Type:       "misc",
+		Value:      10,
+		Obtainable: false,
+	}
+	g.World.NPCs["npc.innkeeper"] = &world.NPC{
+		ID:          "npc.innkeeper",
+		Name:        "Innkeeper",
+		Behavior:    "friendly",
+		IsMerchant:  true,
+		ShopItemIDs: []string{"item.inn_room"},
+		Dialogue: world.NPCDialogue{
+			BoughtItem: "Rest well!",
+		},
+		EntityStats: world.EntityStats{MaxHP: 20, CurrentHP: 20},
+	}
+	g.World.Rooms["room.town"].NPCIDs = append(g.World.Rooms["room.town"].NPCIDs, "npc.innkeeper")
+
+	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p.CurrentHP = 25
+	p.Balance = 5
+
+	// Insufficient funds does not heal or change balance
+	if _, err := g.BuyItem("p1", "item.inn_room"); !errors.Is(err, protocol.ErrInsufficientFunds) {
+		t.Errorf("expected ErrInsufficientFunds, got %v", err)
+	}
+	if p.CurrentHP != 25 || p.Balance != 5 || p.Inventory["item.inn_room"] != 0 {
+		t.Errorf("failed inn rest should not alter player state: hp=%d bal=%d inv=%v", p.CurrentHP, p.Balance, p.Inventory)
+	}
+
+	// Successful inn rest by item name restores full HP without adding item to inventory
+	p.Balance = 15
+	tx, err := g.BuyItem("p1", "inn room")
+	if err != nil {
+		t.Fatalf("BuyItem inn room failed: %v", err)
+	}
+	if tx.MerchantID != "npc.innkeeper" || tx.MerchantDialogue != "Rest well!" ||
+		tx.ItemID != "item.inn_room" || tx.PlayerBalance != 5 || tx.Gain != -10 {
+		t.Errorf("unexpected RFCTransaction: %+v", tx)
+	}
+	if p.CurrentHP != p.MaxHP || p.Balance != 5 || p.Inventory["item.inn_room"] != 0 {
+		t.Errorf("unexpected player state after inn rest: hp=%d/%d bal=%d inv=%v", p.CurrentHP, p.MaxHP, p.Balance, p.Inventory)
+	}
+
+	// Cannot rest in a room without an innkeeper
+	p.CurrentRoomID = "room.village"
+	p.CurrentHP = 30
+	p.Balance = 50
+	if _, err := g.BuyItem("p1", "item.inn_room"); !errors.Is(err, protocol.ErrNoSellerForItem) {
+		t.Errorf("expected ErrNoSellerForItem, got %v", err)
+	}
+	if p.CurrentHP != 30 || p.Balance != 50 {
+		t.Errorf("failed inn rest in another room should not alter state: hp=%d bal=%d", p.CurrentHP, p.Balance)
 	}
 }
 

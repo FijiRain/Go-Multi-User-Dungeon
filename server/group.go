@@ -43,7 +43,7 @@ func (s *Server) handleGroup(c *Client, m string) error {
 		}
 		data, err := json.Marshal(groupMembers)
 		if err != nil {
-			ErrLogger.Error("SEE json marshal failed", "player", c.pseudo, "error", err)
+			ErrLogger.Error("MEMBERS json marshal failed", "player", c.pseudo, "error", err)
 			c.logAndClient("err", err.Error())
 			return nil
 		}
@@ -53,27 +53,54 @@ func (s *Server) handleGroup(c *Client, m string) error {
 		if msg == "" {
 			return protocol.ErrMissingArg
 		}
+		groupName, errGroup := s.game.GetPlayerGroup(c.pseudo)
+		if errGroup != nil {
+			c.logAndClient("err", errGroup.Error())
+			return nil
+		}
 		err := s.game.InviteToGroup(c.pseudo, msg)
 		if err != nil {
 			c.logAndClient("err", err.Error())
 			return nil
 		}
+		targetPlayer, here := s.getClientByPseudo(msg)
+		if !here{
+			c.logAndClient("err", protocol.ErrPlayerNotFound.Error())
+			return nil
+		}
 		c.logAndClient("ok", "")
-		c.logAndClient("evt", fmt.Sprintf("GROUP INVITE player %s invited player %s to their group: %s", c.pseudo, msg))
-
+		targetPlayer.logAndClient("evt", fmt.Sprintf("GROUP INVITE %s %s", c.pseudo, groupName)) 
 
 	case "JOIN":
 		if msg == "" {
 			return protocol.ErrMissingArg
 		}
-		s.game.JoinGroup(c.pseudo, msg) // errplayernotfound, erralreadyingroup, errgroupnotfound, errnotinvitedtogroup
-		// evt, utiliser getplayergroup(psuedo)
+		groupMembers, err := s.game.GetGroupMembers(msg)
+		if err != nil {
+			c.logAndClient("err", err.Error())
+			return nil
+		}
+		groupName, err := s.game.JoinGroup(c.pseudo, msg)
+		if err != nil {
+			c.logAndClient("err", err.Error())
+			return nil
+		}
+		c.logAndClient("ok", fmt.Sprintf("group=%s", groupName))
+		s.broadcastGroup(groupMembers, "evt", fmt.Sprintf("GROUP JOIN %s", c.pseudo))
 
-	case "LEAVE":
-		s.game.LeaveGroup(c.pseudo)// errplayernotfound, errnotingroup, errgroupnotfound
-		// evt, utiliser getplayergroup(psuedo)
-
+	case "LEAVE":		
+		groupName, err := s.game.LeaveGroup(c.pseudo)
+		if err != nil {
+			c.logAndClient("err", err.Error())
+			return nil
+		}
+		c.logAndClient("ok", "")
+		groupMembers, err := s.game.GetGroupMembers(groupName)
+		if err != nil {
+			s.broadcastGroup(groupMembers, "err", err.Error())
+			return nil
+		}
+		s.broadcastGroup(groupMembers, "evt", fmt.Sprintf("GROUP LEAVE %s", c.pseudo))
 	}
-
 	return nil
 }

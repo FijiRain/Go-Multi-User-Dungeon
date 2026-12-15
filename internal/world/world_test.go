@@ -534,8 +534,34 @@ func TestValidateQuests(t *testing.T) {
 			mutate: func(w *World) {
 				w.Quests["quest.explore"].Type = "deliver"
 				w.Quests["quest.explore"].Target.ID = "item.missing"
+				w.Quests["quest.explore"].RecipientNPCID = "npc.guide"
 			},
 			wantErr: "undefined item",
+		},
+		{
+			name: "deliver quest missing recipient NPC",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "deliver"
+				w.Quests["quest.explore"].Target.ID = "item.sword"
+				w.Quests["quest.explore"].RecipientNPCID = ""
+			},
+			wantErr: "undefined recipient NPC",
+		},
+		{
+			name: "deliver quest targets undefined recipient NPC",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].Type = "deliver"
+				w.Quests["quest.explore"].Target.ID = "item.sword"
+				w.Quests["quest.explore"].RecipientNPCID = "npc.missing"
+			},
+			wantErr: "undefined recipient NPC",
+		},
+		{
+			name: "non-deliver quest defines recipient NPC",
+			mutate: func(w *World) {
+				w.Quests["quest.explore"].RecipientNPCID = "npc.guide"
+			},
+			wantErr: "must not define RecipientNPCID",
 		},
 		{
 			name: "invalid quest type",

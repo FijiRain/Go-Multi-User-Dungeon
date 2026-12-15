@@ -348,10 +348,16 @@ func (w *World) validateQuests() error {
 			if _, ok := w.Items[q.Target.ID]; !ok {
 				errs = append(errs, fmt.Errorf("Deliver quest %q targets undefined item %q", key, q.Target.ID))
 			}
+			if _, ok := w.NPCs[q.RecipientNPCID]; !ok {
+				errs = append(errs, fmt.Errorf("Deliver quest %q has undefined recipient NPC %q", key, q.RecipientNPCID))
+			}
 		case "?":
 			// Placeholder quest type while world data is in progress
 		default:
 			errs = append(errs, fmt.Errorf("Invalid quest type %q for quest %q", q.Type, key))
+		}
+		if q.Type != "deliver" && q.RecipientNPCID != "" {
+			errs = append(errs, fmt.Errorf("Non-deliver quest %q must not define RecipientNPCID %q", key, q.RecipientNPCID))
 		}
 		// Check that all quest PrerequisiteIDs exist in Quests
 		for _, prereqID := range q.PrerequisiteIDs {

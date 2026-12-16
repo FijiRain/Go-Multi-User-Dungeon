@@ -142,10 +142,27 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("room=%v", newRoom.Room.ID))
 
 	case "QUEST":
-		// TODO
+		err := s.handleQuest(client, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
 
 	case "QUESTS":
-		// TODO
+		quests, err := s.game.GetPlayerOngoingQuests(client.pseudo)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		// eventuellement refactor en une fonction
+		data, err := json.Marshal(quests)
+		if err != nil {
+			ErrLogger.Error("QUESTS json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
+
 
 // Social commands ____________________________________________
 	case "CHAT":

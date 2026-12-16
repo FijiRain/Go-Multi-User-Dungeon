@@ -77,6 +77,12 @@ var (
 	ErrNotInvitedToGroup  = errors.New("420 NOT_INVITED_TO_GROUP")
 )
 
+// Quest errors
+var (
+	ErrQuestCmd			 = errors.New("400 UNKNOWN_QUEST_COMMAND")
+)
+
+
 // Merchant and shop errors
 var (
 	ErrNPCNotMerchant    = errors.New("421 NPC_NOT_MERCHANT")

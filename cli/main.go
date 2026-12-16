@@ -4,10 +4,13 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"strings"
 	"tap/cli/parsing"
+
+	"golang.org/x/term"
 )
 
 func parseRFC(data string) string {
@@ -25,21 +28,38 @@ func parseRFC(data string) string {
 	}
 }
 
-func reader(conn net.Conn, data chan struct{}) {
+func reader(conn net.Conn, out, errOut io.Writer, data chan struct{}) {
 	defer close(data)
 
 	scanner := bufio.NewScanner(conn)
 	for scanner.Scan() {
 		if message := parseRFC(scanner.Text()); message != "" {
-			fmt.Println(message)
+			fmt.Fprintln(out, message)
 		}
 	}
 	if err := scanner.Err(); err != nil && !errors.Is(err, net.ErrClosed) {
-		fmt.Fprintf(os.Stderr, "connection error: %v\n", err)
+		fmt.Fprintf(errOut, "connection error: %v\n", err)
 	}
 }
 
-func writer(conn net.Conn) {
+func writer(conn net.Conn, t *term.Terminal) {
+	defer conn.Close()
+
+	if t != nil {
+		for {
+			line, err := t.ReadLine()
+			if err != nil {
+				if !errors.Is(err, io.EOF) {
+					fmt.Fprintf(t, "input error: %v\n", err)
+				}
+				return
+			}
+			if _, err := fmt.Fprintln(conn, line); err != nil {
+				return
+			}
+		}
+	}
+
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
 		if _, err := fmt.Fprintln(conn, scanner.Text()); err != nil {
@@ -49,7 +69,6 @@ func writer(conn net.Conn) {
 	if err := scanner.Err(); err != nil {
 		fmt.Fprintf(os.Stderr, "input error: %v\n", err)
 	}
-	conn.Close()
 }
 
 func main() {
@@ -71,9 +90,31 @@ func main() {
 		return
 	}
 	defer conn.Close()
+
+	var (
+		t      *term.Terminal
+		out    io.Writer = os.Stdout
+		errOut io.Writer = os.Stderr
+	)
+	fd := int(os.Stdin.Fd())
+	if term.IsTerminal(fd) && term.IsTerminal(int(os.Stdout.Fd())) {
+		if oldState, err := term.MakeRaw(fd); err == nil {
+			defer term.Restore(fd, oldState)
+			t = term.NewTerminal(struct {
+				io.Reader
+				io.Writer
+			}{os.Stdin, os.Stdout}, "> ")
+			if w, h, err := term.GetSize(fd); err == nil {
+				_ = t.SetSize(w, h)
+			}
+			out = t
+			errOut = t
+		}
+	}
+
 	// Read from server
 	data := make(chan struct{})
-	go reader(conn, data)
-	go writer(conn)
+	go reader(conn, out, errOut, data)
+	go writer(conn, t)
 	<-data
 }

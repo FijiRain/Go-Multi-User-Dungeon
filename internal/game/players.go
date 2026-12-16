@@ -7,6 +7,8 @@ import (
 	"tap/protocol"
 )
 
+// TODO: Add correct error type for missing target in InspectTarget
+
 func (g *Game) AddPlayer(p *world.Player) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -102,16 +104,12 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	default:
 		pStatus = "Healthy"
 	}
-	group := "None"
-	if player.GroupID != "" {
-		group = player.GroupID
-	}
 	// Return the data in RFC format
 	status := world.RFCPlayerStatus{
-		MaxHP: player.MaxHP,
+		MaxHP:     player.MaxHP,
 		CurrentHP: player.CurrentHP,
-		Status: pStatus,
-		GroupID: group,
+		Status:    pStatus,
+		GroupID:   player.GroupID,
 	}
 
 	return &status, nil

@@ -24,8 +24,8 @@ func (g *Game) GetGroupMembers(groupID string) ([]string, error) {
 }
 
 func (g *Game) GetPlayerGroup(playerID string) (string, error) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
 	// Find player
 	player, ok := g.Players[playerID]
@@ -37,6 +37,9 @@ func (g *Game) GetPlayerGroup(playerID string) (string, error) {
 		return "", protocol.ErrNotInGroup
 	}
 	group, ok := g.Groups[strings.ToLower(player.GroupID)]
+	if !ok {
+		return "", protocol.ErrGroupNotFound
+	}
 
 	return group.Name, nil
 }

@@ -366,6 +366,15 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		InfLogger.Info("ITEM DROPPED", "player", client.pseudo, "room", roomID, "item", item)
 		client.logAndClient("ok", fmt.Sprintf("dropped=%s", item))
 
+	case "INSPECT":
+		//
+// Merchant commands __________________________________________
+	case "BUY":
+		// s.game.BuyItem()
+
+	case "SELL":
+		// s.game.SellItem()
+
 // Combat commands ____________________________________________
 	case "ATTACK":
 		// Get current room to broadcast combat info

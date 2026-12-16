@@ -7,6 +7,8 @@ import (
 	"tap/protocol"
 )
 
+// TODO: Group list feature?
+
 // Player action
 func (g *Game) CreateGroup(playerID, gName string) (string, error) {
 	g.mu.Lock()

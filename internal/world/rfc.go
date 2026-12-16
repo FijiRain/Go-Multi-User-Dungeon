@@ -18,7 +18,7 @@ type RFCPlayerStatus struct {
 	MaxHP     int    `json:"max_hp"`
 	CurrentHP int    `json:"hp"`
 	Status    string `json:"status"`
-	GroupID   string `json:"group_id"`
+	GroupID   string `json:"group_id,omitempty"`
 }
 
 type RFCCombatLog struct {
@@ -68,4 +68,42 @@ type RFCTransaction struct {
 
 	PlayerBalance int `json:"player_balance"`
 	Gain          int `json:"gain"`
+}
+
+type RFCItemStats struct {
+	Attack  int `json:"attack,omitempty"`
+	Defense int `json:"defense,omitempty"`
+	MaxHP   int `json:"max_hp,omitempty"`
+	Heal    int `json:"heal,omitempty"`
+}
+
+type RFCEntityStats struct {
+	MaxHP     int `json:"max_hp"`
+	CurrentHP int `json:"current_hp"`
+	Attack    int `json:"attack"`
+	Defense   int `json:"defense"`
+}
+
+type RFCItemDetails struct {
+	Quality    string       `json:"quality"`
+	Type       string       `json:"type"`
+	Value      int          `json:"value"`
+	Obtainable bool         `json:"obtainable"`
+	Stats      RFCItemStats `json:"stats"`
+}
+
+type RFCNPCDetails struct {
+	Behavior   string          `json:"behavior"`
+	IsBoss     bool            `json:"is_boss,omitempty"`
+	IsMerchant bool            `json:"is_merchant,omitempty"`
+	Stats      *RFCEntityStats `json:"stats,omitempty"`
+}
+
+type RFCInspection struct {
+	TargetType  string          `json:"target_type"`
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	Item        *RFCItemDetails `json:"item,omitempty"`
+	NPC         *RFCNPCDetails  `json:"npc,omitempty"`
 }

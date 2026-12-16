@@ -59,6 +59,12 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `411 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
 | `GROUP MEMBERS` | `GROUP MEMBERS <group-name>` | `OK ["player1","player2"]` | `400 MISSING_ARGUMENT`, `404 GROUP_NOT_FOUND` | Lists the current members of the specified group as a JSON array. |
 
+### Additional Events (RFC Extensions)
+
+| Event Type | Format | Recipients | Purpose |
+|---|---|---|---|
+| `ROOM COMBAT` | `EVT ROOM COMBAT <username> <combat-log-json>` | Other authenticated players in the combat room | Broadcasts turn-by-turn combat results (`ATTACK`, `DEFEND`, `FLEE` success/failure) to relevant players in the room (RFC §6.1.1 & subject §V.1). |
+
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
 * **Named groups (`GROUP CREATE` / `GROUP JOIN` / `EVT GROUP INVITE`):** Rather than anonymous leader-keyed groups (RFC §5.3), groups have explicit player-chosen names: `GROUP CREATE <group-name>`, `GROUP JOIN <group-name>`, and `EVT GROUP INVITE <leader> <group-name>` so invited players know both who invited them and which group name to join.

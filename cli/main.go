@@ -33,8 +33,12 @@ func reader(conn net.Conn, out, errOut io.Writer, data chan struct{}) {
 
 	scanner := bufio.NewScanner(conn)
 	for scanner.Scan() {
-		if message := parseRFC(scanner.Text()); message != "" {
+		raw := strings.TrimSpace(scanner.Text())
+		if message := parseRFC(raw); message != "" {
 			fmt.Fprintln(out, message)
+		}
+		if raw == "OK bye" {
+			return
 		}
 	}
 	if err := scanner.Err(); err != nil && !errors.Is(err, net.ErrClosed) {
@@ -42,7 +46,7 @@ func reader(conn net.Conn, out, errOut io.Writer, data chan struct{}) {
 	}
 }
 
-func writer(conn net.Conn, t *term.Terminal) {
+func writer(conn net.Conn, t *term.Terminal, done <-chan struct{}) {
 	defer conn.Close()
 
 	if t != nil {
@@ -57,12 +61,21 @@ func writer(conn net.Conn, t *term.Terminal) {
 			if _, err := fmt.Fprintln(conn, line); err != nil {
 				return
 			}
+			if strings.EqualFold(strings.TrimSpace(line), "QUIT") {
+				<-done
+				return
+			}
 		}
 	}
 
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
-		if _, err := fmt.Fprintln(conn, scanner.Text()); err != nil {
+		line := scanner.Text()
+		if _, err := fmt.Fprintln(conn, line); err != nil {
+			return
+		}
+		if strings.EqualFold(strings.TrimSpace(line), "QUIT") {
+			<-done
 			return
 		}
 	}
@@ -115,6 +128,6 @@ func main() {
 	// Read from server
 	data := make(chan struct{})
 	go reader(conn, out, errOut, data)
-	go writer(conn, t)
+	go writer(conn, t, data)
 	<-data
 }

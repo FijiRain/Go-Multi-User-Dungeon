@@ -27,7 +27,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 		}
 		data, jsonErr := json.Marshal(status)
 		if jsonErr != nil{
-			ErrLogger.Error("STATUS json marshal failed", "player", c.pseudo, "error", err)
+			ErrLogger.Error("STATUS json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
 			return nil
 		}

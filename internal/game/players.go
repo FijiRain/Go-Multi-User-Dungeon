@@ -105,11 +105,17 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 		pStatus = "Healthy"
 	}
 	// Return the data in RFC format
+	groupName := player.GroupID
+	if player.GroupID != "" {
+		if group, ok := g.Groups[strings.ToLower(player.GroupID)]; ok {
+			groupName = group.Name
+		}
+	}
 	status := world.RFCPlayerStatus{
 		MaxHP:     player.MaxHP,
 		CurrentHP: player.CurrentHP,
 		Status:    pStatus,
-		GroupID:   player.GroupID,
+		GroupID:   groupName,
 	}
 
 	return &status, nil

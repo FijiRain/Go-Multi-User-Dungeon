@@ -49,3 +49,31 @@ func (g *Game) resolveQuestReference(input string) (*world.Quest, bool) {
 
 	return nil, false
 }
+
+func (g *Game) itemName(id string) string {
+	if item, ok := g.World.Items[id]; ok {
+		return item.Name
+	}
+	return id
+}
+
+func (g *Game) roomName(id string) string {
+	if room, ok := g.World.Rooms[id]; ok {
+		return room.Name
+	}
+	return id
+}
+
+func (g *Game) npcName(id string) string {
+	if npc, ok := g.World.NPCs[id]; ok {
+		return npc.Name
+	}
+	return id
+}
+
+func (g *Game) questName(id string) string {
+	if quest, ok := g.World.Quests[id]; ok {
+		return quest.Name
+	}
+	return id
+}

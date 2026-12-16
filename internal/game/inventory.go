@@ -34,7 +34,7 @@ func (g *Game) TakeItem(playerID, target string) (string, error) {
 	location.ItemIDs = slices.Delete(location.ItemIDs, index, index+1)
 	player.Inventory[item.ID]++
 
-	return item.ID, nil
+	return item.Name, nil
 }
 
 // Player action
@@ -65,7 +65,7 @@ func (g *Game) DropItem(playerID, target string) (string, error) {
 	location.ItemIDs = append(location.ItemIDs, item.ID)
 	removeFromInventory(player, item.ID)
 
-	return item.ID, nil
+	return item.Name, nil
 }
 
 // Player action
@@ -106,7 +106,7 @@ func (g *Game) EquipItem(playerID, target string) (string, error) {
 	// Recalculate total stats and cap CurrentHP at MaxHP
 	g.calculateStats(player)
 
-	return item.ID, nil
+	return item.Name, nil
 }
 
 // Player action
@@ -151,7 +151,7 @@ func (g *Game) UnequipItem(playerID, target string) (string, error) {
 	if *slot == "" {
 		return "", protocol.ErrItemNotEquipped
 	}
-	output := *slot
+	output := g.itemName(*slot)
 	// Unequip the selected item
 	unequipSlot(player, slot)
 	// Recalculate total stats and cap CurrentHP at MaxHP
@@ -187,7 +187,7 @@ func (g *Game) UseItem(playerID, target string) (*world.RFCItemUse, error) {
 	// Remove the consumed item from player inventory
 	removeFromInventory(player, item.ID)
 
-	log := &world.RFCItemUse{ItemID: item.ID, Effect: healEffect}
+	log := &world.RFCItemUse{ItemID: item.Name, Effect: healEffect}
 	return log, nil
 }
 
@@ -204,8 +204,9 @@ func (g *Game) ListInventory(playerID string) ([]string, error) {
 	// Format player inventory items
 	inv := []string{}
 	for itemID, count := range player.Inventory {
+		name := g.itemName(itemID)
 		for range count {
-			inv = append(inv, itemID)
+			inv = append(inv, name)
 		}
 	}
 	slices.Sort(inv)
@@ -225,9 +226,9 @@ func (g *Game) ListEquipment(playerID string) (map[string]string, error) {
 	}
 	// Get player equipment info
 	info := make(map[string]string)
-	info["weapon"] = player.Weapon
-	info["armor"] = player.Armor
-	info["trinket"] = player.Trinket
+	info["weapon"] = g.itemName(player.Weapon)
+	info["armor"] = g.itemName(player.Armor)
+	info["trinket"] = g.itemName(player.Trinket)
 
 	return info, nil
 }

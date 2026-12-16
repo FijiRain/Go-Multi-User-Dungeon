@@ -96,7 +96,7 @@ func (g *Game) WindowShop(playerID, target string) (map[string]int, error) {
 	items := make(map[string]int)
 	for _, itemID := range NPC.ShopItemIDs {
 		item := g.World.Items[itemID]
-		items[itemID] = item.Value
+		items[item.Name] = item.Value
 	}
 
 	return items, nil

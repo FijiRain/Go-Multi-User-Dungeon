@@ -74,6 +74,19 @@ func getQuestTurnInNPCID(quest *world.Quest) string {
 	return quest.GiverNPCID
 }
 
+func (g *Game) resolveQuestTargetName(quest *world.Quest) string {
+	switch quest.Type {
+	case "fetch", "deliver":
+		return g.itemName(quest.Target.ID)
+	case "defeat", "talk":
+		return g.npcName(quest.Target.ID)
+	case "explore":
+		return g.roomName(quest.Target.ID)
+	default:
+		return quest.Target.ID
+	}
+}
+
 func (g *Game) resolveAcceptQuests(player *world.Player, target string) ([]*world.Quest, error) {
 	roomNPCs := g.World.Rooms[player.CurrentRoomID].NPCIDs
 

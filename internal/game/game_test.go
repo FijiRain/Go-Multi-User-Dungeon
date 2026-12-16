@@ -347,7 +347,7 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info.NPCs, "npc.guide") || !slices.Contains(info.NPCs, "npc.shady_merchant") {
+	if !slices.Contains(info.NPCs, "Town Guide") || !slices.Contains(info.NPCs, "Shady Merchant") {
 		t.Errorf("expected both friendly and living neutral NPCs, got %v", info.NPCs)
 	}
 
@@ -363,10 +363,10 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if slices.Contains(info.NPCs, "npc.shady_merchant") {
+	if slices.Contains(info.NPCs, "Shady Merchant") {
 		t.Error("expected defeated neutral NPC to be hidden during respawn cooldown")
 	}
-	if !slices.Contains(info.NPCs, "npc.guide") {
+	if !slices.Contains(info.NPCs, "Town Guide") {
 		t.Error("expected friendly NPC to remain visible")
 	}
 
@@ -376,7 +376,7 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info.NPCs, "npc.shady_merchant") {
+	if !slices.Contains(info.NPCs, "Shady Merchant") {
 		t.Error("expected neutral NPC to reappear after RespawnTime elapsed")
 	}
 
@@ -389,8 +389,8 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info.NPCs, "npc.goblin") {
-		t.Errorf("expected road ambush enemy npc.goblin to appear in LOOK, got %v", info.NPCs)
+	if !slices.Contains(info.NPCs, "Goblin") {
+		t.Errorf("expected road ambush enemy Goblin to appear in LOOK, got %v", info.NPCs)
 	}
 
 	// Room fight enemy must not be listed twice
@@ -405,13 +405,13 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
 	count := 0
-	for _, id := range info.NPCs {
-		if id == "npc.goblin" {
+	for _, name := range info.NPCs {
+		if name == "Goblin" {
 			count++
 		}
 	}
 	if count != 1 {
-		t.Errorf("expected npc.goblin to appear exactly once, got %d in %v", count, info.NPCs)
+		t.Errorf("expected Goblin to appear exactly once, got %d in %v", count, info.NPCs)
 	}
 }
 
@@ -427,11 +427,11 @@ func TestTakeDropAndListInventory(t *testing.T) {
 	}
 
 	// Take valid items
-	if id, err := g.TakeItem("p1", "item.sword"); err != nil || id != "item.sword" {
-		t.Fatalf("TakeItem sword failed: id=%q err=%v", id, err)
+	if name, err := g.TakeItem("p1", "item.sword"); err != nil || name != "Iron Shortsword" {
+		t.Fatalf("TakeItem sword failed: name=%q err=%v", name, err)
 	}
-	if id, err := g.TakeItem("p1", "item.potion"); err != nil || id != "item.potion" {
-		t.Fatalf("TakeItem potion failed: id=%q err=%v", id, err)
+	if name, err := g.TakeItem("p1", "item.potion"); err != nil || name != "Minor Healing Potion" {
+		t.Fatalf("TakeItem potion failed: name=%q err=%v", name, err)
 	}
 	if slices.Contains(g.World.Rooms["room.town"].ItemIDs, "item.sword") {
 		t.Error("expected item.sword to be removed from room")
@@ -443,14 +443,14 @@ func TestTakeDropAndListInventory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListInventory failed: %v", err)
 	}
-	want := []string{"item.potion", "item.potion", "item.sword"}
+	want := []string{"Iron Shortsword", "Minor Healing Potion", "Minor Healing Potion"}
 	if !slices.Equal(inv, want) {
 		t.Errorf("ListInventory got %v, want %v", inv, want)
 	}
 
 	// Drop sword back into room
-	if id, err := g.DropItem("p1", "item.sword"); err != nil || id != "item.sword" {
-		t.Fatalf("DropItem failed: id=%q err=%v", id, err)
+	if name, err := g.DropItem("p1", "item.sword"); err != nil || name != "Iron Shortsword" {
+		t.Fatalf("DropItem failed: name=%q err=%v", name, err)
 	}
 	if _, exists := p.Inventory["item.sword"]; exists {
 		t.Error("expected item.sword key to be deleted from inventory after dropping last copy")
@@ -500,14 +500,14 @@ func TestEquipAndUnequipItem(t *testing.T) {
 	p.Inventory["item.potion"] = 1
 
 	// Equip weapon, armor (swapping out odd_attire), and trinket
-	if id, err := g.EquipItem("p1", "item.sword"); err != nil || id != "item.sword" {
-		t.Fatalf("EquipItem sword failed: id=%q err=%v", id, err)
+	if name, err := g.EquipItem("p1", "item.sword"); err != nil || name != "Iron Shortsword" {
+		t.Fatalf("EquipItem sword failed: name=%q err=%v", name, err)
 	}
-	if id, err := g.EquipItem("p1", "item.armor"); err != nil || id != "item.armor" {
-		t.Fatalf("EquipItem armor failed: id=%q err=%v", id, err)
+	if name, err := g.EquipItem("p1", "item.armor"); err != nil || name != "Traveler's Tunic" {
+		t.Fatalf("EquipItem armor failed: name=%q err=%v", name, err)
 	}
-	if id, err := g.EquipItem("p1", "item.ring"); err != nil || id != "item.ring" {
-		t.Fatalf("EquipItem ring failed: id=%q err=%v", id, err)
+	if name, err := g.EquipItem("p1", "item.ring"); err != nil || name != "Lion Heart" {
+		t.Fatalf("EquipItem ring failed: name=%q err=%v", name, err)
 	}
 
 	if p.Attack != 15 || p.Defense != 8 || p.MaxHP != 150 {
@@ -524,8 +524,8 @@ func TestEquipAndUnequipItem(t *testing.T) {
 	}
 
 	// Unequip weapon by slot name
-	if id, err := g.UnequipItem("p1", "weapon"); err != nil || id != "item.sword" {
-		t.Fatalf("UnequipItem weapon failed: id=%q err=%v", id, err)
+	if name, err := g.UnequipItem("p1", "weapon"); err != nil || name != "Iron Shortsword" {
+		t.Fatalf("UnequipItem weapon failed: name=%q err=%v", name, err)
 	}
 	if p.Weapon != "" || p.Attack != 5 || p.Inventory["item.sword"] != 1 {
 		t.Errorf("unexpected state after unequipping weapon: Weapon=%q Atk=%d InvCount=%d",
@@ -534,8 +534,8 @@ func TestEquipAndUnequipItem(t *testing.T) {
 
 	// Unequip trinket by item ID and verify CurrentHP is capped to new MaxHP
 	p.CurrentHP = 140
-	if id, err := g.UnequipItem("p1", "item.ring"); err != nil || id != "item.ring" {
-		t.Fatalf("UnequipItem ring failed: id=%q err=%v", id, err)
+	if name, err := g.UnequipItem("p1", "item.ring"); err != nil || name != "Lion Heart" {
+		t.Fatalf("UnequipItem ring failed: name=%q err=%v", name, err)
 	}
 	if p.MaxHP != 100 || p.CurrentHP != 100 {
 		t.Errorf("expected HP to be capped at 100/100 after unequipping +MaxHP trinket, got %d/%d",
@@ -558,8 +558,8 @@ func TestUseItem(t *testing.T) {
 	if err != nil {
 		t.Fatalf("UseItem potion failed: %v", err)
 	}
-	if useLog.ItemID != "item.potion" || useLog.Effect != 15 {
-		t.Errorf("unexpected RFCItemUse: got %+v, want ItemID=item.potion Effect=15", useLog)
+	if useLog.ItemID != "Minor Healing Potion" || useLog.Effect != 15 {
+		t.Errorf("unexpected RFCItemUse: got %+v, want ItemID=\"Minor Healing Potion\" Effect=15", useLog)
 	}
 	// 85 + 25 should cap at MaxHP (100)
 	if p.CurrentHP != 100 {
@@ -1205,8 +1205,8 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info.NPCs, "npc.goblin") {
-		t.Fatal("expected npc.goblin to be visible before killing it")
+	if !slices.Contains(info.NPCs, "Goblin") {
+		t.Fatal("expected Goblin to be visible before killing it")
 	}
 
 	// 2. Kill the goblin through normal combat
@@ -1222,8 +1222,8 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if slices.Contains(info.NPCs, "npc.goblin") {
-		t.Error("expected npc.goblin to be hidden immediately after death")
+	if slices.Contains(info.NPCs, "Goblin") {
+		t.Error("expected Goblin to be hidden immediately after death")
 	}
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), ""); !errors.Is(err, protocol.ErrNoEnemyPresent) {
 		t.Errorf("expected ErrNoEnemyPresent while npc.goblin is on respawn cooldown, got %v", err)
@@ -1235,8 +1235,8 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if slices.Contains(info.NPCs, "npc.goblin") {
-		t.Error("expected npc.goblin to still be hidden at 59s of a 60s respawn timer")
+	if slices.Contains(info.NPCs, "Goblin") {
+		t.Error("expected Goblin to still be hidden at 59s of a 60s respawn timer")
 	}
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), ""); !errors.Is(err, protocol.ErrNoEnemyPresent) {
 		t.Errorf("expected ErrNoEnemyPresent at 59s of a 60s respawn timer, got %v", err)
@@ -1248,8 +1248,8 @@ func TestEnemyRespawnAndLook(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info.NPCs, "npc.goblin") {
-		t.Error("expected npc.goblin to reappear in LOOK after 60s respawn timer elapsed")
+	if !slices.Contains(info.NPCs, "Goblin") {
+		t.Error("expected Goblin to reappear in LOOK after 60s respawn timer elapsed")
 	}
 	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), ""); err != nil {
 		t.Fatalf("expected startEncounter to succeed after respawn, got: %v", err)
@@ -1665,12 +1665,12 @@ func TestAcceptQuest_ByQuestOrNPCAndValidation(t *testing.T) {
 		t.Errorf("expected quest.explore_village, got %q", status.QuestID)
 	}
 
-	// GetPlayerOngoingQuests returns sorted IDs
+	// GetPlayerOngoingQuests returns sorted names
 	ongoing, err := g.GetPlayerOngoingQuests("p1")
 	if err != nil {
 		t.Fatalf("GetPlayerOngoingQuests failed: %v", err)
 	}
-	want := []string{"quest.explore_village", "quest.fetch_potions"}
+	want := []string{"Potion Run", "Scout the Village"}
 	if !slices.Equal(ongoing, want) {
 		t.Errorf("ongoing quests = %v, want %v", ongoing, want)
 	}
@@ -1876,7 +1876,7 @@ func TestSubmitQuest_RewardsPrerequisitesAndRepeatable(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SubmitQuest failed: %v", err)
 	}
-	if sub.QuestID != "quest.fetch_potions" || sub.RewardCurrency != 50 || !slices.Equal(sub.RewardItems, []string{"item.ring"}) {
+	if sub.QuestID != "quest.fetch_potions" || sub.RewardCurrency != 50 || !slices.Equal(sub.RewardItems, []string{"Lion Heart"}) {
 		t.Errorf("unexpected RFCQuestSubmission: %+v", sub)
 	}
 	if p.Inventory["item.potion"] != 1 {
@@ -2131,7 +2131,7 @@ func TestGetBalanceAndWindowShop(t *testing.T) {
 	if err != nil {
 		t.Fatalf("WindowShop failed: %v", err)
 	}
-	if len(wares) != 2 || wares["item.potion"] != 20 || wares["item.sword"] != 50 {
+	if len(wares) != 2 || wares["Minor Healing Potion"] != 20 || wares["Iron Shortsword"] != 50 {
 		t.Errorf("unexpected wares: %v", wares)
 	}
 

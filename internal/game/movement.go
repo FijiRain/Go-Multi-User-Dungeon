@@ -84,7 +84,7 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	// Get room exit directions
 	exits := make(map[string]string, len(room.Exits))
 	for dir, path := range room.Exits {
-		exits[dir] = path.DestinationID
+		exits[dir] = g.roomName(path.DestinationID)
 	}
 	// Get players present in room
 	players := []string{}
@@ -98,19 +98,22 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	for _, NPCID := range room.NPCIDs {
 		NPC := g.World.NPCs[NPCID]
 		if player.IsNPCAlive(NPC) {
-			roomNPCs = append(roomNPCs, NPCID)
+			roomNPCs = append(roomNPCs, NPC.Name)
 		}
 	}
 	// Get enemies from player encounter (without duplicating)
 	if player.ActiveEncounter != nil {
 		for _, enemy := range player.ActiveEncounter.Enemies {
-			if !slices.Contains(roomNPCs, enemy.ID) {
-				roomNPCs = append(roomNPCs, enemy.ID)
+			if !slices.Contains(roomNPCs, enemy.Name) {
+				roomNPCs = append(roomNPCs, enemy.Name)
 			}
 		}
 	}
 	// Get item list
-	roomItems := slices.Clone(room.ItemIDs)
+	roomItems := make([]string, 0, len(room.ItemIDs))
+	for _, itemID := range room.ItemIDs {
+		roomItems = append(roomItems, g.itemName(itemID))
+	}
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
 	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}

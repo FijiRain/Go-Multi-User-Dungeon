@@ -29,7 +29,7 @@ func (g *Game) GetQuestStatus(playerID, target string) (*world.RFCQuestStatus, e
 	log := &world.RFCQuestStatus{
 		QuestID:           quest.ID,
 		QuestName:         quest.Name,
-		Target:            quest.Target.ID,
+		Target:            g.resolveQuestTargetName(quest),
 		TargetRequirement: quest.Target.Count,
 		CurrentProgress:   getQuestProgress(player, quest),
 	}
@@ -49,8 +49,8 @@ func (g *Game) GetPlayerOngoingQuests(playerID string) ([]string, error) {
 	}
 	// Get quest list
 	quests := []string{}
-	for quest := range player.OngoingQuests {
-		quests = append(quests, quest)
+	for questID := range player.OngoingQuests {
+		quests = append(quests, g.questName(questID))
 	}
 
 	slices.Sort(quests)
@@ -89,7 +89,7 @@ func (g *Game) AcceptQuest(playerID, target string) (*world.RFCQuestStatus, erro
 	log := &world.RFCQuestStatus{
 		QuestID:           quest.ID,
 		QuestName:         quest.Name,
-		Target:            quest.Target.ID,
+		Target:            g.resolveQuestTargetName(quest),
 		TargetRequirement: quest.Target.Count,
 		CurrentProgress:   getQuestProgress(player, quest)}
 	return log, nil
@@ -138,10 +138,14 @@ func (g *Game) SubmitQuest(playerID, target string) (*world.RFCQuestSubmission, 
 		player.CompletedQuests = append(player.CompletedQuests, quest.ID)
 	}
 
+	rewardItems := make([]string, 0, len(quest.RewardItemIDs))
+	for _, itemID := range quest.RewardItemIDs {
+		rewardItems = append(rewardItems, g.itemName(itemID))
+	}
 	log := &world.RFCQuestSubmission{
 		QuestID:        quest.ID,
 		QuestName:      quest.Name,
-		RewardItems:    slices.Clone(quest.RewardItemIDs),
+		RewardItems:    rewardItems,
 		RewardCurrency: quest.RewardCurrency}
 	return log, nil
 }

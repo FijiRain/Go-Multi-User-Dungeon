@@ -102,7 +102,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
 		PlayerMaxHP:    player.MaxHP,
-		TargetID:       enemy.ID,
+		TargetID:       enemy.Name,
 		TargetHP:       enemyHPAfter,
 		TargetMaxHP:    enemy.MaxHP,
 		DamageDealt:    enemyHPBefore - enemyHPAfter,

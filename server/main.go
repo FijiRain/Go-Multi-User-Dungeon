@@ -52,12 +52,13 @@ func (s *Server) getClientByPseudo(pseudo string) (*Client, bool){
 	return nil, false
 }
 
-func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string){
+// Broadcast event all players in a room except the one at the origin of the action
+func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string, exclude string){
 	s.mu.RLock()
 	for _, client := range s.allClients {
 		if client.state == A {
-			if slices.Contains(info.Players, client.pseudo) {
-				client.logAndClient("evt", msg)
+			if client.pseudo != exclude && slices.Contains(info.Players, client.pseudo){
+					client.logAndClient("evt", msg)
 			}
 		}
 	}

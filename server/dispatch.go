@@ -367,13 +367,28 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		client.logAndClient("ok", fmt.Sprintf("dropped=%s", item))
 
 	case "INSPECT":
-		//
+		description, err := s.game.InspectTarget(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		data, jsonErr := json.Marshal(description)
+		if jsonErr != nil{
+			ErrLogger.Error("INSPECT json marshal failed", "player", client.pseudo, "error", jsonErr)
+			client.logAndClient("err", jsonErr.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
+
 // Merchant commands __________________________________________
 	case "BUY":
 		// s.game.BuyItem()
 
 	case "SELL":
 		// s.game.SellItem()
+
+	case "BALANCE":
+		// s.game.GetBalance()
 
 // Combat commands ____________________________________________
 	case "ATTACK":

@@ -22,6 +22,7 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 | `400` | `MISSING_ARGUMENT` | Input / Parsing | Rejects commands missing a required target/argument. |
 | `400` | `UNKNOWN_COMMAND` | Input / Parsing | Rejects unrecognized command names (RFC §9.3). |
 | `400` | `UNKNOWN_GROUP_COMMAND` | Group | Rejects unknown `GROUP` subcommands (valid: `CREATE`, `INVITE`, `JOIN`, `LEAVE`, `MEMBERS`). |
+| `400` | `UNKNOWN_QUEST_COMMAND` | Quest | Rejects unknown `QUEST` subcommands (valid: `STATUS`, `ACCEPT`, `SUBMIT`). |
 | `404` | `PLAYER_NOT_FOUND` | Game State | Returned when a referenced player ID does not exist in active game state. |
 | `404` | `ROOM_NOT_FOUND` | Game State | Returned when a referenced room ID does not exist in world data. |
 | `404` | `ENEMY_NOT_FOUND` | Combat | Returned when the targeted enemy does not exist or is not part of the active encounter. |
@@ -58,6 +59,9 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `UNEQUIP` | `UNEQUIP <slot \| item-id \| name>` | `OK <item-id> unequipped` | `400 MISSING_ARGUMENT`, `404 ITEM_NOT_FOUND`, `409 ITEM_NOT_EQUIPPED` | Unequips the specified slot (`weapon`, `armor`, `trinket`) or item back into inventory and recalculates player stats. |
 | `USE` | `USE <item-id \| name>` | `OK <item-id> used, <amount> HP restored` | `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `411 ITEM_NOT_CONSUMABLE` | Consumes a healing item from inventory and restores player HP (capped at `MaxHP`). |
 | `GROUP MEMBERS` | `GROUP MEMBERS <group-name>` | `OK ["player1","player2"]` | `400 MISSING_ARGUMENT`, `404 GROUP_NOT_FOUND` | Lists the current members of the specified group as a JSON array. |
+| `QUEST STATUS` | `QUEST STATUS <quest-id \| name>` | `OK {"quest_id":...,"quest_name":...,"target":...,"target_requirement":...,"current_progress":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Returns the player's current progress on an accepted quest as JSON. |
+| `QUEST ACCEPT` | `QUEST ACCEPT <quest-id \| npc-id \| name>` | `OK {"quest_id":...,"quest_name":...,"target":...,"target_requirement":...,"current_progress":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `404 NPC_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Accepts an available quest from a quest reference or an NPC in the current room and returns its initial status as JSON. |
+| `QUEST SUBMIT` | `QUEST SUBMIT <quest-id \| npc-id \| name>` | `OK {"quest_id":...,"quest_name":...,"reward_items":[...],"reward_currency":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `404 NPC_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Completes a finished quest, consumes quest target items if applicable, grants rewards, and returns the submission summary as JSON. |
 
 ### Additional Events (RFC Extensions)
 
@@ -68,6 +72,7 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
 * **Named groups (`GROUP CREATE` / `GROUP JOIN` / `EVT GROUP INVITE`):** Rather than anonymous leader-keyed groups (RFC §5.3), groups have explicit player-chosen names: `GROUP CREATE <group-name>`, `GROUP JOIN <group-name>`, and `EVT GROUP INVITE <leader> <group-name>` so invited players know both who invited them and which group name to join.
+* **Quest subcommands (`QUEST` & `QUESTS`):** RFC §6.1.2 leaves quest progression details to each implementation. Instead of a single overloaded `QUEST <npc-name>` command, `QUEST` is split into explicit subcommands (`STATUS`, `ACCEPT`, `SUBMIT`) returning structured single-line JSON payloads, and `QUESTS` returns a sorted JSON array of the player's ongoing quest IDs (`OK ["quest_1",...]`, or `OK []` when none are active).
 
 
 

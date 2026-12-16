@@ -104,6 +104,6 @@ type RFCInspection struct {
 	ID          string          `json:"id"`
 	Name        string          `json:"name"`
 	Description string          `json:"description"`
-	Item        *RFCItemDetails `json:"item,omitempty"`
-	NPC         *RFCNPCDetails  `json:"npc,omitempty"`
+	ItemDetails *RFCItemDetails `json:"item,omitempty"`
+	NPCDetails  *RFCNPCDetails  `json:"npc,omitempty"`
 }

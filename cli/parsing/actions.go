@@ -227,30 +227,30 @@ func formatInspection(i world.RFCInspection) string {
 	if i.Description != "" {
 		fmt.Fprintf(&b, "%s\n", i.Description)
 	}
-	if i.Item != nil {
-		fmt.Fprintf(&b, "Type: %s | Quality: %s | Value: %d\n", i.Item.Type, i.Item.Quality, i.Item.Value)
+	if i.ItemDetails != nil {
+		fmt.Fprintf(&b, "Type: %s | Quality: %s | Value: %d\n", i.ItemDetails.Type, i.ItemDetails.Quality, i.ItemDetails.Value)
 		var stats []string
-		if i.Item.Stats.Attack != 0 {
-			stats = append(stats, fmt.Sprintf("ATK +%d", i.Item.Stats.Attack))
+		if i.ItemDetails.Stats.Attack != 0 {
+			stats = append(stats, fmt.Sprintf("ATK +%d", i.ItemDetails.Stats.Attack))
 		}
-		if i.Item.Stats.Defense != 0 {
-			stats = append(stats, fmt.Sprintf("DEF +%d", i.Item.Stats.Defense))
+		if i.ItemDetails.Stats.Defense != 0 {
+			stats = append(stats, fmt.Sprintf("DEF +%d", i.ItemDetails.Stats.Defense))
 		}
-		if i.Item.Stats.MaxHP != 0 {
-			stats = append(stats, fmt.Sprintf("MaxHP +%d", i.Item.Stats.MaxHP))
+		if i.ItemDetails.Stats.MaxHP != 0 {
+			stats = append(stats, fmt.Sprintf("MaxHP +%d", i.ItemDetails.Stats.MaxHP))
 		}
-		if i.Item.Stats.Heal != 0 {
-			stats = append(stats, fmt.Sprintf("Heal +%d", i.Item.Stats.Heal))
+		if i.ItemDetails.Stats.Heal != 0 {
+			stats = append(stats, fmt.Sprintf("Heal +%d", i.ItemDetails.Stats.Heal))
 		}
 		if len(stats) > 0 {
 			fmt.Fprintf(&b, "Stats: %s\n", strings.Join(stats, ", "))
 		}
 	}
-	if i.NPC != nil {
-		fmt.Fprintf(&b, "Behavior: %s\n", i.NPC.Behavior)
-		if i.NPC.Stats != nil {
+	if i.NPCDetails != nil {
+		fmt.Fprintf(&b, "Behavior: %s\n", i.NPCDetails.Behavior)
+		if i.NPCDetails.Stats != nil {
 			fmt.Fprintf(&b, "HP: %d/%d | ATK: %d | DEF: %d\n",
-				i.NPC.Stats.CurrentHP, i.NPC.Stats.MaxHP, i.NPC.Stats.Attack, i.NPC.Stats.Defense)
+				i.NPCDetails.Stats.CurrentHP, i.NPCDetails.Stats.MaxHP, i.NPCDetails.Stats.Attack, i.NPCDetails.Stats.Defense)
 		}
 	}
 	return strings.TrimRight(b.String(), "\n")

@@ -11,7 +11,7 @@ func buildItemInspection(item *world.Item) *world.RFCInspection {
 		ID:          item.ID,
 		Name:        item.Name,
 		Description: item.Description,
-		Item: &world.RFCItemDetails{
+		ItemDetails: &world.RFCItemDetails{
 			Quality:    item.Quality,
 			Type:       item.Type,
 			Value:      item.Value,
@@ -46,6 +46,6 @@ func buildNPCInspection(npc *world.NPC) *world.RFCInspection {
 		ID:          npc.ID,
 		Name:        npc.Name,
 		Description: npc.Description,
-		NPC:         details,
+		NPCDetails:  details,
 	}
 }

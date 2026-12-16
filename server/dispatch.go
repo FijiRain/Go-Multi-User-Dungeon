@@ -115,23 +115,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", string(data))
 
-	// Ajouter broadcast EVT : EVT ROOM PRESENCE ENTER <pseudo> - EVT ROOM PRESENCE LEAVE <pseudo>
-	// il faudra noter l'ancienne salle du joueur avant d'appeler s.game.MovePlayer(...) sinon on sait plus d'ou il vient
 	case "MOVE":
+		oldRoom, flag := s.getClientRoom(client, "MOVE")
+		if !flag{
+			return nil
+		}
 		ambushed, err := s.game.MovePlayer(client.pseudo, msg)
 		if err != nil {
-			switch {
-			case errors.Is(err, protocol.ErrNoExit):
-				client.logAndClient("err", protocol.ErrNoExit.Error())
-			case errors.Is(err, protocol.ErrInCombat):
-				client.logAndClient("err", protocol.ErrInCombat.Error())
-			case errors.Is(err, protocol.ErrPlayerNotFound):
-				ErrLogger.Error("MOVE player not found", "player", client.pseudo, "error", err)
-				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
-			default:
-				ErrLogger.Error("MOVE unexpected error", "player", client.pseudo, "error", err)
-				client.logAndClient("err", err.Error())
-			}
+			client.logAndClient("err", err.Error())
 			return nil
 		}
 		if ambushed {
@@ -139,11 +130,16 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			client.logAndClient("ok", "ambush")
 			return nil
 		}
-		info, ok := s.getClientRoom(client, "MOVE")
+		// Broadcast all old room the leaving
+		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+
+		newRoom, ok := s.getClientRoom(client, "MOVE")
 		if !ok {
 			return nil
 		}
-		client.logAndClient("ok", fmt.Sprintf("room=%v", info.Room.ID))
+		// Broadcast new room incoming
+		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+		client.logAndClient("ok", fmt.Sprintf("room=%v", newRoom.Room.ID))
 
 	case "QUEST":
 		// TODO
@@ -181,8 +177,6 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", txt)
 
-	// TODO
-	// Broadcast EVT: GROUP INVITE/JOIN/LEAVE.
 	case "GROUP":
 		err := s.handleGroup(client, msg)
 		if err != nil {
@@ -437,6 +431,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	// + broadcast EVT ROOM PRESENCE LEAVE/ENTER si ca marche
 	case "FLEE":
+		oldRoom, flag := s.getClientRoom(client, "FLEE")
+		if !flag{
+			return nil
+		}
+
 		combatLog, err := s.game.PlayerFleeAttempt(client.pseudo)
 		if err != nil {
 			switch {
@@ -461,6 +460,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
+
+		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+		newRoom, ok := s.getClientRoom(client, "FLEE")
+		if !ok {
+			return nil
+		}
+		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+	
 		data, _ := json.Marshal(combatLog)
 		InfLogger.Info("combat flee escaped",
 			"player", client.pseudo,

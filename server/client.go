@@ -40,7 +40,7 @@ func (s *Server) clientConnection(client *Client) {
 			}
 			s.game.RemovePlayer(client.pseudo)
 			if err == nil{
-				s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo))
+				s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 			}
 			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 			s.broadcastStats()

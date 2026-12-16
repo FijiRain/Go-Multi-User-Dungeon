@@ -37,7 +37,7 @@ func (s *Server) login(msg string, client *Client) error {
 		InfLogger.Info("client authenticated", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		client.logAndClient("ok", "connected")
 	} else {
-		client.logAndClient("err", protocol.ErrMissingUsername.Error())
+		return protocol.ErrMissingUsername
 	}
 	return nil
 }
@@ -58,6 +58,12 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			if err != nil {
 				return err
 			}
+			info, err := s.game.GetPlayerRoomInfo(client.pseudo)
+			if err != nil {
+				return err
+			}
+			s.broadcastRoom(info, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+			s.broadcastStats()
 			return nil
 		} else {
 			client.logAndClient("err", protocol.ErrNotAuthenticated.Error())
@@ -89,7 +95,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		// Potentiel refactor a faire pour la mise en JSON
 		data, e := json.Marshal(displayMap)
 		if e != nil {
-			ErrLogger.Error("WHO json marshal failed", "player", client.pseudo, "error", err)
+			ErrLogger.Error("WHO json marshal failed", "player", client.pseudo, "error", e)
 			client.logAndClient("err", e.Error())
 			return nil
 		}

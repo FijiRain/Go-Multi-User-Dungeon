@@ -1,8 +1,10 @@
 package parsing
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
+	"tap/internal/world"
 )
 
 func ParseEvent(eventMessage string) string {
@@ -34,6 +36,13 @@ func ParseEvent(eventMessage string) string {
 					return fmt.Sprintf("[ROOM] Player %s has entered the room.", parts[3])
 				case "LEAVE":
 					return fmt.Sprintf("[ROOM] Player %s has left the room.", parts[3])
+				}
+			}
+		case "COMBAT":
+			if len(parts) >= 4 {
+				var log world.RFCCombatLog
+				if err := json.Unmarshal([]byte(strings.Join(parts[3:], " ")), &log); err == nil {
+					return formatRoomCombat(parts[2], log)
 				}
 			}
 		}
@@ -69,4 +78,26 @@ func ParseEvent(eventMessage string) string {
 	default:
 		return eventMessage
 	}
+}
+
+func formatRoomCombat(player string, c world.RFCCombatLog) string {
+	var parts []string
+	if c.DamageDealt > 0 {
+		parts = append(parts, fmt.Sprintf("%s dealt %d damage to %s.", player, c.DamageDealt, c.TargetID))
+	}
+	if c.DamageReceived > 0 {
+		parts = append(parts, fmt.Sprintf("%s received %d damage.", player, c.DamageReceived))
+	}
+	if c.TargetKilled {
+		parts = append(parts, fmt.Sprintf("%s was defeated!", c.TargetID))
+	}
+	hp := fmt.Sprintf("%s HP: %d/%d", player, c.PlayerHP, c.PlayerMaxHP)
+	if c.TargetID != "" && c.TargetMaxHP > 0 {
+		hp += fmt.Sprintf(" | %s HP: %d/%d", c.TargetID, c.TargetHP, c.TargetMaxHP)
+	}
+	if c.CombatStatus != "" {
+		hp += fmt.Sprintf(" [%s]", c.CombatStatus)
+	}
+	parts = append(parts, hp)
+	return "[ROOM] " + strings.Join(parts, " ")
 }

@@ -49,6 +49,10 @@ func ParseError(errorMessage string) string {
 		return "Missing required argument."
 	case "UNKNOWN_COMMAND":
 		return "Unknown command."
+	case "UNKNOWN_GROUP_COMMAND":
+		return "Unknown group command. Use CREATE, INVITE, JOIN, LEAVE, or MEMBERS."
+	case "UNKNOWN_QUEST_COMMAND":
+		return "Unknown quest command. Use STATUS, ACCEPT, or SUBMIT."
 
 	// Group errors
 	case "NOT_IN_GROUP":

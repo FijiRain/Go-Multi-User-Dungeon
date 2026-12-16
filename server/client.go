@@ -28,27 +28,7 @@ type Client struct {
 }
 
 func (s *Server) clientConnection(client *Client) {
-	defer func(){
-		s.mu.Lock()
-		delete(s.allClients, client.clientCon)
-		s.mu.Unlock()
-		if client.pseudo != "" {
-			currRoom, err := s.game.GetPlayerRoomInfo(client.pseudo)
-			if err != nil{
-				ErrLogger.Error("room not found", "player", client.pseudo, "error", err)
-				// client.logAndClient("err", protocol.ErrRoomNotFound.Error())
-			}
-			s.game.RemovePlayer(client.pseudo)
-			if err == nil{
-				s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
-			}
-			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
-			s.broadcastStats()
-		} else {
-			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
-		}
-		client.clientCon.Close()
-	}()
+	defer s.clientDisconnection(client)
 
 	InfLogger.Info("client connected", "ip", client.clientCon.RemoteAddr().String())
 	reader := bufio.NewReader(client.clientCon)
@@ -81,4 +61,33 @@ func (s *Server) clientConnection(client *Client) {
 			return
 		}
 	}
+}
+
+func (s *Server) clientDisconnection(client *Client) {
+	defer client.clientCon.Close()
+	// delete player from the server client list
+	s.mu.Lock()
+	delete(s.allClients, client.clientCon)
+	s.mu.Unlock()
+	if client.pseudo != "" {
+		// get player current room
+		currRoom, roomErr := s.game.GetPlayerRoomInfo(client.pseudo)
+		// get player current group
+		groupName, groupErr :=  s.game.GetPlayerGroup(client.pseudo)
+		// remove player from the game
+		s.game.RemovePlayer(client.pseudo)
+		if roomErr == nil {
+			s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+		}
+		if groupErr == nil {
+			// broadcast the group members the departure if group wasn't left
+			 if members, err := s.game.GetGroupMembers(groupName); err == nil{
+				s.broadcastGroup(members, "evt", fmt.Sprintf("GROUP LEAVE %s", client.pseudo))
+			 }
+		}
+		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
+		s.broadcastStats()
+		} else {
+			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
+		}
 }

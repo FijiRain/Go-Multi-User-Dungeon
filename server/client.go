@@ -27,22 +27,22 @@ type Client struct {
 	clientCon net.Conn
 	pseudo    string
 	clientMu  sync.Mutex
-	cmdRate []time.Time
+	cmdRate   []time.Time
 }
 
-func watchCmdFlood(c *Client) bool{
+func watchCmdFlood(c *Client) bool {
 	now := time.Now()
 
 	var recent []time.Time
 	window := 1 * time.Second
-	for _, timestamp := range c.cmdRate{
-		if now.Sub(timestamp) < window{
+	for _, timestamp := range c.cmdRate {
+		if now.Sub(timestamp) < window {
 			recent = append(recent, timestamp)
 		}
 	}
 	recent = append(recent, now)
 	c.cmdRate = recent
-	if len(recent) > 15{
+	if len(recent) > 15 {
 		return true
 	}
 	return false
@@ -84,7 +84,7 @@ func (s *Server) clientConnection(client *Client) {
 	defer s.clientDisconnection(client)
 
 	InfLogger.Info("client connected", "ip", client.clientCon.RemoteAddr().String())
-	reader := bufio.NewReaderSize(client.clientCon, 1024) 
+	reader := bufio.NewReaderSize(client.clientCon, 1024)
 	for {
 		line, p, err := reader.ReadLine()
 		if err != nil {
@@ -98,7 +98,7 @@ func (s *Server) clientConnection(client *Client) {
 			// clean all chars after 1024 btyes not to have them at the next cmd
 			for p {
 				_, p, err = reader.ReadLine()
-				if err != nil{
+				if err != nil {
 					return
 				}
 			}
@@ -109,13 +109,13 @@ func (s *Server) clientConnection(client *Client) {
 			player = "unauthenticated"
 		}
 
-		if !watchCmdFlood(client){
+		if !watchCmdFlood(client) {
 			action, msg, parseErr := protocol.ParseLine(string(line))
 			if parseErr != nil {
 				ErrLogger.Warn("invalid line", "ip", client.clientCon.RemoteAddr().String(), "player", player, "error", parseErr)
 				client.logAndClient("err", parseErr.Error())
 				continue
-			} 
+			}
 			InfLogger.Info("command received", "ip", client.clientCon.RemoteAddr().String(), "player", player, "action", action, "args", msg)
 			cmd_err := s.dispatcher(action, msg, client)
 			if cmd_err != nil {
@@ -124,7 +124,7 @@ func (s *Server) clientConnection(client *Client) {
 		} else {
 			ErrLogger.Warn("command flooding detected", "ip", client.clientCon.RemoteAddr().String())
 			client.logAndClient("err", protocol.ErrFlood.Error())
-			return 
+			return
 		}
 		if client.state == T {
 			return

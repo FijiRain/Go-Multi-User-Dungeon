@@ -1,9 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"tap/internal/world"
-	"fmt"
 )
 
 // Broadcast event all players in a room except the one at the origin of the action

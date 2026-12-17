@@ -30,8 +30,8 @@ var (
 	ErrUnknownCommand = errors.New("400 UNKNOWN_COMMAND")
 	ErrGroupCmd       = errors.New("400 UNKNOWN_GROUP_COMMAND")
 	ErrForbChar       = errors.New("400 FORBIDDEN_CHARACTER")
-	ErrTooLong		  = errors.New("400 LINE_TOO_LONG")
-	ErrFlood		  = errors.New("429 RATE_LIMITED")
+	ErrTooLong        = errors.New("400 LINE_TOO_LONG")
+	ErrFlood          = errors.New("429 RATE_LIMITED")
 )
 
 // Authentication/session errors

@@ -15,26 +15,26 @@ type Server struct {
 	mu         sync.RWMutex
 	game       *game.Game
 	chatStream chan Chat
-	recentCon  map [string][]time.Time
+	recentCon  map[string][]time.Time
 }
 
-func watchTCPFlood(con net.Conn, s *Server) bool{
+func watchTCPFlood(con net.Conn, s *Server) bool {
 	now := time.Now()
 	host, _, err := net.SplitHostPort(con.RemoteAddr().String())
 	if err != nil {
 		host = con.RemoteAddr().String() // by default it take the ephemeral adress
 	}
-	
+
 	var recent []time.Time
 	window := 5 * time.Second // 5s window
-	for _, timestamp := range s.recentCon[host]{
-		if now.Sub(timestamp) < window{
+	for _, timestamp := range s.recentCon[host] {
+		if now.Sub(timestamp) < window {
 			recent = append(recent, timestamp)
 		}
 	}
 	recent = append(recent, now)
 	s.recentCon[host] = recent
-	if len(recent) > 10{ // limit same client connection to 10 in 5s
+	if len(recent) > 10 { // limit same client connection to 10 in 5s
 		return true
 	}
 	return false
@@ -54,10 +54,10 @@ func main() {
 	}
 
 	s := &Server{allClients: make(map[net.Conn]*Client),
-				 game: game.NewGame(gameWorld),
-				 chatStream: make(chan Chat),
-				 recentCon: make(map[string][]time.Time),
-				}
+		game:       game.NewGame(gameWorld),
+		chatStream: make(chan Chat),
+		recentCon:  make(map[string][]time.Time),
+	}
 
 	l, err := net.Listen("tcp", "localhost:6767")
 	if err != nil {
@@ -74,10 +74,10 @@ func main() {
 			ErrLogger.Error("accept failed", "error", err)
 			continue
 		}
-		if !watchTCPFlood(con, s){
+		if !watchTCPFlood(con, s) {
 			client := &Client{state: C, clientCon: con, cmdRate: make([]time.Time, 0, 15)}
 			client.logAndClient("ok", "hello proto=1")
-			
+
 			s.mu.Lock()
 			s.allClients[con] = client
 			s.mu.Unlock()

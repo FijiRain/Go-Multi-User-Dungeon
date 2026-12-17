@@ -36,6 +36,7 @@ var (
 	ErrMissingUsername  = errors.New("202 MISSING_USERNAME")
 	ErrNotAuthenticated = errors.New("203 NOT_AUTHENTICATED")
 	ErrAlreadyConnected = errors.New("204 ALREADY_CONNECTED")
+	ErrSpaceInPseudo	= errors.New("205 SPACE_IN_USERNAME")
 )
 
 // Movement/world lookup errors

@@ -3,14 +3,19 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"tap/internal/world"
 	"tap/protocol"
 )
 
 func (s *Server) login(msg string, client *Client) error {
+	if strings.Contains(msg, " "){
+		return protocol.ErrSpaceInPseudo
+	}
 	if msg != "" {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -192,6 +197,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			}
 			return nil
 		}
+		InfLogger.Info("npc interaction", "player", client.pseudo, "npc", msg)
 		client.logAndClient("ok", txt)
 
 	case "GROUP":
@@ -366,11 +372,90 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		InfLogger.Info("ITEM DROPPED", "player", client.pseudo, "room", roomID, "item", item)
 		client.logAndClient("ok", fmt.Sprintf("dropped=%s", item))
 
+	case "INSPECT":
+		description, err := s.game.InspectTarget(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		data, jsonErr := json.Marshal(description)
+		if jsonErr != nil{
+			ErrLogger.Error("INSPECT json marshal failed", "player", client.pseudo, "error", jsonErr)
+			client.logAndClient("err", jsonErr.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
+
+// Merchant commands __________________________________________
+	case "BUY":
+		transac, err := s.game.BuyItem(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		data, jsonErr := json.Marshal(transac)
+		if jsonErr != nil{
+			ErrLogger.Error("BUY json marshal failed", "player", client.pseudo, "error", jsonErr)
+			client.logAndClient("err", jsonErr.Error())
+			return nil
+		}
+		InfLogger.Info("item bought",
+			"player", client.pseudo,
+			"merchant", transac.MerchantID,
+			"item", transac.ItemID,
+			"gain", transac.Gain,
+			"balance", transac.PlayerBalance,
+		)
+		client.logAndClient("ok", string(data))
+
+	case "SELL":
+		transac, err := s.game.SellItem(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		data, jsonErr := json.Marshal(transac)
+		if jsonErr != nil{
+			ErrLogger.Error("SELL json marshal failed", "player", client.pseudo, "error", jsonErr)
+			client.logAndClient("err", jsonErr.Error())
+			return nil
+		}
+		InfLogger.Info("item sold",
+			"player", client.pseudo,
+			"merchant", transac.MerchantID,
+			"item", transac.ItemID,
+			"gain", transac.Gain,
+			"balance", transac.PlayerBalance,
+		)
+		client.logAndClient("ok", string(data))
+
+	case "SHOP":
+		shop, err := s.game.WindowShop(client.pseudo, msg)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		data, jsonErr := json.Marshal(shop)
+		if jsonErr != nil{
+			ErrLogger.Error("SHOP json marshal failed", "player", client.pseudo, "error", jsonErr)
+			client.logAndClient("err", jsonErr.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(data))
+
+	case "BALANCE":
+		bal, err := s.game.GetBalance(client.pseudo)
+		if err != nil {
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", fmt.Sprintf("%d", bal))
+
 // Combat commands ____________________________________________
 	case "ATTACK":
 		// Get current room to broadcast combat info
-		room, ok := s.getClientRoom(client, "ATTACK")
-		if !ok{
+		oldRoom, ok := s.getClientRoom(client, "ATTACK")
+		if !ok {
 			return nil
 		}
 		combatLog, err := s.game.SimulatePlayerAttack(client.pseudo, msg)
@@ -392,13 +477,17 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"target_killed", combatLog.TargetKilled,
 			"status", combatLog.CombatStatus,
 		)
-		s.broadcastRoom(room, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		if newRoom, ok := s.getClientRoom(client, "ATTACK"); ok && newRoom.Room.ID != oldRoom.Room.ID {
+			s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+			s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+		}
 		client.logAndClient("ok", string(data))
 
 	case "DEFEND":
 		// Get current room to broadcast combat info
-		room, ok := s.getClientRoom(client, "DEFEND")
-		if !ok{
+		oldRoom, ok := s.getClientRoom(client, "DEFEND")
+		if !ok {
 			return nil
 		}
 		combatLog, err := s.game.ApplyPlayerBlock(client.pseudo)
@@ -422,7 +511,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"player_hp", combatLog.PlayerHP,
 			"status", combatLog.CombatStatus,
 		)
-		s.broadcastRoom(room, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		if newRoom, ok := s.getClientRoom(client, "DEFEND"); ok && newRoom.Room.ID != oldRoom.Room.ID {
+			s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+			s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+		}
 		client.logAndClient("ok", string(data))
 
 	case "STATUS":
@@ -467,6 +560,10 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 						"status", combatLog.CombatStatus,
 					)
 					s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+					if newRoom, ok := s.getClientRoom(client, "FLEE"); ok && newRoom.Room.ID != oldRoom.Room.ID {
+						s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
+						s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+					}
 				}
 				client.logAndClient("err", protocol.ErrFleeFailed.Error())
 			case errors.Is(err, protocol.ErrPlayerNotFound):
@@ -493,6 +590,18 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
 		client.logAndClient("ok", string(data))
+
+// Miscellaneous commands ____________________________________________
+	case "HELP":
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		enc.SetEscapeHTML(false)
+		if err := enc.Encode(helpCommands); err != nil {
+			ErrLogger.Error("HELP json marshal failed", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+			return nil
+		}
+		client.logAndClient("ok", string(bytes.TrimSpace(buf.Bytes())))
 
 	default:
 		client.logAndClient("err", protocol.ErrUnknownCommand.Error())

@@ -50,7 +50,7 @@ All custom codes stay within the non-fatal `3xx`/`4xx` ranges (never `9xx`) so c
 
 ### Additional Commands (RFC Extensions)
 
-To support equipment slots and consumable items alongside RFC §6.1.1 combat mechanics, the server implements the following additional commands:
+To support equipment slots, consumables, trading, quests, inspection, and in-game help alongside RFC §6.1 mechanics, the server implements the following additional commands:
 
 | Command | Syntax | Success Response | Error Codes | Purpose |
 |---|---|---|---|---|
@@ -62,6 +62,12 @@ To support equipment slots and consumable items alongside RFC §6.1.1 combat mec
 | `QUEST STATUS` | `QUEST STATUS <quest-id \| name>` | `OK {"quest_id":...,"quest_name":...,"target":...,"target_requirement":...,"current_progress":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Returns the player's current progress on an accepted quest as JSON. |
 | `QUEST ACCEPT` | `QUEST ACCEPT <quest-id \| npc-id \| name>` | `OK {"quest_id":...,"quest_name":...,"target":...,"target_requirement":...,"current_progress":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `404 NPC_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Accepts an available quest from a quest reference or an NPC in the current room and returns its initial status as JSON. |
 | `QUEST SUBMIT` | `QUEST SUBMIT <quest-id \| npc-id \| name>` | `OK {"quest_id":...,"quest_name":...,"reward_items":[...],"reward_currency":...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `404 NPC_NOT_FOUND`, `406 NO_QUEST_AVAILABLE` | Completes a finished quest, consumes quest target items if applicable, grants rewards, and returns the submission summary as JSON. |
+| `INSPECT` | `INSPECT <item \| npc>` | `OK {"target_type":"item\|npc","id":...,"name":...,"description":...,...}` | `400 MISSING_ARGUMENT`, `404 PLAYER_NOT_FOUND`, `404 ITEM_NOT_FOUND`, `404 NPC_NOT_FOUND`, `413 NPC_IS_DEAD` | Returns detailed stats and description of an item (in room, inventory, equipment, or merchant shop) or NPC in reach as JSON. |
+| `SHOP` | `SHOP <merchant>` | `OK {"item_id":price,...}` | `404 PLAYER_NOT_FOUND`, `404 NPC_NOT_FOUND`, `412 NPC_IS_HOSTILE`, `413 NPC_IS_DEAD`, `421 NPC_NOT_MERCHANT` | Lists the items and prices sold by a merchant in the current room as a JSON object. |
+| `BUY` | `BUY <item-id \| name>` | `OK {"merchant_id":...,"item_id":...,"player_balance":...,"gain":...}` | `404 PLAYER_NOT_FOUND`, `404 ITEM_NOT_FOUND`, `412 NPC_IS_HOSTILE`, `413 NPC_IS_DEAD`, `422 NO_SELLER_FOR_ITEM`, `423 INSUFFICIENT_FUNDS` | Purchases an item from a merchant in the current room and returns the transaction summary as JSON. |
+| `SELL` | `SELL <item-id \| name>` | `OK {"merchant_id":...,"item_id":...,"player_balance":...,"gain":...}` | `404 PLAYER_NOT_FOUND`, `404 ITEM_NOT_FOUND`, `404 ITEM_NOT_IN_INVENTORY`, `412 NPC_IS_HOSTILE`, `413 NPC_IS_DEAD`, `421 NPC_NOT_MERCHANT`, `424 ITEM_NOT_SELLABLE` | Sells an item from inventory to a merchant in the current room for half its value and returns the transaction summary as JSON. |
+| `BALANCE` | `BALANCE` | `OK <amount>` | `404 PLAYER_NOT_FOUND` | Returns the player's current gold balance as an integer. |
+| `HELP` | `HELP` | `OK {"<command>":"<description>",...}` | — | Returns a JSON object mapping all supported commands and subcommands to brief gameplay descriptions. |
 
 ### Additional Events (RFC Extensions)
 

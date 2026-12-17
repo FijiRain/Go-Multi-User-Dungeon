@@ -96,11 +96,10 @@ func (s *Server) handleGroup(c *Client, m string) error {
 		}
 		c.logAndClient("ok", "")
 		groupMembers, err := s.game.GetGroupMembers(groupName)
-		if err != nil {
-			s.broadcastGroup(groupMembers, "err", err.Error())
-			return nil
+		if err == nil { // it means there's still members in the group
+			s.broadcastGroup(groupMembers, "evt", fmt.Sprintf("GROUP LEAVE %s", c.pseudo))
 		}
-		s.broadcastGroup(groupMembers, "evt", fmt.Sprintf("GROUP LEAVE %s", c.pseudo))
+		return nil
 	}
 	return nil
 }

@@ -25,9 +25,9 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			c.logAndClient("err", err.Error())
 			return nil
 		}
-		data, jsonErr := json.Marshal(status) // log le JSON sur le serveur ?
+		data, jsonErr := json.Marshal(status)
 		if jsonErr != nil{
-			ErrLogger.Error("STATUS json marshal failed", "player", c.pseudo, "error", err)
+			ErrLogger.Error("STATUS json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
 			return nil
 		}
@@ -39,7 +39,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			c.logAndClient("err", err.Error())
 			return nil
 		}
-		data, jsonErr := json.Marshal(newQuest) // log le JSON sur le serveur ?
+		data, jsonErr := json.Marshal(newQuest)
 		if jsonErr != nil{
 			ErrLogger.Error("ACCEPT json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
@@ -54,7 +54,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			c.logAndClient("err", err.Error())
 			return nil
 		}
-		data, jsonErr := json.Marshal(submitQuest) // log le JSON sur le serveur ?
+		data, jsonErr := json.Marshal(submitQuest)
 		if jsonErr != nil{
 			ErrLogger.Error("SUBMIT json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())

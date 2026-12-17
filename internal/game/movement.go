@@ -1,7 +1,6 @@
 package game
 
 import (
-	"slices"
 	"strings"
 	"tap/internal/world"
 	"tap/protocol"
@@ -95,18 +94,23 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	}
 	// Get present friendly NPCs and living enemies
 	roomNPCs := []string{}
+	roomNPCCounts := make(map[string]int, len(room.NPCIDs))
 	for _, NPCID := range room.NPCIDs {
 		NPC := g.World.NPCs[NPCID]
 		if player.IsNPCAlive(NPC) {
 			roomNPCs = append(roomNPCs, NPC.Name)
+			roomNPCCounts[NPC.Name]++
 		}
 	}
-	// Get enemies from player encounter (without duplicating)
+	// Get enemies from player encounter
 	if player.ActiveEncounter != nil {
+		isAmbush := player.ActiveEncounter.DestinationID != ""
 		for _, enemy := range player.ActiveEncounter.Enemies {
-			if !slices.Contains(roomNPCs, enemy.Name) {
-				roomNPCs = append(roomNPCs, enemy.Name)
+			if !isAmbush && roomNPCCounts[enemy.Name] > 0 {
+				roomNPCCounts[enemy.Name]--
+				continue
 			}
+			roomNPCs = append(roomNPCs, enemy.Name)
 		}
 	}
 	// Get item list

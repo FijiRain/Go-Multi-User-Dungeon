@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"os"
 	"sync"
 	"tap/protocol"
 )
@@ -32,18 +31,25 @@ func (s *Server) clientConnection(client *Client) {
 	defer s.clientDisconnection(client)
 
 	InfLogger.Info("client connected", "ip", client.clientCon.RemoteAddr().String())
-	reader := bufio.NewReader(client.clientCon)
+	reader := bufio.NewReaderSize(client.clientCon, 1024) 
 	for {
-		line, err := reader.ReadBytes(byte('\n'))
+		line, p, err := reader.ReadLine()
 		if err != nil {
 			if !errors.Is(err, io.EOF) {
 				ErrLogger.Warn("read error", "ip", client.clientCon.RemoteAddr().String(), "error", err)
 			}
 			return
 		}
-		if len(line) > 1024 {
-			fmt.Println("NO")
-			os.Exit(1)
+		if p {
+			client.logAndClient("err", protocol.ErrTooLong.Error())
+			// clean all chars after 1024 btyes not to have them at the next cmd
+			for p {
+				_, p, err = reader.ReadLine()
+				if err != nil{
+					return
+				}
+			}
+			continue
 		}
 		player := client.pseudo
 		if player == "" {

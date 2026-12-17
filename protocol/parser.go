@@ -9,10 +9,10 @@ import (
 func validChar (s string) bool {
 	for _, r := range s {
 		if unicode.IsControl(r) && r != '\n' && r != '\r'{
-			return true
+			return false
 		}
 	}
-	return false
+	return true
 }
 
 func ParseLine(l string) (string, string, error) {

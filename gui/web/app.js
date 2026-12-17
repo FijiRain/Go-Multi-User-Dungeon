@@ -36,7 +36,6 @@ const chatHistory = { GLOBAL: [], ROOM: [], GROUP: [] };
 
 const inventoryList = document.getElementById("inventory-list");
 const itemInput = document.getElementById("item-input");
-const takeBtn = document.getElementById("take-btn");
 const dropBtn = document.getElementById("drop-btn");
 const refreshInvBtn = document.getElementById("refresh-inv-btn");
 
@@ -165,13 +164,6 @@ function renderInventory(items) {
 
 renderInventory([]);
 
-takeBtn.addEventListener("click", () => {
-    const name = itemInput.value.trim();
-    if (name) {
-        sendCmd("TAKE " + name);
-        itemInput.value = "";
-    }
-})
 
 dropBtn.addEventListener("click", () => {
     const name = itemInput.value.trim();

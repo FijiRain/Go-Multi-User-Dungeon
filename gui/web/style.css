@@ -134,4 +134,22 @@ body {
 
 .chat-tab.active {font-weight: bold; background: #333; color: #fff;}
 
+#inventory-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.inv-slot {
+    aspect-ratio: 1;
+    background: #222;
+    border: 1px solid #555;
+    color: #eee;
+    font-size: 11px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+}
+
+.inv-slot.empty {background: #18181b; opacity: 0.45; cursor: default;}
+.inv-slot.selected {border: 2px solid #d4af37; background: #2e2a1f;}
+  
 .item-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; }

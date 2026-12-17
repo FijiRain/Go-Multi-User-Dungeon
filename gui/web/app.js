@@ -34,6 +34,20 @@ let currentScope = "GLOBAL";
 
 const chatHistory = { GLOBAL: [], ROOM: [], GROUP: [] };
 
+const inventoryList = document.getElementById("inventory-list");
+const itemInput = document.getElementById("item-input");
+const takeBtn = document.getElementById("take-btn");
+const dropBtn = document.getElementById("drop-btn");
+const refreshInvBtn = document.getElementById("refresh-inv-btn");
+
+let pendingList = "";
+let selectedItem = null;
+
+function requestInventory() {
+    pendingList = "INVENTORY";
+    sendCmd("INVENTORY");
+}
+
 for (const [dir, btn] of Object.entries(exitButtons)) {
     btn.hidden = true;
     btn.addEventListener("click", () => {
@@ -58,7 +72,29 @@ function renderRoom(data) {
     roomEntities.textContent = "";
     addEntityLine("Players: " + ((data.players || []).join(", ") || "none"));
     addEntityLine("NPCs: " + ((data.npcs || []).join(", ") || "none"));
-    addEntityLine("Items: " + ((data.items || []).join(", ") || "none"));
+    if ((data.items || []).length === 0) {
+        addEntityLine("Items: none");
+    }
+    else {
+        addEntityLine("Items:");
+        for (const item of data.items) {
+            const row = document.createElement("div");
+            row.classList.add("item-row");
+
+            const label = document.createElement("span");
+            label.textContent = item;
+
+            const btn = document.createElement("button");
+            btn.textContent = "Take";
+            btn.addEventListener("click", () => {
+                sendCmd("TAKE " + item);
+            });
+
+            row.appendChild(label);
+            row.appendChild(btn);
+            roomEntities.appendChild(row);
+        }
+    }
     roomCount.textContent = (data.players || []).length;
 }
 
@@ -97,6 +133,58 @@ function sendChat() {
 }
 sendBtn.addEventListener("click", sendChat);
 chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { sendChat(); } });
+
+function renderInventory(items) {
+    inventoryList.textContent = ""
+    items = items || [];
+    const totalSlots = Math.max(12, items.length);
+    for (let i = 0; i < totalSlots; i++) {
+        const slot = document.createElement("div");
+        slot.classList.add("inv-slot");
+        if (i < items.length) {
+            const item = items[i];
+            slot.textContent = item;
+            if (item === selectedItem) {
+                slot.classList.add("selected");
+            }
+            slot.addEventListener("click", () => {
+                for (const s of inventoryList.querySelectorAll(".inv-slot")) {
+                    s.classList.remove("selected");
+                }
+                slot.classList.add("selected");
+                selectedItem = item;
+                itemInput.value = item;
+            })
+        }
+        else {
+            slot.classList.add("empty");
+        }
+        inventoryList.appendChild(slot);
+    }
+}
+
+renderInventory([]);
+
+takeBtn.addEventListener("click", () => {
+    const name = itemInput.value.trim();
+    if (name) {
+        sendCmd("TAKE " + name);
+        itemInput.value = "";
+    }
+})
+
+dropBtn.addEventListener("click", () => {
+    const name = itemInput.value.trim();
+    if (name) {
+        sendCmd("DROP " + name);
+        itemInput.value = "";
+        selectedItem = null
+    }
+})
+
+refreshInvBtn.addEventListener("click", () => {
+    requestInventory()
+})
 
 function addLog(text) {
     const line = document.createElement("div");
@@ -157,6 +245,7 @@ connect.addEventListener("click", () => {
         if (event.data === "OK connected") {
             sendCmd("LOOK");
             sendCmd("WHO");
+            requestInventory();
         }
         if (event.data.startsWith("OK room=")) {
             sendCmd("LOOK");
@@ -195,6 +284,22 @@ connect.addEventListener("click", () => {
                 renderRoom(currentRoomData);
             }
         }
+        if (event.data.startsWith("OK taken=") || event.data.startsWith("OK dropped=")) {
+            sendCmd("LOOK");
+            requestInventory();
+        }
+        if (event.data.startsWith("OK [")) {
+            try {
+                const arr = JSON.parse(event.data.slice(3));
+                if (Array.isArray(arr)) {
+                    const isItemList = arr.length > 0 ? typeof arr[0] === "string" : pendingList === "INVENTORY";
+                    if (isItemList) {
+                        renderInventory(arr);
+                        pendingList = "";
+                    }
+                }
+            } catch {}
+        }
     }
 
     socket.onclose = () => {
@@ -205,6 +310,8 @@ connect.addEventListener("click", () => {
             roomCount.textContent = "0";
             serverCount.textContent = "0";
             for (const btn of Object.values(exitButtons)) { btn.hidden = true; }
+            selectedItem = null;
+            renderInventory([]);
         }
     }
 });

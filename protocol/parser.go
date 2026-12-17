@@ -6,9 +6,9 @@ import (
 	"unicode/utf8"
 )
 
-func validChar (s string) bool {
+func validChar(s string) bool {
 	for _, r := range s {
-		if unicode.IsControl(r) && r != '\n' && r != '\r'{
+		if unicode.IsControl(r) && r != '\n' && r != '\r' {
 			return false
 		}
 	}

@@ -75,7 +75,7 @@ func main() {
 			continue
 		}
 		if !watchTCPFlood(con, s){
-			client := &Client{state: C, clientCon: con}
+			client := &Client{state: C, clientCon: con, cmdRate: make([]time.Time, 0, 15)}
 			client.logAndClient("ok", "hello proto=1")
 			
 			s.mu.Lock()

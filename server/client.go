@@ -7,8 +7,9 @@ import (
 	"io"
 	"net"
 	"sync"
-	"tap/protocol"
 	"tap/internal/world"
+	"tap/protocol"
+	"time"
 )
 
 type State string
@@ -26,6 +27,25 @@ type Client struct {
 	clientCon net.Conn
 	pseudo    string
 	clientMu  sync.Mutex
+	cmdRate []time.Time
+}
+
+func watchCmdFlood(c *Client) bool{
+	now := time.Now()
+
+	var recent []time.Time
+	window := 1 * time.Second
+	for _, timestamp := range c.cmdRate{
+		if now.Sub(timestamp) < window{
+			recent = append(recent, timestamp)
+		}
+	}
+	recent = append(recent, now)
+	c.cmdRate = recent
+	if len(recent) > 15{
+		return true
+	}
+	return false
 }
 
 func (s *Server) getClientRoom(client *Client, cmd string) (*world.RFCRoomInfo, bool) {
@@ -89,17 +109,22 @@ func (s *Server) clientConnection(client *Client) {
 			player = "unauthenticated"
 		}
 
-		action, msg, parseErr := protocol.ParseLine(string(line))
-		if parseErr != nil {
-			ErrLogger.Warn("invalid line", "ip", client.clientCon.RemoteAddr().String(), "player", player, "error", parseErr)
-			client.logAndClient("err", parseErr.Error())
-			continue
-		}
-		InfLogger.Info("command received", "ip", client.clientCon.RemoteAddr().String(), "player", player, "action", action, "args", msg)
-
-		cmd_err := s.dispatcher(action, msg, client)
-		if cmd_err != nil {
-			client.logAndClient("err", cmd_err.Error())
+		if !watchCmdFlood(client){
+			action, msg, parseErr := protocol.ParseLine(string(line))
+			if parseErr != nil {
+				ErrLogger.Warn("invalid line", "ip", client.clientCon.RemoteAddr().String(), "player", player, "error", parseErr)
+				client.logAndClient("err", parseErr.Error())
+				continue
+			} 
+			InfLogger.Info("command received", "ip", client.clientCon.RemoteAddr().String(), "player", player, "action", action, "args", msg)
+			cmd_err := s.dispatcher(action, msg, client)
+			if cmd_err != nil {
+				client.logAndClient("err", cmd_err.Error())
+			}
+		} else {
+			ErrLogger.Warn("command flooding detected", "ip", client.clientCon.RemoteAddr().String())
+			client.logAndClient("err", protocol.ErrFlood.Error())
+			return 
 		}
 		if client.state == T {
 			return
@@ -132,6 +157,6 @@ func (s *Server) clientDisconnection(client *Client) {
 		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		s.broadcastStats()
 	} else {
-		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
+		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 	}
 }

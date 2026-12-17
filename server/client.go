@@ -8,6 +8,7 @@ import (
 	"net"
 	"sync"
 	"tap/protocol"
+	"tap/internal/world"
 )
 
 type State string
@@ -25,6 +26,38 @@ type Client struct {
 	clientCon net.Conn
 	pseudo    string
 	clientMu  sync.Mutex
+}
+
+func (s *Server) getClientRoom(client *Client, cmd string) (*world.RFCRoomInfo, bool) {
+	info, err := s.game.GetPlayerRoomInfo(client.pseudo)
+	if err != nil {
+		switch {
+		case errors.Is(err, protocol.ErrPlayerNotFound):
+			ErrLogger.Error(cmd+" player not found", "player", client.pseudo, "error", err)
+			client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
+		case errors.Is(err, protocol.ErrRoomNotFound):
+			ErrLogger.Error(cmd+" room not found", "player", client.pseudo, "error", err)
+			client.logAndClient("err", protocol.ErrRoomNotFound.Error())
+		default:
+			ErrLogger.Error(cmd+" unexpected error", "player", client.pseudo, "error", err)
+			client.logAndClient("err", err.Error())
+		}
+		return nil, false
+	}
+	return info, true
+}
+
+func (s *Server) getClientByPseudo(pseudo string) (*Client, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, client := range s.allClients {
+		if client.state == A {
+			if pseudo == client.pseudo {
+				return client, true
+			}
+		}
+	}
+	return nil, false
 }
 
 func (s *Server) clientConnection(client *Client) {

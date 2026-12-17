@@ -170,13 +170,33 @@ func formatRoomInfo(info world.RFCRoomInfo) string {
 		fmt.Fprintf(&b, "Players: %s\n", strings.Join(info.Players, ", "))
 	}
 	if len(info.NPCs) > 0 {
-		fmt.Fprintf(&b, "NPCs:    %s\n", strings.Join(info.NPCs, ", "))
+		fmt.Fprintf(&b, "NPCs:    %s\n", strings.Join(formatNPCList(info.NPCs), ", "))
 	}
 	if len(info.Items) > 0 {
 		fmt.Fprintf(&b, "Items:   %s\n", strings.Join(info.Items, ", "))
 	}
 
 	return strings.TrimRight(b.String(), "\n")
+}
+
+func formatNPCList(npcs []string) []string {
+	counts := make(map[string]int, len(npcs))
+	order := make([]string, 0, len(npcs))
+	for _, name := range npcs {
+		if counts[name] == 0 {
+			order = append(order, name)
+		}
+		counts[name]++
+	}
+	formatted := make([]string, 0, len(order))
+	for _, name := range order {
+		if counts[name] > 1 {
+			formatted = append(formatted, fmt.Sprintf("%s (x%d)", name, counts[name]))
+		} else {
+			formatted = append(formatted, name)
+		}
+	}
+	return formatted
 }
 
 func formatWho(m map[string]any) string {

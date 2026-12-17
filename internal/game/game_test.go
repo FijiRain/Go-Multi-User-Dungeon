@@ -413,6 +413,26 @@ func TestGetPlayerRoomInfo(t *testing.T) {
 	if count != 1 {
 		t.Errorf("expected Goblin to appear exactly once, got %d in %v", count, info.NPCs)
 	}
+
+	// Multi-enemy road ambush should include every ambush enemy
+	p.ActiveEncounter = nil
+	p.CurrentRoomID = "room.town"
+	if err := g.startEncounter(p, testNPCs(g, "npc.goblin", "npc.goblin", "npc.goblin"), "room.forest"); err != nil {
+		t.Fatalf("startEncounter multi-enemy road ambush failed: %v", err)
+	}
+	info, err = g.GetPlayerRoomInfo("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
+	}
+	count = 0
+	for _, name := range info.NPCs {
+		if name == "Goblin" {
+			count++
+		}
+	}
+	if count != 3 {
+		t.Errorf("expected 3 Goblins in multi-enemy ambush, got %d in %v", count, info.NPCs)
+	}
 }
 
 // --- Inventory, Equipment & Consumables ---
@@ -1004,8 +1024,8 @@ func TestMultiplayer_PerPlayerMobIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("p1 GetPlayerRoomInfo failed: %v", err)
 	}
-	if slices.Contains(info1.NPCs, "npc.goblin") {
-		t.Error("expected npc.goblin to be hidden from p1 after p1 killed it")
+	if slices.Contains(info1.NPCs, "Goblin") {
+		t.Error("expected Goblin to be hidden from p1 after p1 killed it")
 	}
 
 	// Player 2 should still see the goblin and be able to fight a fresh full-HP copy
@@ -1013,8 +1033,8 @@ func TestMultiplayer_PerPlayerMobIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("p2 GetPlayerRoomInfo failed: %v", err)
 	}
-	if !slices.Contains(info2.NPCs, "npc.goblin") {
-		t.Error("expected npc.goblin to remain visible to p2")
+	if !slices.Contains(info2.NPCs, "Goblin") {
+		t.Error("expected Goblin to remain visible to p2")
 	}
 	if err := g.startEncounter(p2, testNPCs(g, "npc.goblin"), ""); err != nil {
 		t.Fatalf("p2 startEncounter failed: %v", err)

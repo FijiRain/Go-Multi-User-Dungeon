@@ -18,7 +18,6 @@ type Server struct {
 	recentCon  map [string][]time.Time
 }
 
-// > 10 en 10s
 func watchTCPFlood(con net.Conn, s *Server) bool{
 	now := time.Now()
 	host, _, err := net.SplitHostPort(con.RemoteAddr().String())
@@ -27,7 +26,7 @@ func watchTCPFlood(con net.Conn, s *Server) bool{
 	}
 	
 	var recent []time.Time
-	window := 10 * time.Second
+	window := 5 * time.Second // 5s window
 	for _, timestamp := range s.recentCon[host]{
 		if now.Sub(timestamp) < window{
 			recent = append(recent, timestamp)
@@ -35,7 +34,7 @@ func watchTCPFlood(con net.Conn, s *Server) bool{
 	}
 	recent = append(recent, now)
 	s.recentCon[host] = recent
-	if len(recent) > 10{
+	if len(recent) > 10{ // limit same client connection to 10 in 5s
 		return true
 	}
 	return false

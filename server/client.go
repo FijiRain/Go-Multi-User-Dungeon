@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"sync"
 	"tap/protocol"
 )
@@ -40,6 +41,10 @@ func (s *Server) clientConnection(client *Client) {
 			}
 			return
 		}
+		if len(line) > 1024 {
+			fmt.Println("NO")
+			os.Exit(1)
+		}
 		player := client.pseudo
 		if player == "" {
 			player = "unauthenticated"
@@ -73,7 +78,7 @@ func (s *Server) clientDisconnection(client *Client) {
 		// get player current room
 		currRoom, roomErr := s.game.GetPlayerRoomInfo(client.pseudo)
 		// get player current group
-		groupName, groupErr :=  s.game.GetPlayerGroup(client.pseudo)
+		groupName, groupErr := s.game.GetPlayerGroup(client.pseudo)
 		// remove player from the game
 		s.game.RemovePlayer(client.pseudo)
 		if roomErr == nil {
@@ -81,13 +86,13 @@ func (s *Server) clientDisconnection(client *Client) {
 		}
 		if groupErr == nil {
 			// broadcast the group members the departure if group wasn't left
-			 if members, err := s.game.GetGroupMembers(groupName); err == nil{
+			if members, err := s.game.GetGroupMembers(groupName); err == nil {
 				s.broadcastGroup(members, "evt", fmt.Sprintf("GROUP LEAVE %s", client.pseudo))
-			 }
+			}
 		}
 		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
 		s.broadcastStats()
-		} else {
-			InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
-		}
+	} else {
+		InfLogger.Info("client disconnected", "ip", client.clientCon.RemoteAddr().String())
+	}
 }

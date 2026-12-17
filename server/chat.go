@@ -52,9 +52,9 @@ func (s *Server) handleChat(c *Client, m string) error {
 		return protocol.ErrEmptyMsg
 	}
 	// verifier aussi si msg n'est pas un mot interdit ? = moins rigolo
-	if scope == "GROUP"{
+	if scope == "GROUP" {
 		_, err := s.game.GetPlayerGroup(c.pseudo)
-		if err != nil{
+		if err != nil {
 			return protocol.ErrNotInGroup
 		}
 	}

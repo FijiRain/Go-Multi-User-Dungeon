@@ -39,12 +39,12 @@ func (s *Server) getClientRoom(client *Client, cmd string) (*world.RFCRoomInfo, 
 	return info, true
 }
 
-func (s *Server) getClientByPseudo(pseudo string) (*Client, bool){
+func (s *Server) getClientByPseudo(pseudo string) (*Client, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	for _, client := range s.allClients {
 		if client.state == A {
-			if pseudo == client.pseudo{
+			if pseudo == client.pseudo {
 				return client, true
 			}
 		}
@@ -53,12 +53,12 @@ func (s *Server) getClientByPseudo(pseudo string) (*Client, bool){
 }
 
 // Broadcast event all players in a room except the one at the origin of the action
-func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string, exclude string){
+func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string, exclude string) {
 	s.mu.RLock()
 	for _, client := range s.allClients {
 		if client.state == A {
-			if client.pseudo != exclude && slices.Contains(info.Players, client.pseudo){
-					client.logAndClient("evt", msg)
+			if client.pseudo != exclude && slices.Contains(info.Players, client.pseudo) {
+				client.logAndClient("evt", msg)
 			}
 		}
 	}
@@ -75,7 +75,7 @@ func (s *Server) broadcastGroup(members []string, flag string, msg string) {
 	s.mu.RUnlock()
 }
 
-func (s *Server) broadcastAll(flag string, msg string){
+func (s *Server) broadcastAll(flag string, msg string) {
 	s.mu.RLock()
 	for _, client := range s.allClients {
 		if client.state == A {
@@ -85,16 +85,16 @@ func (s *Server) broadcastAll(flag string, msg string){
 	s.mu.RUnlock()
 }
 
-func (s *Server) broadcastStats(){
+func (s *Server) broadcastStats() {
 	count := 0
 	s.mu.RLock()
-	for _, c := range s.allClients{
+	for _, c := range s.allClients {
 		if c.state == A {
 			count++
 		}
 	}
-	for _, c := range s.allClients{
-		if c.state == A{
+	for _, c := range s.allClients {
+		if c.state == A {
 			c.logAndClient("evt", fmt.Sprintf("STATS players=%d", count))
 		}
 	}

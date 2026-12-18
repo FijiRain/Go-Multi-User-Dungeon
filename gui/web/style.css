@@ -1,0 +1,155 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#middle {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+    padding: 8px;
+}
+
+#sidebar{
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: width 0.2s ease;
+}
+
+#sidebar .drawer-body{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+}
+
+#sidebar.folded { width: 48px }
+
+#sidebar.folded .drawer-body { display: none; }
+
+#bottom-bar{
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 8px 8px;
+    transition: height 0.2s ease;
+}
+
+#bottom-bar .drawer-body {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+    min-height: 0;
+}
+
+#bottom-bar.folded { height: 40px; }
+
+#bottom-bar.folded .drawer-body { display: none; }
+
+.panel {
+    border: 1px solid #333;
+    padding: 12px;
+    background: #d3d1d1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#topbar {
+    padding: 8px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#room {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#viewport {
+    position: relative;
+    flex: 1;
+    background: #1a1a1f;    /* temporary dark stone backdrop */
+}
+
+#room-entities {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #eee; 
+    padding: 56px 96px;
+}
+
+.exit-btn {
+    position: absolute;
+}
+
+#exit-north {
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#exit-south {
+    bottom: 16px; 
+    left: 50%;
+    transform: translateX(-50%)
+}
+
+#exit-east {
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#exit-west {
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#inventory {flex: 1;}
+#actions {flex: 1;}
+#logs {flex: 1;}
+
+#chat {flex: 1; display: flex; flex-direction: column; gap: 6px;}
+#chat-messages {flex: 1; overflow-y: auto; min-height: 0}
+#chat-controls {display: flex; gap: 6px;}
+#chat-input {flex: 1;}
+
+.chat-tab.active {font-weight: bold; background: #333; color: #fff;}
+
+#inventory-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.inv-slot {
+    aspect-ratio: 1;
+    background: #222;
+    border: 1px solid #555;
+    color: #eee;
+    font-size: 11px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+}
+
+.inv-slot.empty {background: #18181b; opacity: 0.45; cursor: default;}
+.inv-slot.selected {border: 2px solid #d4af37; background: #2e2a1f;}
+  
+.item-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; }

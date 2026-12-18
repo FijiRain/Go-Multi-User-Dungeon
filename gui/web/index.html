@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>THE BEST GAME EVER</title>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header id="topbar">
+            <input type="text" placeholder="Server" id="server-input">
+            <input type="text" placeholder="Username" id="username-input">
+            <button id="connect-btn">Connect</button>
+            <button id="quit-btn">Quit</button>
+            <span>Player Counter: Room: <span id="room-count">0</span> Server: <span id="server-count">0</span></span>
+        </header>
+        <div id="middle">
+            <section class="panel" id="room">
+                <div id="room-header">
+                    <h2 id="room-name">Room</h2>
+                    <p id="room-desc">Not connected yet.</p>
+                </div>
+                <div id="viewport">
+                    <button class="exit-btn" id="exit-north">▲ North</button>
+                    <button class="exit-btn" id="exit-south">▼ South</button>
+                    <button class="exit-btn" id="exit-east">▶ East</button>
+                    <button class="exit-btn" id="exit-west">◀ West</button>
+                    <div id="room-entities"></div>
+                </div>
+            </section>
+            <aside id="sidebar">
+                <button id="toggle-sidebar">▶</button>
+                <div class="drawer-body">
+                    <section class="panel" id="inventory">
+                        <h2>Inventory</h2>
+                        <div id="inventory-list">Empty</div>
+                        <div id="item-controls">
+                            <input type="text" placeholder="Item ID or name..." id="item-input">
+                            <button id="drop-btn">Drop</button>
+                            <button id="refresh-inv-btn">Refresh</button>
+                        </div>
+                    </section>
+                    <section class="panel" id="actions">
+                        <h2>Actions</h2>
+                        <p>Do a flip.</p>
+                    </section>
+                </div>
+            </aside>
+        </div>
+        <div id="bottom-bar">
+            <button id="toggle-bottom">▼</button>
+            <div class="drawer-body">
+                <section class="panel" id="chat">
+                    <h2>Chat</h2>
+                    <div id="chat-tabs">
+                        <button class="chat-tab active" data-scope="GLOBAL">Global</button>
+                        <button class="chat-tab" data-scope="ROOM">Room</button>
+                        <button class="chat-tab" data-scope="GROUP">Group</button>
+                    </div>
+                    <div id="chat-messages"></div>
+                    <div id="chat-controls">
+                        <input type="text" placeholder="Click to chat" id="chat-input">
+                        <button id="send-btn">Send</button>
+                    </div>
+                </section>
+                <section class="panel" id="logs">
+                    <h2>Logs</h2>
+                    <p>No logs.</p>
+                </section>
+            </div>
+            
+        </div>
+        <script src="app.js"></script>
+    </body>
+</html>

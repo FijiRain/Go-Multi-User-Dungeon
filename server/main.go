@@ -7,6 +7,7 @@ import (
 	"tap/internal/game"
 	"tap/internal/world"
 	"time"
+	"fmt"
 )
 
 // Useful to pass args to function
@@ -40,6 +41,23 @@ func watchTCPFlood(con net.Conn, s *Server) bool {
 	return false
 }
 
+func getLocalIP() string {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return "127.0.0.1"
+	}
+	for _, addr := range addrs {
+		ipNet, ok := addr.(*net.IPNet)
+		if !ok || ipNet.IP.IsLoopback() || ipNet.IP.IsLinkLocalUnicast() {
+			continue
+		}
+		if ipv4 := ipNet.IP.To4(); ipv4 != nil {
+			return ipv4.String()
+		}
+	}
+	return "127.0.0.1"
+}
+
 func main() {
 	printLaunching()
 
@@ -64,6 +82,7 @@ func main() {
 		ErrLogger.Error("failed to listen", "error", err)
 		os.Exit(1)
 	}
+	fmt.Printf("Server listens on: %s:6767\n", getLocalIP())
 	defer l.Close()
 
 	// Run a goroutine for chat streams

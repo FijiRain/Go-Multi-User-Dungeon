@@ -59,7 +59,7 @@ func main() {
 		recentCon:  make(map[string][]time.Time),
 	}
 
-	l, err := net.Listen("tcp", "localhost:6767")
+	l, err := net.Listen("tcp", ":6767")
 	if err != nil {
 		ErrLogger.Error("failed to listen", "error", err)
 		os.Exit(1)

@@ -115,11 +115,11 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 	status := world.RFCPlayerStatus{
 		MaxHP:     player.MaxHP,
 		CurrentHP: player.CurrentHP,
-		Attack: player.Attack,
-		Defense: player.Defense,
+		Attack:    player.Attack,
+		Defense:   player.Defense,
 		Status:    pStatus,
 		GroupID:   groupName,
-		InCombat: inCombat,
+		InCombat:  inCombat,
 	}
 
 	return &status, nil

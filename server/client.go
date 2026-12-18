@@ -145,6 +145,10 @@ func (s *Server) clientDisconnection(client *Client) {
 		groupName, groupErr := s.game.GetPlayerGroup(client.pseudo)
 		// remove player from the game
 		s.game.RemovePlayer(client.pseudo)
+		err := s.game.SavePlayers("data/")
+		if err != nil {
+			ErrLogger.Warn(err.Error(), "ip", client.clientCon.RemoteAddr().String(), "player", client.pseudo)
+		}
 		if roomErr == nil {
 			s.broadcastRoom(currRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 		}

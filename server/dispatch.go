@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"tap/internal/world"
 	"tap/protocol"
 )
 
@@ -24,8 +23,7 @@ func (s *Server) login(msg string, client *Client) error {
 				return protocol.ErrNameInUse
 			}
 		}
-		player := world.CreatePlayer(msg, msg, s.game.World.StartRoomID)
-		if err := s.game.AddPlayer(player); err != nil {
+		if err := s.game.JoinPlayer(msg, msg); err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrNameInUse):
 				return protocol.ErrNameInUse
@@ -33,7 +31,7 @@ func (s *Server) login(msg string, client *Client) error {
 				ErrLogger.Error("invalid start room on login", "player", msg, "error", err)
 				return protocol.ErrRoomNotFound
 			default:
-				ErrLogger.Error("unexpected AddPlayer error", "player", msg, "error", err)
+				ErrLogger.Error("unexpected JoinPlayer error", "player", msg, "error", err)
 				return err
 			}
 		}

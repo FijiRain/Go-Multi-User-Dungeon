@@ -2,6 +2,8 @@ package game
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -159,15 +161,21 @@ func newTestGame() *Game {
 		},
 	}
 
-	return NewGame(w)
+	g, err := NewGame(w, "")
+	if err != nil {
+		panic(err)
+	}
+	return g
 }
 
 func addTestPlayer(t *testing.T, g *Game, id, name, roomID string) *world.Player {
 	t.Helper()
-	p := world.CreatePlayer(id, name, roomID)
-	if err := g.AddPlayer(p); err != nil {
-		t.Fatalf("AddPlayer(%q) unexpected error: %v", id, err)
+	if err := g.JoinPlayer(id, name); err != nil {
+		t.Fatalf("JoinPlayer(%q) unexpected error: %v", id, err)
 	}
+	p := g.Players[id]
+	p.CurrentRoomID = roomID
+	p.LastSafeRoomID = roomID
 	return p
 }
 
@@ -181,30 +189,47 @@ func testNPCs(g *Game, ids ...string) []*world.NPC {
 
 // --- Players & Lookup ---
 
-func TestAddAndRemovePlayer(t *testing.T) {
+func TestJoinAndRemovePlayer(t *testing.T) {
 	g := newTestGame()
 
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
 	// Base Defense (2) + starting item.odd_attire (2) = 4
 	if p.Defense != 4 {
-		t.Errorf("expected Defense 4 after AddPlayer stat calculation, got %d", p.Defense)
+		t.Errorf("expected Defense 4 after JoinPlayer stat calculation, got %d", p.Defense)
 	}
 
 	// Duplicate player ID should fail
-	dup := world.CreatePlayer("p1", "Alice2", "room.town")
-	if err := g.AddPlayer(dup); !errors.Is(err, protocol.ErrNameInUse) {
-		t.Errorf("expected ErrNameInUse when adding duplicate player ID, got %v", err)
+	if err := g.JoinPlayer("p1", "Alice2"); !errors.Is(err, protocol.ErrNameInUse) {
+		t.Errorf("expected ErrNameInUse when joining duplicate player ID, got %v", err)
 	}
 
-	// Invalid room ID should fail
-	badRoom := world.CreatePlayer("p2", "Bob", "room.nowhere")
-	if err := g.AddPlayer(badRoom); !errors.Is(err, protocol.ErrRoomNotFound) {
-		t.Errorf("expected ErrRoomNotFound when adding player in invalid room, got %v", err)
+	// Saved player with invalid room ID should fail without losing saved data
+	g.SavedPlayers["p2"] = world.CreatePlayer("p2", "Bob", "room.nowhere")
+	if err := g.JoinPlayer("p2", "Bob"); !errors.Is(err, protocol.ErrRoomNotFound) {
+		t.Errorf("expected ErrRoomNotFound when joining player in invalid room, got %v", err)
+	}
+	if _, ok := g.SavedPlayers["p2"]; !ok {
+		t.Error("expected saved player p2 to remain in SavedPlayers after ErrRoomNotFound")
 	}
 
+	// Removing a player saves them; rejoining restores their state
+	p.Balance = 99
+	p.CurrentRoomID = "room.village"
 	g.RemovePlayer("p1")
 	if _, ok := g.Players["p1"]; ok {
 		t.Error("expected player p1 to be removed")
+	}
+	if _, ok := g.SavedPlayers["p1"]; !ok {
+		t.Error("expected player p1 to be stored in SavedPlayers")
+	}
+	if err := g.JoinPlayer("p1", "Alice"); err != nil {
+		t.Fatalf("rejoining saved player p1 failed: %v", err)
+	}
+	if rejoined := g.Players["p1"]; rejoined == nil || rejoined.Balance != 99 || rejoined.CurrentRoomID != "room.village" {
+		t.Errorf("expected restored player state, got %+v", rejoined)
+	}
+	if _, ok := g.SavedPlayers["p1"]; ok {
+		t.Error("expected p1 to be removed from SavedPlayers after rejoining")
 	}
 }
 
@@ -2336,5 +2361,54 @@ func TestSellItem(t *testing.T) {
 	p.CurrentRoomID = "room.village"
 	if _, err := g.SellItem("p1", "item.sword"); err == nil {
 		t.Error("expected error selling in room with no merchant")
+	}
+}
+
+func TestLoadAndSavePlayers(t *testing.T) {
+	dir := t.TempDir()
+
+	// Missing saved_players.json should succeed with an empty map
+	players, err := LoadPlayers(dir)
+	if err != nil {
+		t.Fatalf("LoadPlayers on empty dir failed: %v", err)
+	}
+	if len(players) != 0 {
+		t.Fatalf("expected 0 players, got %d", len(players))
+	}
+
+	// Save a game with both saved and active players, then reload via NewGame
+	g := newTestGame()
+	p1 := addTestPlayer(t, g, "p1", "Alice", "room.town")
+	p1.Balance = 42
+	p1.Inventory["item.sword"] = 2
+
+	p2 := world.CreatePlayer("p2", "Bob", "room.village")
+	p2.Level = 3
+	g.SavedPlayers[p2.ID] = p2
+
+	if err := g.SavePlayers(dir); err != nil {
+		t.Fatalf("SavePlayers failed: %v", err)
+	}
+
+	reloaded, err := NewGame(g.World, dir)
+	if err != nil {
+		t.Fatalf("NewGame with saved players failed: %v", err)
+	}
+	if len(reloaded.SavedPlayers) != 2 {
+		t.Fatalf("expected 2 saved players, got %d", len(reloaded.SavedPlayers))
+	}
+	if got := reloaded.SavedPlayers["p1"]; got == nil || got.Balance != 42 || got.Inventory["item.sword"] != 2 {
+		t.Errorf("unexpected reloaded p1: %+v", got)
+	}
+	if got := reloaded.SavedPlayers["p2"]; got == nil || got.Level != 3 || got.Inventory == nil || got.OngoingQuests == nil || got.DefeatedEnemies == nil {
+		t.Errorf("unexpected reloaded p2: %+v", got)
+	}
+
+	// Corrupt saved_players.json should return an error
+	if err := os.WriteFile(filepath.Join(dir, "save", "saved_players.json"), []byte("{not valid json"), 0644); err != nil {
+		t.Fatalf("failed to write corrupt file: %v", err)
+	}
+	if _, err := LoadPlayers(dir); err == nil {
+		t.Fatal("expected LoadPlayers to fail on corrupt JSON, got nil")
 	}
 }

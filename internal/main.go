@@ -32,12 +32,19 @@ func main() {
 
 	// Game instance creation
 	fmt.Print("Creating gamestate instance...\n")
-	gameData := game.NewGame(gameWorld)
+	gameData, err := game.NewGame(gameWorld, "data/")
+	if err != nil {
+		fmt.Printf("Failed to initialize game: %v\n", err)
+		return
+	}
 	fmt.Print("Gamestate created successfully.\n\n")
 
 	// Player creation
-	player := world.CreatePlayer("player_1", "Odysseus", gameData.World.StartRoomID)
-	gameData.AddPlayer(player)
+	if err := gameData.JoinPlayer("player_1", "Odysseus"); err != nil {
+		fmt.Printf("Failed to join player: %v\n", err)
+		return
+	}
+	player := gameData.Players["player_1"]
 	fmt.Printf("Connected players: %d\n\n", len(gameData.Players))
 
 	// Player movement

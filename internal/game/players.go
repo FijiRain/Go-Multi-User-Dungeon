@@ -9,19 +9,28 @@ import (
 
 // TODO: Add correct error type for missing target in InspectTarget
 
-func (g *Game) AddPlayer(p *world.Player) error {
+func (g *Game) JoinPlayer(playerID, playerName string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if _, ok := g.Players[p.ID]; ok {
+	// Check if player name is taken
+	if _, ok := g.Players[playerID]; ok {
 		return protocol.ErrNameInUse
 	}
-	if _, ok := g.World.Rooms[p.CurrentRoomID]; !ok {
+	// Check if player data is saved
+	player, ok := g.SavedPlayers[playerID]
+	if !ok {
+		player = world.CreatePlayer(playerID, playerName, g.World.StartRoomID)
+	}
+	// Check if player room is valid
+	if _, ok := g.World.Rooms[player.CurrentRoomID]; !ok {
 		return protocol.ErrRoomNotFound
 	}
+	// Add player to game
+	delete(g.SavedPlayers, playerID)
+	g.calculateStats(player)
+	g.Players[player.ID] = player
 
-	g.calculateStats(p)
-	g.Players[p.ID] = p
 	return nil
 }
 
@@ -62,6 +71,8 @@ func (g *Game) RemovePlayer(playerID string) {
 		}
 		player.ActiveEncounter = nil
 	}
+	// Save player data
+	g.SavedPlayers[player.ID] = player
 
 	delete(g.Players, playerID)
 }

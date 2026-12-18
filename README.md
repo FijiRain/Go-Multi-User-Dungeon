@@ -7,6 +7,7 @@
 
 The project is split into a shared TCP server implementing **RFC 42TAP**, a game/world engine (`internal/`), a shared protocol package (`protocol/`), a CLI client (`cli/`), and a GUI client (`gui/`).
 
+
 ## Architecture
 
 ### Package Layout (Server Side)
@@ -32,6 +33,7 @@ We chose a central `switch`-based dispatcher in `server/dispatch.go` combined wi
   - `Client.clientMu` (`sync.Mutex`) wraps every write to `clientCon` inside `logAndClient()`. Because a client goroutine (command reply) and another goroutine (room/global/group event) can write to the same socket at the same time, this mutex prevents interleaved TCP lines. Write errors are logged (`901 SEND_FAILED`) and ignored during broadcasts so one broken connection never interrupts delivery to other players.
   - `internal/game.Game` manages its own `sync.RWMutex` independently. The server avoids calling `s.game` while holding `Server.mu` to prevent lock-ordering deadlocks.
 - **Graceful & abrupt disconnects**: Every client goroutine registers `defer s.clientDisconnection(client)`. On exit (whether via `QUIT`, EOF, read error, or rate-limit kick), the server removes the connection from `allClients`, fetches the player's room and group, removes the player from game state (`RemovePlayer`), and only then broadcasts `EVT ROOM PRESENCE LEAVE`, `EVT GROUP LEAVE` (if other group members remain), and `EVT STATS`.
+
 
 ## Protocol Implementation
 The server follows **RFC 42TAP** (UTF-8, line-delimited TCP messages terminated by `\n`, ABNF error syntax `ERR <3DIGIT> <ERROR_MESSAGE>`).
@@ -117,7 +119,6 @@ To support equipment slots, consumables, trading, quests, inspection, and in-gam
 * **`MOVE` ambush response:** When traveling along a dangerous path triggers a random combat encounter (RFC §6.1.1), `MOVE <direction>` returns `OK ambush` instead of `OK room=<room-id>`, and the player enters the destination room upon winning the encounter.
 
 
-
 ## Server Logging
 
 ### Format and Output Streams
@@ -151,6 +152,7 @@ go run ./server > server.out.jsonl 2> server.err.jsonl
 go run ./server 2>&1 >/dev/null | jq 'select(.level == "WARN" or .level == "ERROR")'
 ```
 
+
 ## Building and Running
 
 Requires Go (matching `go.mod`). From the repository root:
@@ -175,6 +177,7 @@ make clean
 ```
 
 By default, the server loads world data from `data/` and listens on `localhost:6767`.
+
 
 ## Testing
 
@@ -203,6 +206,7 @@ Start the server with `make run-server` and test protocol behavior directly from
   { printf 'CONNECT spammer\n'; yes "WHO" | head -n 20; } | nc localhost 6767
   ```
   Expected: `ERR 429 RATE_LIMITED` followed by disconnection and a `WARN` entry on `stderr`.
+
 
 ## Resources
 - [TCP/IP Video](https://www.youtube.com/watch?v=_0thnFumSdA)

@@ -1,14 +1,11 @@
-tap-server
-tap-cli
-tap-gui
 *.exe
 *.test
 *.out
 .DS_Store
 *.excalidraw
 *.test
-*.out
 .env
 *.pdf
 TODO.*
 *.html
+data/save/

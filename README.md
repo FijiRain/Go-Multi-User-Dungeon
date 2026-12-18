@@ -176,7 +176,7 @@ make run-gui
 make clean
 ```
 
-By default, the server loads world data from `data/` and listens on `localhost:6767`.
+By default, the server loads world data from `data/` and listens on `:6767`.
 
 
 ## Testing

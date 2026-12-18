@@ -234,7 +234,14 @@ func formatCombatLog(c world.RFCCombatLog) string {
 }
 
 func formatPlayerStatus(s world.RFCPlayerStatus) string {
-	res := fmt.Sprintf("HP: %d/%d | Status: %s", s.CurrentHP, s.MaxHP, s.Status)
+	var combat string
+	if s.InCombat {
+		combat = "In combat"
+	} else {
+		combat = "Idle"
+	}
+	res := fmt.Sprintf("HP: %d/%d (%s) | Status: %s\n", s.CurrentHP, s.MaxHP, s.Status, combat)
+	res += fmt.Sprintf("Attack: %d | Defense: %d", s.Attack, s.Defense)
 	if s.GroupID != "" {
 		res += fmt.Sprintf(" | Group: %s", s.GroupID)
 	}
@@ -277,7 +284,7 @@ func formatInspection(i world.RFCInspection) string {
 }
 
 func formatQuestStatus(q world.RFCQuestStatus) string {
-	return fmt.Sprintf("Quest: %s — %s (%d/%d)", q.QuestName, q.Target, q.CurrentProgress, q.TargetRequirement)
+	return fmt.Sprintf("Quest: %s - %s (%d/%d)", q.QuestName, q.Target, q.CurrentProgress, q.TargetRequirement)
 }
 
 func formatQuestSubmission(q world.RFCQuestSubmission) string {

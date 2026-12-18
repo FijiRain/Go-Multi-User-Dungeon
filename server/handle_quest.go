@@ -1,14 +1,14 @@
 package main
 
-import(
-	"strings"
-	"slices"
-	"tap/protocol"
+import (
 	"encoding/json"
+	"slices"
+	"strings"
+	"tap/protocol"
 )
 
 func (s *Server) handleQuest(c *Client, m string) error {
-	validActions:= []string{"STATUS", "ACCEPT", "SUBMIT"}
+	validActions := []string{"STATUS", "ACCEPT", "SUBMIT"}
 	cmd, msg, _ := strings.Cut(m, " ")
 	cmd = strings.ToUpper(cmd)
 	msg = strings.TrimSpace(msg)
@@ -16,9 +16,9 @@ func (s *Server) handleQuest(c *Client, m string) error {
 		return protocol.ErrQuestCmd
 	}
 	if msg == "" {
-			return protocol.ErrMissingArg
+		return protocol.ErrMissingArg
 	}
-	switch cmd{
+	switch cmd {
 	case "STATUS":
 		status, err := s.game.GetQuestStatus(c.pseudo, msg)
 		if err != nil {
@@ -26,7 +26,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(status)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("STATUS json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
 			return nil
@@ -40,7 +40,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(newQuest)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("ACCEPT json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
 			return nil
@@ -55,7 +55,7 @@ func (s *Server) handleQuest(c *Client, m string) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(submitQuest)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("SUBMIT json marshal failed", "player", c.pseudo, "error", jsonErr)
 			c.logAndClient("err", jsonErr.Error())
 			return nil

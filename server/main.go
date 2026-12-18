@@ -1,15 +1,12 @@
 package main
 
 import (
-	"errors"
-	"fmt"
 	"net"
 	"os"
-	"slices"
 	"sync"
 	"tap/internal/game"
 	"tap/internal/world"
-	"tap/protocol"
+	"time"
 )
 
 // Useful to pass args to function
@@ -18,87 +15,29 @@ type Server struct {
 	mu         sync.RWMutex
 	game       *game.Game
 	chatStream chan Chat
+	recentCon  map[string][]time.Time
 }
 
-func (s *Server) getClientRoom(client *Client, cmd string) (*world.RFCRoomInfo, bool) {
-	info, err := s.game.GetPlayerRoomInfo(client.pseudo)
+func watchTCPFlood(con net.Conn, s *Server) bool {
+	now := time.Now()
+	host, _, err := net.SplitHostPort(con.RemoteAddr().String())
 	if err != nil {
-		switch {
-		case errors.Is(err, protocol.ErrPlayerNotFound):
-			ErrLogger.Error(cmd+" player not found", "player", client.pseudo, "error", err)
-			client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
-		case errors.Is(err, protocol.ErrRoomNotFound):
-			ErrLogger.Error(cmd+" room not found", "player", client.pseudo, "error", err)
-			client.logAndClient("err", protocol.ErrRoomNotFound.Error())
-		default:
-			ErrLogger.Error(cmd+" unexpected error", "player", client.pseudo, "error", err)
-			client.logAndClient("err", err.Error())
-		}
-		return nil, false
+		host = con.RemoteAddr().String() // by default it take the ephemeral adress
 	}
-	return info, true
-}
 
-func (s *Server) getClientByPseudo(pseudo string) (*Client, bool){
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	for _, client := range s.allClients {
-		if client.state == A {
-			if pseudo == client.pseudo{
-				return client, true
-			}
+	var recent []time.Time
+	window := 5 * time.Second // 5s window
+	for _, timestamp := range s.recentCon[host] {
+		if now.Sub(timestamp) < window {
+			recent = append(recent, timestamp)
 		}
 	}
-	return nil, false
-}
-
-// Broadcast event all players in a room except the one at the origin of the action
-func (s *Server) broadcastRoom(info *world.RFCRoomInfo, msg string, exclude string){
-	s.mu.RLock()
-	for _, client := range s.allClients {
-		if client.state == A {
-			if client.pseudo != exclude && slices.Contains(info.Players, client.pseudo){
-					client.logAndClient("evt", msg)
-			}
-		}
+	recent = append(recent, now)
+	s.recentCon[host] = recent
+	if len(recent) > 10 { // limit same client connection to 10 in 5s
+		return true
 	}
-	s.mu.RUnlock()
-}
-
-func (s *Server) broadcastGroup(members []string, flag string, msg string) {
-	s.mu.RLock()
-	for _, client := range s.allClients {
-		if client.state == A && slices.Contains(members, client.pseudo) {
-			client.logAndClient(flag, msg)
-		}
-	}
-	s.mu.RUnlock()
-}
-
-func (s *Server) broadcastAll(flag string, msg string){
-	s.mu.RLock()
-	for _, client := range s.allClients {
-		if client.state == A {
-			client.logAndClient(flag, msg)
-		}
-	}
-	s.mu.RUnlock()
-}
-
-func (s *Server) broadcastStats(){
-	count := 0
-	s.mu.RLock()
-	for _, c := range s.allClients{
-		if c.state == A {
-			count++
-		}
-	}
-	for _, c := range s.allClients{
-		if c.state == A{
-			c.logAndClient("evt", fmt.Sprintf("STATS players=%d", count))
-		}
-	}
-	s.mu.RUnlock()
+	return false
 }
 
 func main() {
@@ -114,7 +53,11 @@ func main() {
 		os.Exit(1)
 	}
 
-	s := &Server{allClients: make(map[net.Conn]*Client), game: game.NewGame(gameWorld), chatStream: make(chan Chat)}
+	s := &Server{allClients: make(map[net.Conn]*Client),
+		game:       game.NewGame(gameWorld),
+		chatStream: make(chan Chat),
+		recentCon:  make(map[string][]time.Time),
+	}
 
 	l, err := net.Listen("tcp", "localhost:6767")
 	if err != nil {
@@ -128,15 +71,20 @@ func main() {
 	for {
 		con, err := l.Accept() // handshake tcp + accepte les connexions entrantes
 		if err != nil {
-			ErrLogger.Error("accept failed", "error", err) // eventuellement erreur 900 si trop de joueur dans serveur?
+			ErrLogger.Error("accept failed", "error", err)
 			continue
 		}
-		client := &Client{state: C, clientCon: con}
-		client.logAndClient("ok", "hello proto=1")
+		if !watchTCPFlood(con, s) {
+			client := &Client{state: C, clientCon: con, cmdRate: make([]time.Time, 0, 15)}
+			client.logAndClient("ok", "hello proto=1")
 
-		s.mu.Lock()
-		s.allClients[con] = client
-		s.mu.Unlock()
-		go s.clientConnection(client)
+			s.mu.Lock()
+			s.allClients[con] = client
+			s.mu.Unlock()
+			go s.clientConnection(client)
+		} else {
+			ErrLogger.Warn("connection flooding detected", "ip", con.RemoteAddr().String())
+			con.Close()
+		}
 	}
 }

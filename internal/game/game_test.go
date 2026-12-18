@@ -1971,7 +1971,6 @@ func TestGetQuestStatus_ErrorsAndRemoteAccess(t *testing.T) {
 	}
 }
 
-
 // --- Groups ---
 
 func TestGroups_LifecycleAndValidation(t *testing.T) {

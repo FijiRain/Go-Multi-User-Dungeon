@@ -13,7 +13,7 @@ import (
 )
 
 func (s *Server) login(msg string, client *Client) error {
-	if strings.Contains(msg, " "){
+	if strings.Contains(msg, " ") {
 		return protocol.ErrSpaceInPseudo
 	}
 	if msg != "" {
@@ -48,7 +48,7 @@ func (s *Server) login(msg string, client *Client) error {
 }
 
 func (s *Server) dispatcher(action string, msg string, client *Client) error {
-// Server related commands ____________________________________________
+	// Server related commands ____________________________________________
 	if action == "QUIT" {
 		client.logAndClient("ok", "bye")
 		s.mu.Lock()
@@ -80,7 +80,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 	case "CONNECT":
 		client.logAndClient("err", protocol.ErrAlreadyConnected.Error())
 
-// Exploration commands ____________________________________________
+		// Exploration commands ____________________________________________
 	case "WHO":
 		count := 0
 		s.mu.RLock()
@@ -122,7 +122,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	case "MOVE":
 		oldRoom, flag := s.getClientRoom(client, "MOVE")
-		if !flag{
+		if !flag {
 			return nil
 		}
 		ambushed, err := s.game.MovePlayer(client.pseudo, msg)
@@ -168,8 +168,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", string(data))
 
-
-// Social commands ____________________________________________
+		// Social commands ____________________________________________
 	case "CHAT":
 		err := s.handleChat(client, msg)
 		if err != nil {
@@ -207,7 +206,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 
-// Object commands ____________________________________________
+		// Object commands ____________________________________________
 	case "INVENTORY":
 		inv, err := s.game.ListInventory(client.pseudo)
 		if err != nil {
@@ -258,7 +257,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	case "EQUIPMENT":
 		gear, err := s.game.ListEquipment(client.pseudo)
-		if err != nil{
+		if err != nil {
 			switch {
 			case errors.Is(err, protocol.ErrPlayerNotFound):
 				ErrLogger.Error("EQUIPMENT player not found", "player", client.pseudo, "error", err)
@@ -354,7 +353,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			case errors.Is(err, protocol.ErrPlayerNotFound):
 				ErrLogger.Error("DROP player not found", "player", client.pseudo, "error", err)
 				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
-			case errors.Is(err,protocol.ErrItemEquipped):
+			case errors.Is(err, protocol.ErrItemEquipped):
 				client.logAndClient("err", protocol.ErrItemEquipped.Error())
 			default:
 				ErrLogger.Error("DROP unexpected error", "player", client.pseudo, "error", err)
@@ -379,14 +378,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(description)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("INSPECT json marshal failed", "player", client.pseudo, "error", jsonErr)
 			client.logAndClient("err", jsonErr.Error())
 			return nil
 		}
 		client.logAndClient("ok", string(data))
 
-// Merchant commands __________________________________________
+		// Merchant commands __________________________________________
 	case "BUY":
 		transac, err := s.game.BuyItem(client.pseudo, msg)
 		if err != nil {
@@ -394,7 +393,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(transac)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("BUY json marshal failed", "player", client.pseudo, "error", jsonErr)
 			client.logAndClient("err", jsonErr.Error())
 			return nil
@@ -415,7 +414,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(transac)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("SELL json marshal failed", "player", client.pseudo, "error", jsonErr)
 			client.logAndClient("err", jsonErr.Error())
 			return nil
@@ -436,7 +435,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			return nil
 		}
 		data, jsonErr := json.Marshal(shop)
-		if jsonErr != nil{
+		if jsonErr != nil {
 			ErrLogger.Error("SHOP json marshal failed", "player", client.pseudo, "error", jsonErr)
 			client.logAndClient("err", jsonErr.Error())
 			return nil
@@ -451,7 +450,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		client.logAndClient("ok", fmt.Sprintf("%d", bal))
 
-// Combat commands ____________________________________________
+		// Combat commands ____________________________________________
 	case "ATTACK":
 		// Get current room to broadcast combat info
 		oldRoom, ok := s.getClientRoom(client, "ATTACK")
@@ -541,7 +540,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 
 	case "FLEE":
 		oldRoom, flag := s.getClientRoom(client, "FLEE")
-		if !flag{
+		if !flag {
 			return nil
 		}
 
@@ -591,7 +590,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
 		client.logAndClient("ok", string(data))
 
-// Miscellaneous commands ____________________________________________
+		// Miscellaneous commands ____________________________________________
 	case "HELP":
 		var buf bytes.Buffer
 		enc := json.NewEncoder(&buf)

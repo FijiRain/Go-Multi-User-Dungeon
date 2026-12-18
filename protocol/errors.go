@@ -28,7 +28,10 @@ var (
 	ErrEmptyMsg       = errors.New("400 EMPTY_MESSAGE")
 	ErrMissingArg     = errors.New("400 MISSING_ARGUMENT")
 	ErrUnknownCommand = errors.New("400 UNKNOWN_COMMAND")
-	ErrGroupCmd		  = errors.New("400 UNKNOWN_GROUP_COMMAND")
+	ErrGroupCmd       = errors.New("400 UNKNOWN_GROUP_COMMAND")
+	ErrForbChar       = errors.New("400 FORBIDDEN_CHARACTER")
+	ErrTooLong        = errors.New("400 LINE_TOO_LONG")
+	ErrFlood          = errors.New("429 RATE_LIMITED")
 )
 
 // Authentication/session errors
@@ -36,7 +39,7 @@ var (
 	ErrMissingUsername  = errors.New("202 MISSING_USERNAME")
 	ErrNotAuthenticated = errors.New("203 NOT_AUTHENTICATED")
 	ErrAlreadyConnected = errors.New("204 ALREADY_CONNECTED")
-	ErrSpaceInPseudo	= errors.New("205 SPACE_IN_USERNAME")
+	ErrSpaceInPseudo    = errors.New("205 SPACE_IN_USERNAME")
 )
 
 // Movement/world lookup errors
@@ -80,9 +83,8 @@ var (
 
 // Quest errors
 var (
-	ErrQuestCmd			 = errors.New("400 UNKNOWN_QUEST_COMMAND")
+	ErrQuestCmd = errors.New("400 UNKNOWN_QUEST_COMMAND")
 )
-
 
 // Merchant and shop errors
 var (

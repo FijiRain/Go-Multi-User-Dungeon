@@ -1540,12 +1540,12 @@ func TestMovePlayer_RoadAmbush(t *testing.T) {
 	p := addTestPlayer(t, g, "p1", "Alice", "room.town")
 	p.Attack = 50
 
-	ambushed, err := g.MovePlayer("p1", "north")
+	moveStatus, err := g.MovePlayer("p1", "north")
 	if err != nil {
 		t.Fatalf("MovePlayer failed: %v", err)
 	}
-	if !ambushed {
-		t.Fatal("expected ambushed=true on Activity=1.0 path")
+	if moveStatus != "ambushed" {
+		t.Fatalf("expected moveStatus=%q on Activity=1.0 path, got %q", "ambushed", moveStatus)
 	}
 	if p.CurrentRoomID != "room.town" {
 		t.Errorf("expected player to remain in room.town during ambush, got %q", p.CurrentRoomID)
@@ -1579,9 +1579,9 @@ func TestMovePlayer_RoadAmbush(t *testing.T) {
 	}
 	p2 := addTestPlayer(t, g2, "p2", "Bob", "room.town")
 	p2.Attack = 50
-	ambushed, err = g2.MovePlayer("p2", "east")
-	if err != nil || !ambushed {
-		t.Fatalf("expected ambush on east road, ambushed=%v err=%v", ambushed, err)
+	moveStatus, err = g2.MovePlayer("p2", "east")
+	if err != nil || moveStatus != "ambushed" {
+		t.Fatalf("expected ambushed on east road, moveStatus=%q err=%v", moveStatus, err)
 	}
 	log, err = g2.SimulatePlayerAttack("p2", "npc.goblin")
 	if err != nil {

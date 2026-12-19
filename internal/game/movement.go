@@ -10,14 +10,14 @@ import (
 // Special room gates (Ent Village pacifist check, Floating Island access, CHAT ROOM puzzle unlock)
 
 // Player action
-func (g *Game) MovePlayer(playerID, target string) (bool, error) {
+func (g *Game) MovePlayer(playerID, target string) (string, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	// Find player and room
 	player, ok := g.Players[playerID]
 	if !ok {
-		return false, protocol.ErrPlayerNotFound
+		return "", protocol.ErrPlayerNotFound
 	}
 	currentRoom := g.World.Rooms[player.CurrentRoomID]
 
@@ -38,13 +38,13 @@ func (g *Game) MovePlayer(playerID, target string) (bool, error) {
 		}
 	}
 	if !ok {
-		return false, protocol.ErrNoExit
+		return "", protocol.ErrNoExit
 	}
 	// Check if player is in combat
 	if player.ActiveEncounter != nil {
 		for _, enemy := range player.ActiveEncounter.Enemies {
 			if strings.EqualFold(enemy.Behavior, "hostile") {
-				return false, protocol.ErrInCombat
+				return "", protocol.ErrInCombat
 			}
 		}
 		for _, enemy := range player.ActiveEncounter.Enemies {
@@ -56,12 +56,24 @@ func (g *Game) MovePlayer(playerID, target string) (bool, error) {
 	ambush, ambushEnemies := g.checkAmbush(exit)
 	if ambush {
 		g.startEncounter(player, ambushEnemies, exit.DestinationID)
-		return true, nil
+		return "ambushed", nil
 	}
 	// Move the player
-	g.ChangePlayerLocation(player, g.World.Rooms[exit.DestinationID])
+	destination := g.World.Rooms[exit.DestinationID]
+	g.ChangePlayerLocation(player, destination)
 
-	return false, nil
+	// Check if destination encounter contains hostile enemies
+	message := ""
+	if player.ActiveEncounter != nil {
+		for _, enemy := range player.ActiveEncounter.Enemies {
+			if strings.EqualFold(enemy.Behavior, "hostile") {
+				message = "enemies"
+				break
+			}
+		}
+	}
+
+	return message, nil
 }
 
 // Player action

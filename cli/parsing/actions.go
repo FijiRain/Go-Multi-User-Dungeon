@@ -28,7 +28,7 @@ func ParseAction(actionMessage string) string {
 	if strings.HasPrefix(trimmed, "{") {
 		return parseJSONObject(trimmed)
 	}
-
+	
 	// Plain-text OK responses
 	switch trimmed {
 	case "connected":
@@ -37,10 +37,12 @@ func ParseAction(actionMessage string) string {
 		return "Goodbye!"
 	case "ambush":
 		return "Ambush! You have entered combat."
+	case "enemies":
+		return "You have entered combat."
 	}
 
-	if strings.HasPrefix(trimmed, "hello ") {
-		return fmt.Sprintf("Connected to server (%s).", strings.TrimPrefix(trimmed, "hello "))
+	if after, ok :=strings.CutPrefix(trimmed, "hello "); ok  {
+		return fmt.Sprintf("Connected to server (%s).", after)
 	}
 
 	if key, val, ok := strings.Cut(trimmed, "="); ok && !strings.Contains(key, " ") {

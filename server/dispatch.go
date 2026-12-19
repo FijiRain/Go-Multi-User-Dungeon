@@ -123,15 +123,19 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		if !flag {
 			return nil
 		}
-		ambushed, err := s.game.MovePlayer(client.pseudo, msg)
+		moveStatus, err := s.game.MovePlayer(client.pseudo, msg)
 		if err != nil {
 			client.logAndClient("err", err.Error())
 			return nil
 		}
-		if ambushed {
+		switch moveStatus {
+		case "ambushed":
 			InfLogger.Info("player ambushed", "player", client.pseudo, "target", msg)
 			client.logAndClient("ok", "ambush")
 			return nil
+		case "enemies":
+			InfLogger.Info("in combat", "player", client.pseudo, "target", msg)
+			client.logAndClient("ok", "enemies")
 		}
 		// Broadcast all old room the leaving
 		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)

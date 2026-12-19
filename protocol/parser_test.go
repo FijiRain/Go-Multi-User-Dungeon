@@ -8,8 +8,8 @@ import (
 // Table-driven tests ____
 func TestParseLine(t *testing.T) {
 	tests := []struct {
-		name string // nom du test
-		input string // str qu'on envoie
+		name    string // nom du test
+		input   string // str qu'on envoie
 		wantcmd string //
 		wantmsg string
 		wanterr error
@@ -22,13 +22,13 @@ func TestParseLine(t *testing.T) {
 		{name: "nominal multiword", input: "TAKE  Healing Potion\r\n", wantcmd: "TAKE", wantmsg: "Healing Potion"},
 	}
 
-	for _, tc := range tests{
-		t.Run(tc.name, func(t *testing.T){
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
 			cmd, msg, err := ParseLine(tc.input)
-			if !errors.Is(err, tc.wanterr){ // errors.Is(nil, nil) == true, donc verifie les d'erreur ET l'absence d'erreur sur les cas valides
+			if !errors.Is(err, tc.wanterr) { // errors.Is(nil, nil) == true, donc verifie les d'erreur ET l'absence d'erreur sur les cas valides
 				t.Fatalf("got err %v, want %v", err, tc.wanterr)
 			}
-			if cmd != tc.wantcmd || msg != tc.wantmsg{
+			if cmd != tc.wantcmd || msg != tc.wantmsg {
 				t.Errorf("got %s %s, want %s %s", cmd, msg, tc.wantcmd, tc.wantmsg)
 			}
 		})

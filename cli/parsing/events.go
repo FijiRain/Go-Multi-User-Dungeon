@@ -82,6 +82,9 @@ func ParseEvent(eventMessage string) string {
 
 func formatRoomCombat(player string, c world.RFCCombatLog) string {
 	var parts []string
+	if c.Defended {
+		parts = append(parts, fmt.Sprintf("%s defended.", player))
+	}
 	if c.DamageDealt > 0 {
 		parts = append(parts, fmt.Sprintf("%s dealt %d damage to %s.", player, c.DamageDealt, c.TargetID))
 	}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"tap/internal/world"
 )
@@ -28,7 +29,7 @@ func ParseAction(actionMessage string) string {
 	if strings.HasPrefix(trimmed, "{") {
 		return parseJSONObject(trimmed)
 	}
-	
+
 	// Plain-text OK responses
 	switch trimmed {
 	case "connected":
@@ -41,7 +42,7 @@ func ParseAction(actionMessage string) string {
 		return "You have entered combat."
 	}
 
-	if after, ok :=strings.CutPrefix(trimmed, "hello "); ok  {
+	if after, ok := strings.CutPrefix(trimmed, "hello "); ok {
 		return fmt.Sprintf("Connected to server (%s).", after)
 	}
 
@@ -53,7 +54,15 @@ func ParseAction(actionMessage string) string {
 			return fmt.Sprintf("Picked up: %s", val)
 		case "dropped":
 			return fmt.Sprintf("Dropped: %s", val)
+		case "group":
+			return fmt.Sprintf("Group: %s", val)
+		case "invited":
+			return fmt.Sprintf("Invited %s to the group.", val)
 		}
+	}
+
+	if n, err := strconv.Atoi(trimmed); err == nil {
+		return fmt.Sprintf("%dg", n)
 	}
 
 	return trimmed
@@ -172,7 +181,28 @@ func formatRoomInfo(info world.RFCRoomInfo) string {
 		fmt.Fprintf(&b, "Players: %s\n", strings.Join(info.Players, ", "))
 	}
 	if len(info.NPCs) > 0 {
-		fmt.Fprintf(&b, "NPCs:    %s\n", strings.Join(formatNPCList(info.NPCs), ", "))
+		npcs := info.NPCs
+		if len(info.Enemies) > 0 {
+			enemyCounts := make(map[string]int, len(info.Enemies))
+			for _, e := range info.Enemies {
+				enemyCounts[e]++
+			}
+			filtered := make([]string, 0, len(info.NPCs))
+			for _, n := range info.NPCs {
+				if enemyCounts[n] > 0 {
+					enemyCounts[n]--
+					continue
+				}
+				filtered = append(filtered, n)
+			}
+			npcs = filtered
+		}
+		if len(npcs) > 0 {
+			fmt.Fprintf(&b, "NPCs:    %s\n", strings.Join(formatNPCList(npcs), ", "))
+		}
+	}
+	if len(info.Enemies) > 0 {
+		fmt.Fprintf(&b, "Enemies: %s\n", strings.Join(formatNPCList(info.Enemies), ", "))
 	}
 	if len(info.Items) > 0 {
 		fmt.Fprintf(&b, "Items:   %s\n", strings.Join(info.Items, ", "))
@@ -216,6 +246,9 @@ func formatWho(m map[string]any) string {
 
 func formatCombatLog(c world.RFCCombatLog) string {
 	var b strings.Builder
+	if c.Defended {
+		fmt.Fprintf(&b, "You brace for impact.\n")
+	}
 	if c.DamageDealt > 0 {
 		fmt.Fprintf(&b, "Dealt %d damage to %s.\n", c.DamageDealt, c.TargetID)
 	}
@@ -231,6 +264,9 @@ func formatCombatLog(c world.RFCCombatLog) string {
 	}
 	if c.CombatStatus != "" {
 		fmt.Fprintf(&b, " [%s]", c.CombatStatus)
+	}
+	if c.CombatStatus == "defeat" {
+		fmt.Fprintf(&b, "\nYou were defeated and respawned at your last safe zone.")
 	}
 	return b.String()
 }
@@ -257,7 +293,11 @@ func formatInspection(i world.RFCInspection) string {
 		fmt.Fprintf(&b, "%s\n", i.Description)
 	}
 	if i.ItemDetails != nil {
-		fmt.Fprintf(&b, "Type: %s | Quality: %s | Value: %d\n", i.ItemDetails.Type, i.ItemDetails.Quality, i.ItemDetails.Value)
+		if i.ItemDetails.Quality != "" {
+			fmt.Fprintf(&b, "Type: %s | Quality: %s | Value: %d\n", i.ItemDetails.Type, i.ItemDetails.Quality, i.ItemDetails.Value)
+		} else {
+			fmt.Fprintf(&b, "Type: %s | Value: %d\n", i.ItemDetails.Type, i.ItemDetails.Value)
+		}
 		var stats []string
 		if i.ItemDetails.Stats.Attack != 0 {
 			stats = append(stats, fmt.Sprintf("ATK +%d", i.ItemDetails.Stats.Attack))
@@ -333,6 +373,12 @@ func formatMap(content map[string]any, indent int) string {
 				fmt.Fprintf(&b, "%s%s: []\n", pad, key)
 			} else {
 				fmt.Fprintf(&b, "%s%s:\n%s", pad, key, formatSlice(v, indent+1))
+			}
+		case string:
+			if v == "" {
+				fmt.Fprintf(&b, "%s%s: none\n", pad, key)
+			} else {
+				fmt.Fprintf(&b, "%s%s: %s\n", pad, key, v)
 			}
 		case nil:
 			fmt.Fprintf(&b, "%s%s: none\n", pad, key)

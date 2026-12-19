@@ -12,6 +12,7 @@ type RFCRoomInfo struct {
 	Players []string       `json:"players"`
 	Items   []string       `json:"items"`
 	NPCs    []string       `json:"npcs"`
+	Enemies []string       `json:"enemies,omitempty"`
 }
 
 type RFCPlayerStatus struct {
@@ -36,7 +37,11 @@ type RFCCombatLog struct {
 	DamageReceived int `json:"damage_received"`
 
 	TargetKilled bool   `json:"target_killed"`
+	Defended     bool   `json:"defended,omitempty"`
 	CombatStatus string `json:"combat_status"`
+
+	EncounterPeers []string `json:"-"`
+	HostileArrival bool     `json:"-"`
 }
 
 type RFCItemUse struct {

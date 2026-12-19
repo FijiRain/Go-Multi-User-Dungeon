@@ -9,6 +9,33 @@ import (
 	"tap/protocol"
 )
 
+func hasHostileEncounter(player *world.Player) bool {
+	if player.ActiveEncounter == nil {
+		return false
+	}
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		if strings.EqualFold(enemy.Behavior, "hostile") {
+			return true
+		}
+	}
+	return false
+}
+
+func encounterPeers(player *world.Player) []string {
+	if player.ActiveEncounter == nil {
+		return nil
+	}
+	var peers []string
+	for _, enemy := range player.ActiveEncounter.Enemies {
+		for _, attacker := range enemy.Attackers {
+			if attacker.ID != player.ID && attacker.CurrentRoomID == player.CurrentRoomID && !slices.Contains(peers, attacker.ID) {
+				peers = append(peers, attacker.ID)
+			}
+		}
+	}
+	return peers
+}
+
 func (g *Game) ResetPlayerCombat(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()

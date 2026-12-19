@@ -45,6 +45,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 		return nil, protocol.ErrEnemyNotFound
 	}
 	// Log data before combat
+	peers := encounterPeers(player)
 	playerHPBefore := player.CurrentHP
 	enemyHPBefore := enemy.CurrentHP
 	// Calculate and apply damage
@@ -109,6 +110,8 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 		DamageReceived: playerHPBefore - playerHP,
 		TargetKilled:   enemyDied,
 		CombatStatus:   combatStatus,
+		EncounterPeers: peers,
+		HostileArrival: ambushWon && hasHostileEncounter(player),
 	}
 
 	return log, nil
@@ -128,6 +131,7 @@ func (g *Game) ApplyPlayerBlock(playerID string) (*world.RFCCombatLog, error) {
 	if player.ActiveEncounter == nil {
 		return nil, protocol.ErrNotInCombat
 	}
+	peers := encounterPeers(player)
 	playerHPBefore := player.CurrentHP
 	player.ActiveEncounter.PlayerDefending = true
 	// Allow enemies to attack
@@ -143,7 +147,9 @@ func (g *Game) ApplyPlayerBlock(playerID string) (*world.RFCCombatLog, error) {
 		PlayerHP:       playerHP,
 		PlayerMaxHP:    player.MaxHP,
 		DamageReceived: playerHPBefore - playerHP,
+		Defended:       true,
 		CombatStatus:   combatStatus,
+		EncounterPeers: peers,
 	}
 
 	return log, nil
@@ -163,6 +169,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 	if player.ActiveEncounter == nil {
 		return nil, protocol.ErrNotInCombat
 	}
+	peers := encounterPeers(player)
 	playerHPBefore := player.CurrentHP
 	// Player attempts to flee in a random direction
 	var fleeDirection string
@@ -192,6 +199,7 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 			PlayerMaxHP:    player.MaxHP,
 			DamageReceived: playerHPBefore - playerHP,
 			CombatStatus:   combatStatus,
+			EncounterPeers: peers,
 		}
 		return log, protocol.ErrFleeFailed
 	}
@@ -203,9 +211,11 @@ func (g *Game) PlayerFleeAttempt(playerID string) (*world.RFCCombatLog, error) {
 	g.ChangePlayerLocation(player, destinationRoom)
 
 	log := &world.RFCCombatLog{
-		PlayerHP:     player.CurrentHP,
-		PlayerMaxHP:  player.MaxHP,
-		CombatStatus: "escaped",
+		PlayerHP:       player.CurrentHP,
+		PlayerMaxHP:    player.MaxHP,
+		CombatStatus:   "escaped",
+		EncounterPeers: peers,
+		HostileArrival: hasHostileEncounter(player),
 	}
 
 	return log, nil

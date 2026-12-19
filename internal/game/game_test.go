@@ -2412,3 +2412,62 @@ func TestLoadAndSavePlayers(t *testing.T) {
 		t.Fatal("expected LoadPlayers to fail on corrupt JSON, got nil")
 	}
 }
+
+func TestCombatLogMetadataAndRoomEnemies(t *testing.T) {
+	g := newTestGame()
+	addTestPlayer(t, g, "p1", "Alice", "room.town")
+	addTestPlayer(t, g, "p2", "Bob", "room.town")
+	addTestPlayer(t, g, "p3", "Charlie", "room.town")
+
+	// Group p1 and p2; leave p3 solo
+	if _, err := g.CreateGroup("p1", "vanguard"); err != nil {
+		t.Fatalf("CreateGroup failed: %v", err)
+	}
+	if err := g.InviteToGroup("p1", "p2"); err != nil {
+		t.Fatalf("InviteToGroup failed: %v", err)
+	}
+	if _, err := g.JoinGroup("p2", "vanguard"); err != nil {
+		t.Fatalf("JoinGroup failed: %v", err)
+	}
+
+	// Move all three into room.forest (contains hostile npc.goblin)
+	for _, id := range []string{"p1", "p2", "p3"} {
+		status, err := g.MovePlayer(id, "north")
+		if err != nil {
+			t.Fatalf("MovePlayer(%s) failed: %v", id, err)
+		}
+		if status != "enemies" {
+			t.Errorf("expected MovePlayer(%s) status=%q, got %q", id, "enemies", status)
+		}
+	}
+
+	// GetPlayerRoomInfo should populate Enemies with hostile NPCs while keeping NPCs intact
+	info, err := g.GetPlayerRoomInfo("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerRoomInfo failed: %v", err)
+	}
+	if len(info.Enemies) != 1 || info.Enemies[0] != "Goblin" {
+		t.Errorf("expected Enemies=[Goblin], got %v", info.Enemies)
+	}
+
+	// ApplyPlayerBlock sets Defended=true and only includes shared encounter peers (p2, not solo p3)
+	log, err := g.ApplyPlayerBlock("p1")
+	if err != nil {
+		t.Fatalf("ApplyPlayerBlock(p1) failed: %v", err)
+	}
+	if !log.Defended {
+		t.Error("expected Defended=true on ApplyPlayerBlock")
+	}
+	if len(log.EncounterPeers) != 1 || log.EncounterPeers[0] != "p2" {
+		t.Errorf("expected EncounterPeers=[p2] for grouped p1, got %v", log.EncounterPeers)
+	}
+
+	// Solo p3 fighting its own instanced goblin should have no EncounterPeers
+	soloLog, err := g.ApplyPlayerBlock("p3")
+	if err != nil {
+		t.Fatalf("ApplyPlayerBlock(p3) failed: %v", err)
+	}
+	if len(soloLog.EncounterPeers) != 0 {
+		t.Errorf("expected no EncounterPeers for solo p3, got %v", soloLog.EncounterPeers)
+	}
+}

@@ -37,6 +37,9 @@ func reader(conn net.Conn, out, errOut io.Writer, data chan struct{}) {
 		if message := parseRFC(raw); message != "" {
 			fmt.Fprintln(out, message)
 		}
+		if strings.HasPrefix(raw, "OK room=") {
+			_, _ = fmt.Fprintln(conn, "LOOK")
+		}
 		if raw == "OK bye" {
 			return
 		}

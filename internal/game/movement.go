@@ -63,17 +63,11 @@ func (g *Game) MovePlayer(playerID, target string) (string, error) {
 	g.ChangePlayerLocation(player, destination)
 
 	// Check if destination encounter contains hostile enemies
-	message := ""
-	if player.ActiveEncounter != nil {
-		for _, enemy := range player.ActiveEncounter.Enemies {
-			if strings.EqualFold(enemy.Behavior, "hostile") {
-				message = "enemies"
-				break
-			}
-		}
+	if hasHostileEncounter(player) {
+		return "enemies", nil
 	}
 
-	return message, nil
+	return "", nil
 }
 
 // Player action
@@ -106,23 +100,36 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	}
 	// Get present friendly NPCs and living enemies
 	roomNPCs := []string{}
+	roomEnemies := []string{}
 	roomNPCCounts := make(map[string]int, len(room.NPCIDs))
+	roomEnemyCounts := make(map[string]int, len(room.NPCIDs))
 	for _, NPCID := range room.NPCIDs {
 		NPC := g.World.NPCs[NPCID]
 		if player.IsNPCAlive(NPC) {
 			roomNPCs = append(roomNPCs, NPC.Name)
 			roomNPCCounts[NPC.Name]++
+			if strings.EqualFold(NPC.Behavior, "hostile") {
+				roomEnemies = append(roomEnemies, NPC.Name)
+				roomEnemyCounts[NPC.Name]++
+			}
 		}
 	}
 	// Get enemies from player encounter
 	if player.ActiveEncounter != nil {
 		isAmbush := player.ActiveEncounter.DestinationID != ""
 		for _, enemy := range player.ActiveEncounter.Enemies {
-			if !isAmbush && roomNPCCounts[enemy.Name] > 0 {
+			if isAmbush || roomNPCCounts[enemy.Name] == 0 {
+				roomNPCs = append(roomNPCs, enemy.Name)
+			} else {
 				roomNPCCounts[enemy.Name]--
-				continue
 			}
-			roomNPCs = append(roomNPCs, enemy.Name)
+			if strings.EqualFold(enemy.Behavior, "hostile") {
+				if isAmbush || roomEnemyCounts[enemy.Name] == 0 {
+					roomEnemies = append(roomEnemies, enemy.Name)
+				} else {
+					roomEnemyCounts[enemy.Name]--
+				}
+			}
 		}
 	}
 	// Get item list
@@ -132,7 +139,7 @@ func (g *Game) GetPlayerRoomInfo(playerID string) (*world.RFCRoomInfo, error) {
 	}
 	// Output room information in the format defined by the RFC protocol
 	roomSummary := world.RFCRoomSummary{ID: roomID, Name: room.Name, Description: room.Description, Exits: exits}
-	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs}
+	roomInfo := world.RFCRoomInfo{Room: roomSummary, Players: players, Items: roomItems, NPCs: roomNPCs, Enemies: roomEnemies}
 
 	return &roomInfo, nil
 }

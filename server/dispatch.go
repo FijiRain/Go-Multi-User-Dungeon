@@ -128,14 +128,10 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			client.logAndClient("err", err.Error())
 			return nil
 		}
-		switch moveStatus {
-		case "ambushed":
+		if moveStatus == "ambushed" {
 			InfLogger.Info("player ambushed", "player", client.pseudo, "target", msg)
 			client.logAndClient("ok", "ambush")
 			return nil
-		case "enemies":
-			InfLogger.Info("in combat", "player", client.pseudo, "target", msg)
-			client.logAndClient("ok", "enemies")
 		}
 		// Broadcast all old room the leaving
 		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
@@ -146,7 +142,11 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		// Broadcast new room incoming
 		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
-		client.logAndClient("ok", fmt.Sprintf("room=%v", newRoom.Room.ID))
+		client.logAndClient("ok", fmt.Sprintf("room=%s", newRoom.Room.Name))
+		if moveStatus == "enemies" {
+			InfLogger.Info("in combat", "player", client.pseudo, "target", msg)
+			client.logAndClient("ok", "enemies")
+		}
 
 	case "QUEST":
 		err := s.handleQuest(client, msg)
@@ -478,12 +478,16 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"target_killed", combatLog.TargetKilled,
 			"status", combatLog.CombatStatus,
 		)
-		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		s.broadcastGroup(combatLog.EncounterPeers, "evt", fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data))
+		client.logAndClient("ok", string(data))
 		if newRoom, ok := s.getClientRoom(client, "ATTACK"); ok && newRoom.Room.ID != oldRoom.Room.ID {
 			s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 			s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+			client.logAndClient("ok", fmt.Sprintf("room=%s", newRoom.Room.Name))
+			if combatLog.HostileArrival {
+				client.logAndClient("ok", "enemies")
+			}
 		}
-		client.logAndClient("ok", string(data))
 
 	case "DEFEND":
 		// Get current room to broadcast combat info
@@ -512,12 +516,13 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"player_hp", combatLog.PlayerHP,
 			"status", combatLog.CombatStatus,
 		)
-		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		s.broadcastGroup(combatLog.EncounterPeers, "evt", fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data))
+		client.logAndClient("ok", string(data))
 		if newRoom, ok := s.getClientRoom(client, "DEFEND"); ok && newRoom.Room.ID != oldRoom.Room.ID {
 			s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 			s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+			client.logAndClient("ok", fmt.Sprintf("room=%s", newRoom.Room.Name))
 		}
-		client.logAndClient("ok", string(data))
 
 	case "STATUS":
 		status, err := s.game.GetPlayerStatus(client.pseudo)
@@ -552,6 +557,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			case errors.Is(err, protocol.ErrNotInCombat):
 				client.logAndClient("err", protocol.ErrNotInCombat.Error())
 			case errors.Is(err, protocol.ErrFleeFailed):
+				client.logAndClient("err", protocol.ErrFleeFailed.Error())
 				if combatLog != nil {
 					data, _ := json.Marshal(combatLog)
 					InfLogger.Info("combat flee failed",
@@ -560,13 +566,14 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 						"player_hp", combatLog.PlayerHP,
 						"status", combatLog.CombatStatus,
 					)
-					s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+					s.broadcastGroup(combatLog.EncounterPeers, "evt", fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data))
+					client.logAndClient("ok", string(data))
 					if newRoom, ok := s.getClientRoom(client, "FLEE"); ok && newRoom.Room.ID != oldRoom.Room.ID {
 						s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 						s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
+						client.logAndClient("ok", fmt.Sprintf("room=%s", newRoom.Room.Name))
 					}
 				}
-				client.logAndClient("err", protocol.ErrFleeFailed.Error())
 			case errors.Is(err, protocol.ErrPlayerNotFound):
 				ErrLogger.Error("FLEE player not found", "player", client.pseudo, "error", err)
 				client.logAndClient("err", protocol.ErrPlayerNotFound.Error())
@@ -583,7 +590,7 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 			"player_hp", combatLog.PlayerHP,
 			"status", combatLog.CombatStatus,
 		)
-		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data), client.pseudo)
+		s.broadcastGroup(combatLog.EncounterPeers, "evt", fmt.Sprintf("ROOM COMBAT %s %s", client.pseudo, data))
 		s.broadcastRoom(oldRoom, fmt.Sprintf("ROOM PRESENCE LEAVE %s", client.pseudo), client.pseudo)
 		newRoom, ok := s.getClientRoom(client, "FLEE")
 		if !ok {
@@ -591,6 +598,10 @@ func (s *Server) dispatcher(action string, msg string, client *Client) error {
 		}
 		s.broadcastRoom(newRoom, fmt.Sprintf("ROOM PRESENCE ENTER %s", client.pseudo), client.pseudo)
 		client.logAndClient("ok", string(data))
+		client.logAndClient("ok", fmt.Sprintf("room=%s", newRoom.Room.Name))
+		if combatLog.HostileArrival {
+			client.logAndClient("ok", "enemies")
+		}
 
 		// Miscellaneous commands ____________________________________________
 	case "HELP":

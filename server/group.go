@@ -68,7 +68,7 @@ func (s *Server) handleGroup(c *Client, m string) error {
 			c.logAndClient("err", protocol.ErrPlayerNotFound.Error())
 			return nil
 		}
-		c.logAndClient("ok", "")
+		c.logAndClient("ok", fmt.Sprintf("invited=%s", msg))
 		targetPlayer.logAndClient("evt", fmt.Sprintf("GROUP INVITE %s %s", c.pseudo, groupName))
 
 	case "JOIN":

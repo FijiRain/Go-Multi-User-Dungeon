@@ -167,8 +167,8 @@ make build-server
 make run-server
 
 # Run CLI or GUI clients
-make run-cli
-make run-gui
+make run-client
+make run-client-gui
 
 # Clean generated binaries
 make clean

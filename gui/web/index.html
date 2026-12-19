@@ -14,60 +14,121 @@
             <span>Player Counter: Room: <span id="room-count">0</span> Server: <span id="server-count">0</span></span>
         </header>
         <div id="middle">
-            <section class="panel" id="room">
-                <div id="room-header">
-                    <h2 id="room-name">Room</h2>
-                    <p id="room-desc">Not connected yet.</p>
+                <div id="left-col">
+                <section class="panel" id="room">
+                    <div id="room-header">
+                        <h2 id="room-name">Room</h2>
+                        <p id="room-desc">Not connected yet.</p>
+                    </div>
+                    <div id="viewport">
+                        <div id="hud-top-left">
+                            <div id="status-bar">
+                                <span>HP: <span id="hp-text">-- / --</span> | <span id="combat-status">idle</span></span>
+                                <div id="hp-bar-bg"><div id="hp-bar-fill"></div></div>
+                                <span>Gold: <span id="gold-text">--</span>g</span>
+                            </div>
+                            <div id="invite-popup" hidden>
+                                <div id="invite-text"></div>
+                                <div id="invite-buttons">
+                                    <button id="invite-accept-btn">Accept</button>
+                                    <button id="invite-decline-btn">Decline</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="exit-btn" id="exit-north">▲ North</button>
+                        <button class="exit-btn" id="exit-south">▼ South</button>
+                        <button class="exit-btn" id="exit-east">▶ East</button>
+                        <button class="exit-btn" id="exit-west">◀ West</button>
+                        <div id="room-entities"></div>
+                        <div id="dialogue-box" hidden>
+                            <div id="dialogue-speaker"></div>
+                            <button id="dialogue-close">✕</button>
+                            <p id="dialogue-text"></p>
+                        </div>
+                        <div id="shop-box" hidden>
+                            <div id="shop-title">Shop</div>
+                            <button id="shop-close">✕</button>
+                            <div id="shop-list"></div>
+                        </div>
+                    </div>
+                </section>
+                <div id="bottom-bar">
+                    <button id="toggle-bottom">▼</button>
+                    <div class="drawer-body">
+                        <section class="panel" id="chat">
+                            <h2>Chat</h2>
+                            <div id="chat-tabs">
+                                <button class="chat-tab active" data-scope="GLOBAL">Global</button>
+                                <button class="chat-tab" data-scope="ROOM">Room</button>
+                                <button class="chat-tab" data-scope="GROUP">Group</button>
+                            </div>
+                            <div id="chat-messages"></div>
+                            <div id="chat-controls">
+                                <input type="text" placeholder="Click to chat" id="chat-input">
+                                <button id="send-btn">Send</button>
+                            </div>
+                        </section>
+                        <section class="panel" id="logs">
+                            <h2>Logs</h2>
+                            <p>No logs.</p>
+                        </section>
+                    </div>
+                    
                 </div>
-                <div id="viewport">
-                    <button class="exit-btn" id="exit-north">▲ North</button>
-                    <button class="exit-btn" id="exit-south">▼ South</button>
-                    <button class="exit-btn" id="exit-east">▶ East</button>
-                    <button class="exit-btn" id="exit-west">◀ West</button>
-                    <div id="room-entities"></div>
-                </div>
-            </section>
+            </div>
             <aside id="sidebar">
                 <button id="toggle-sidebar">▶</button>
                 <div class="drawer-body">
                     <section class="panel" id="inventory">
-                        <h2>Inventory</h2>
-                        <div id="inventory-list">Empty</div>
-                        <div id="item-controls">
-                            <input type="text" placeholder="Item ID or name..." id="item-input">
-                            <button id="drop-btn">Drop</button>
-                            <button id="refresh-inv-btn">Refresh</button>
+                        <div class="panel-tabs">
+                            <button class="panel-tab active" id="tab-bag">Inventory</button>
+                            <button class="panel-tab" id="tab-equip">Equipment</button>
+                        </div>
+                        <div id="bag-pane">
+                            <div id="inventory-list">Empty</div>
+                            <div id="item-controls">
+                                <input type="text" placeholder="Item ID or name..." id="item-input">
+                                <button id="drop-btn">Drop</button>
+                                <button id="refresh-inv-btn">Refresh</button>
+                                <button id="equip-btn">Equip</button>
+                                <button id="use-btn">Use</button>
+                                <button id="sell-btn">Sell</button>
+                            </div>
+                        </div>
+                        <div id="equip-pane" hidden>
+                            <div id="equipment-list"></div>
+                            <button id="refresh-equip-btn">Refresh</button>
                         </div>
                     </section>
                     <section class="panel" id="actions">
-                        <h2>Actions</h2>
-                        <p>Do a flip.</p>
+                        <div class="panel-tabs">
+                            <button class="panel-tab active" id="tab-actions">Actions</button>
+                            <button class="panel-tab" id="tab-quests">Quests</button>
+                        </div>
+                        <div id="actions-pane">
+                            <div id="action-buttons">
+                                <button id="look-btn">Look</button>
+                                <button id="status-btn">Status</button>
+                                <button id="who-btn">Who</button>
+                                <button id="quests-btn">Quests</button>
+                                <button id="defend-btn">Defend</button>
+                                <button id="flee-btn">Flee</button>
+                                <button id="group-leave-btn">Leave Group</button>
+                            </div>
+                            <div id="target-controls">
+                                <input type="text" placeholder="Target (player / item / NPC)..." id="target-input">
+                                <button id="take-target-btn">Take</button>
+                                <button id="group-create-btn">Create Group</button>
+                                <button id="group-invite-btn">Invite</button>
+                                <button id="group-join-btn">Join</button>
+                            </div>
+                        </div>
+                        <div id="quests-pane" hidden>
+                            <div id="quests-list">No active quests.</div>
+                        </div>
                     </section>
                 </div>
             </aside>
-        </div>
-        <div id="bottom-bar">
-            <button id="toggle-bottom">▼</button>
-            <div class="drawer-body">
-                <section class="panel" id="chat">
-                    <h2>Chat</h2>
-                    <div id="chat-tabs">
-                        <button class="chat-tab active" data-scope="GLOBAL">Global</button>
-                        <button class="chat-tab" data-scope="ROOM">Room</button>
-                        <button class="chat-tab" data-scope="GROUP">Group</button>
-                    </div>
-                    <div id="chat-messages"></div>
-                    <div id="chat-controls">
-                        <input type="text" placeholder="Click to chat" id="chat-input">
-                        <button id="send-btn">Send</button>
-                    </div>
-                </section>
-                <section class="panel" id="logs">
-                    <h2>Logs</h2>
-                    <p>No logs.</p>
-                </section>
-            </div>
-            
         </div>
         <script src="app.js"></script>
     </body>

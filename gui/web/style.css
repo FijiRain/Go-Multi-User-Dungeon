@@ -120,8 +120,12 @@ body {
 #viewport {
     position: relative;
     flex: 1;
-    background: #1c1715;
+    background-color: #1c1715;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     border: 1px solid var(--border);
+    container-type: size;
 }
 
 #dialogue-box {
@@ -148,22 +152,41 @@ body {
 
 #dialogue-close { position: absolute; top: -15px; right: 12px;}
 
-#dialogue-text { margin: 4px 0 0 0; }
+#dialogue-text { margin: 4px 0 0 0; white-space: pre-line; }
 
 #room-entities {
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
     color: #eee; 
-    padding: 56px 96px;
+    padding: 56px 96px 64px;
 }
 
-.entity-group {display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 8px 0;}
-.entity-card {display: flex; flex-direction: column; align-items: center; gap: 4px;}
+.entity-group {display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-end; margin: 8px 0;}
+.entity-group.crowded {flex-wrap: nowrap; width: 100%; justify-content: space-evenly; gap: 8px;}
+.entity-group.crowded .npc-img {height: 36cqh; max-width: 15cqw;}
+.entity-group.crowded .smith-card .npc-img {height: 28cqh; max-width: 13cqw;}
+.entity-group.crowded .peddler-card .npc-img {height: 39cqh; max-width: 19cqw;}
+.entity-card {display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; z-index: 3;}
 .entity-sprite {background: var(--panel-bg); border: 2px outset var(--border); padding: 8px 12px; cursor: pointer;}
-.entity-actions {display: flex; gap: 4px;}
+.entity-sprite.has-image {background: transparent; border: none; padding: 0; display: flex; flex-direction: column; align-items: center;}
+.npc-img {height: 50cqh; width: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75)); transition: transform 0.15s;}
+.item-img {height: 22cqh; width: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75)); transition: transform 0.15s;}
+.entity-sprite.has-image:hover .npc-img,
+.entity-sprite.has-image:hover .item-img {transform: scale(1.05);}
+.entity-card.monument-card {position: absolute; left: 50%; top: calc(50% + 0.22 * max(100cqh, 56.25cqw)); transform: translate(-50%, -100%); z-index: 2;}
+.entity-card.monument-card .item-img {height: calc(0.42 * max(100cqh, 56.25cqw));}
+.entity-card.monument-card .entity-label {position: absolute; bottom: 4px; white-space: nowrap; opacity: 0; transition: opacity 0.15s; pointer-events: none;}
+.entity-card.monument-card:hover .entity-label {opacity: 1;}
+.entity-card.greeter-card {position: absolute; left: calc(50% + 0.20 * max(100cqw, 177.78cqh)); top: calc(50% + 0.36 * max(100cqh, 56.25cqw)); transform: translate(-50%, -100%); z-index: 3;}
+.entity-card.greeter-card .npc-img {height: calc(0.45 * max(100cqh, 56.25cqw));}
+.entity-card.drunk-card .npc-img {height: 36cqh;}
+.entity-card.east-guard-card {position: absolute; left: calc(50% - 0.18 * max(100cqw, 177.78cqh)); top: calc(50% + 0.35 * max(100cqh, 56.25cqw)); transform: translate(-50%, -100%); z-index: 3;}
+.entity-card.east-guard-card .npc-img {height: calc(0.46 * max(100cqh, 56.25cqw));}
+.entity-label {background: rgba(20, 18, 16, 0.85); border: 1px solid var(--gold); color: var(--gold); padding: 2px 8px; font-size: 12px; margin-top: 4px;}
+.entity-actions {display: flex; gap: 4px; position: absolute; top: 100%; margin-top: 6px; z-index: 8; white-space: nowrap;}
 .entity-actions[hidden] { display: none; }
 
 .exit-btn {

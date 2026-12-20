@@ -11,8 +11,85 @@ const toggleBottom = document.getElementById("toggle-bottom");
 
 const roomName = document.getElementById("room-name");
 const roomDesc = document.getElementById("room-desc");
+const viewport = document.getElementById("viewport");
 const roomEntities = document.getElementById("room-entities");
 const roomCount = document.getElementById("room-count");
+const roomPlayers = document.getElementById("room-players");
+
+const roomBackgrounds = {
+    "loc.inn": "assets/inn.jpg",
+    "loc.market": "assets/market.jpg",
+    "loc.northern_gate": "assets/northern_gate.jpg",
+    "loc.city_square": "assets/city_square.jpg",
+    "loc.tavern": "assets/tavern.jpg",
+    "loc.eastern_gate": "assets/east_gate.jpg",
+    "loc.alleys": "assets/alleys.jpg",
+    "loc.guild": "assets/guild.jpg",
+};
+
+const npcSprites = {
+    "Innkeeper Martha": "assets/innkeeper.png",
+    "npc.innkeeper": "assets/innkeeper.png",
+    "Fletcher Rowan": "assets/fletcher.png",
+    "npc.bow_maker": "assets/fletcher.png",
+    "Alchemist Pip": "assets/alchemist.png",
+    "npc.potion_brewer": "assets/alchemist.png",
+    "Seamstress Tessa": "assets/seamstress.png",
+    "npc.armorer": "assets/seamstress.png",
+    "Master Gorin": "assets/smith.png",
+    "npc.bladesmith": "assets/smith.png",
+    "Arch-Peddler Zephyr": "assets/peddler.png",
+    "npc.wizard": "assets/peddler.png",
+    "Guard Captain Hal": "assets/guard.png",
+    "npc.north_gate_guard": "assets/guard.png",
+    "High Greeter Aldric": "assets/greeter.png",
+    "npc.greeter": "assets/greeter.png",
+    "Barkeep Bram": "assets/barkeeper.png",
+    "npc.barkeep": "assets/barkeeper.png",
+    "Old Barnacle": "assets/old_drunk.png",
+    "npc.drunkard": "assets/old_drunk.png",
+    "Warden Lyra": "assets/east_guard.png",
+    "npc.east_gate_guard": "assets/east_guard.png",
+    "Barnaby the Goblin-Hater": "assets/goblin_hater.png",
+    "npc.goblin_hater": "assets/goblin_hater.png",
+    "Guild Clerk Mira": "assets/guild_receptionist.png",
+    "npc.guild_receptionist": "assets/guild_receptionist.png",
+    '"Honest" Vex': "assets/shady_merchant.png",
+    "npc.shady_merchant": "assets/shady_merchant.png",
+};
+
+const npcCustomClasses = {
+    "High Greeter Aldric": "greeter-card",
+    "npc.greeter": "greeter-card",
+    "Master Gorin": "smith-card",
+    "npc.bladesmith": "smith-card",
+    "Arch-Peddler Zephyr": "peddler-card",
+    "npc.wizard": "peddler-card",
+    "Old Barnacle": "drunk-card",
+    "npc.drunkard": "drunk-card",
+    "Warden Lyra": "east-guard-card",
+    "npc.east_gate_guard": "east-guard-card",
+};
+
+const roomNpcOrder = {
+    "loc.market": [
+        "Fletcher Rowan", "npc.bow_maker",
+        "Alchemist Pip", "npc.potion_brewer",
+        "Seamstress Tessa", "npc.armorer",
+        "Master Gorin", "npc.bladesmith",
+        "Arch-Peddler Zephyr", "npc.wizard",
+    ],
+};
+
+const itemSprites = {
+    "Ancient Summoning Monument": "assets/summoning_monument.png",
+    "item.ancient_monument": "assets/summoning_monument.png",
+};
+
+const itemCustomClasses = {
+    "Ancient Summoning Monument": "monument-card",
+    "item.ancient_monument": "monument-card",
+};
 
 const serverCount = document.getElementById("server-count");
 
@@ -95,8 +172,15 @@ const shopTitle = document.getElementById("shop-title");
 const shopClose = document.getElementById("shop-close");
 const shopList = document.getElementById("shop-list");
 const sellBtn = document.getElementById("sell-btn");
+const inspectItemBtn = document.getElementById("inspect-item-btn");
+const inspectTargetBtn = document.getElementById("inspect-target-btn");
 
 let pendingShopNpc = "";
+let questProgress = {};
+let lastQuests = [];
+let roomPollTimer = null;
+let silentLookPending = false;
+let lastRoomSig = "";
 
 function requestInventory() {
     pendingLists.push("INVENTORY");
@@ -121,20 +205,63 @@ function addEntityLine(text) {
     roomEntities.appendChild(line)
 }
 
+function updateViewportBackground(roomId) {
+    const img = roomBackgrounds[roomId];
+    viewport.style.backgroundImage = img ? `url("${img}")` : "";
+}
+
+function roomSignature(data) {
+    return JSON.stringify({
+        id: data.room ? data.room.id : "",
+        players: data.players || [],
+        npcs: data.npcs || [],
+        items: data.items || [],
+    });
+}
+
+function stopRoomPoll() {
+    if (roomPollTimer !== null) {
+        clearInterval(roomPollTimer);
+        roomPollTimer = null;
+    }
+    silentLookPending = false;
+}
+
+function startRoomPoll() {
+    stopRoomPoll();
+    roomPollTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN && !silentLookPending) {
+            silentLookPending = true;
+            sendCmd("LOOK");
+        }
+    }, 2500);
+}
+
 function renderRoom(data) {
     currentRoomData = data;
+    lastRoomSig = roomSignature(data);
     roomName.textContent = data.room.name;
     roomDesc.textContent = data.room.description;
+    updateViewportBackground(data.room.id);
     for (const [dir, btn] of Object.entries(exitButtons)) {
         const hasExit = Boolean(data.room.exits && data.room.exits[dir]);
         btn.hidden = !hasExit;
     }
     roomEntities.textContent = "";
-    addEntityLine("Players: " + ((data.players || []).join(", ") || "none"));
+    roomPlayers.textContent = (data.players || []).join(", ") || "none";
     if ((data.npcs || []).length > 0) {
+        const order = roomNpcOrder[data.room.id] || [];
+        const sortedNpcs = [...data.npcs].sort((a, b) => {
+            const ia = order.indexOf(a);
+            const ib = order.indexOf(b);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        });
         const entity = document.createElement("div");
         entity.classList.add("entity-group");
-        for (const npc of data.npcs) {
+        if (sortedNpcs.length >= 4) {
+            entity.classList.add("crowded");
+        }
+        for (const npc of sortedNpcs) {
             entity.appendChild(createNpcCard(npc));
         }
         roomEntities.appendChild(entity);
@@ -255,6 +382,13 @@ sellBtn.addEventListener("click", () => {
     }
 })
 
+inspectItemBtn.addEventListener("click", () => {
+    const name = itemInput.value.trim();
+    if (name) {
+        sendCmd("INSPECT " + name);
+    }
+})
+
 refreshInvBtn.addEventListener("click", () => {
     requestInventory()
 })
@@ -299,6 +433,13 @@ takeTargetBtn.addEventListener("click", () => {
     if (target) {
         sendCmd("TAKE " + target);
         targetInput.value = ""
+    }
+});
+
+inspectTargetBtn.addEventListener("click", () => {
+    const target = targetInput.value.trim();
+    if (target) {
+        sendCmd("INSPECT " + target);
     }
 });
 
@@ -371,13 +512,65 @@ function showDialogue(speaker, text){
     dialogueBox.hidden = false;
 }
 
+function formatInspection(data) {
+    const lines = [];
+    if (data.description) {
+        lines.push(data.description);
+    }
+    if (data.item) {
+        const it = data.item;
+        const meta = [it.quality, it.type, it.value !== undefined ? `${it.value}g` : ""].filter(Boolean);
+        if (meta.length > 0) {
+            lines.push(`Info: ${meta.join(" | ")}`);
+        }
+        if (it.stats) {
+            const stats = [];
+            if (it.stats.attack) stats.push(`ATK +${it.stats.attack}`);
+            if (it.stats.defense) stats.push(`DEF +${it.stats.defense}`);
+            if (it.stats.max_hp) stats.push(`Max HP +${it.stats.max_hp}`);
+            if (it.stats.heal) stats.push(`Heal +${it.stats.heal}`);
+            if (stats.length > 0) {
+                lines.push(`Stats: ${stats.join(" | ")}`);
+            }
+        }
+    }
+    if (data.npc) {
+        const n = data.npc;
+        const tags = [n.behavior];
+        if (n.is_boss) tags.push("Boss");
+        if (n.is_merchant) tags.push("Merchant");
+        lines.push(`Info: ${tags.filter(Boolean).join(" | ")}`);
+        if (n.stats) {
+            lines.push(`Stats: HP ${n.stats.current_hp}/${n.stats.max_hp} | ATK ${n.stats.attack} | DEF ${n.stats.defense}`);
+        }
+    }
+    return lines.join("\n") || "Nothing notable.";
+}
+
 function createItemCard(item) {
     const card = document.createElement("div");
     card.classList.add("entity-card");
+    if (itemCustomClasses[item]) {
+        card.classList.add(itemCustomClasses[item]);
+    }
 
     const sprite = document.createElement("div");
     sprite.classList.add("entity-sprite");
-    sprite.textContent = item;
+    const spriteSrc = itemSprites[item];
+    if (spriteSrc) {
+        sprite.classList.add("has-image");
+        const img = document.createElement("img");
+        img.src = spriteSrc;
+        img.alt = item;
+        img.classList.add("item-img");
+        const label = document.createElement("span");
+        label.classList.add("entity-label");
+        label.textContent = item;
+        sprite.appendChild(img);
+        sprite.appendChild(label);
+    } else {
+        sprite.textContent = item;
+    }
 
     const actions = document.createElement("div");
     actions.classList.add("entity-actions");
@@ -387,8 +580,17 @@ function createItemCard(item) {
     takeBtn.textContent = "Take";
     takeBtn.addEventListener("click", () => {
         sendCmd("TAKE " + item);
+        actions.hidden = true;
     });
     actions.appendChild(takeBtn);
+
+    const inspectBtn = document.createElement("button");
+    inspectBtn.textContent = "Inspect";
+    inspectBtn.addEventListener("click", () => {
+        sendCmd("INSPECT " + item);
+        actions.hidden = true;
+    });
+    actions.appendChild(inspectBtn);
 
     sprite.addEventListener("click", () => {
         const wasHidden = actions.hidden;
@@ -406,10 +608,27 @@ function createItemCard(item) {
 function createNpcCard(npc) {
     const card = document.createElement("div");
     card.classList.add("entity-card");
+    if (npcCustomClasses[npc]) {
+        card.classList.add(npcCustomClasses[npc]);
+    }
 
     const sprite = document.createElement("div");
     sprite.classList.add("entity-sprite");
-    sprite.textContent = npc;
+    const spriteSrc = npcSprites[npc];
+    if (spriteSrc) {
+        sprite.classList.add("has-image");
+        const img = document.createElement("img");
+        img.src = spriteSrc;
+        img.alt = npc;
+        img.classList.add("npc-img");
+        const label = document.createElement("span");
+        label.classList.add("entity-label");
+        label.textContent = npc;
+        sprite.appendChild(img);
+        sprite.appendChild(label);
+    } else {
+        sprite.textContent = npc;
+    }
 
     const actions = document.createElement("div");
     actions.classList.add("entity-actions");
@@ -457,6 +676,14 @@ function createNpcCard(npc) {
     });
     actions.appendChild(shopBtn);
 
+    const inspectBtn = document.createElement("button");
+    inspectBtn.textContent = "Inspect";
+    inspectBtn.addEventListener("click", () => {
+        sendCmd("INSPECT " + npc);
+        actions.hidden = true;
+    });
+    actions.appendChild(inspectBtn);
+
     sprite.addEventListener("click", () => {
         const wasHidden = actions.hidden;
         for (const m of roomEntities.querySelectorAll(".entity-actions")) {
@@ -492,17 +719,19 @@ function renderEquipment(eq) {
 }
 
 function renderQuests(quests) {
+    lastQuests = quests || [];
     questsList.textContent = "";
-    if (!quests || quests.length === 0) {
+    if (lastQuests.length === 0) {
         questsList.textContent = "No active quests.";
         return ;
     }
-    for (const q of quests) {
+    for (const q of lastQuests) {
         const questRow = document.createElement("div");
         questRow.classList.add("quest-row");
         if (typeof q === "string") {
             const label = document.createElement("span");
-            label.textContent = q;
+            const prog = questProgress[q];
+            label.textContent = prog ? `${q} (${prog})` : q;
             const infoBtn = document.createElement("button");
             infoBtn.textContent = "Info";
             infoBtn.addEventListener("click", () => {
@@ -571,6 +800,7 @@ connect.addEventListener("click", () => {
         return;
     }
 
+    stopRoomPoll();
     if (ws && ws.readyState === WebSocket.OPEN) {
         ws.close();
     }
@@ -596,6 +826,18 @@ connect.addEventListener("click", () => {
             }
             return;
         }
+        if (silentLookPending && event.data.startsWith("OK {")) {
+            try {
+                const data = JSON.parse(event.data.slice(3));
+                if (data.room && !Array.isArray(data.room)) {
+                    silentLookPending = false;
+                    if (roomSignature(data) !== lastRoomSig) {
+                        renderRoom(data);
+                    }
+                    return;
+                }
+            } catch {}
+        }
         addLog(event.data);
         if (event.data.startsWith("OK hello")) {
             socket.send("CONNECT " + username);
@@ -609,6 +851,7 @@ connect.addEventListener("click", () => {
             sendCmd("EQUIPMENT");
             requestQuests();
             sendCmd("BALANCE");
+            startRoomPoll();
             return;
         }
         if (event.data.startsWith("OK room=")) {
@@ -663,15 +906,34 @@ connect.addEventListener("click", () => {
                     renderEquipment(data);
                     return ;
                 }
+                if (data.target_type !== undefined) {
+                    showDialogue(data.name || data.id || "Inspect", formatInspection(data));
+                    return ;
+                }
                 if (data.quest_id !== undefined) {
                     if (data.reward_items !== undefined || data.reward_currency !== undefined) {
                         showDialogue("Quest Complete!", `${data.quest_name || data.quest_id} (+${data.reward_currency ?? 0}g)`);
+                        delete questProgress[data.quest_name];
+                        delete questProgress[data.quest_id];
+                        requestQuests();
+                        requestInventory();
+                        sendCmd("BALANCE");
+                    } else if (data.target_requirement !== undefined) {
+                        const prog = `${data.current_progress ?? 0} / ${data.target_requirement}`;
+                        const key = data.quest_name || data.quest_id;
+                        questProgress[key] = prog;
+                        const targetLine = data.target ? `Target: ${data.target}\n` : "";
+                        showDialogue(key, `${targetLine}Progress: ${prog}`);
+                        if (lastQuests.length > 0) {
+                            renderQuests(lastQuests);
+                        }
+                        if (!lastQuests.includes(key)) {
+                            requestQuests();
+                        }
                     } else {
                         showDialogue("Quest", `${data.quest_name || data.quest_id}: ${data.description || data.target || ""}`);
+                        requestQuests();
                     }
-                    requestQuests();
-                    requestInventory();
-                    sendCmd("BALANCE");
                     return ;
                 }
                 if (data.player_balance !== undefined) {
@@ -691,6 +953,7 @@ connect.addEventListener("click", () => {
         if (event.data.startsWith("ERR ")) {
             lastTalkTarget = "";
             pendingShopNpc = "";
+            silentLookPending = false;
             return;
         }
         if (event.data.startsWith("OK players=")) {
@@ -798,9 +1061,15 @@ connect.addEventListener("click", () => {
             renderEquipment({});
             renderQuests([]);
             goldText.textContent = "--";
+            roomPlayers.textContent = "none";
             shopBox.hidden = true;
             pendingShopNpc = "";
             pendingLists.length = 0;
+            questProgress = {};
+            lastQuests = [];
+            stopRoomPoll();
+            lastRoomSig = "";
+            viewport.style.backgroundImage = "";
         }
     }
 });

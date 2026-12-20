@@ -282,6 +282,59 @@ func TestGetPlayerStatus(t *testing.T) {
 	}
 }
 
+func TestGetPlayerStatusInCombat(t *testing.T) {
+	g := newTestGame()
+	p := addTestPlayer(t, g, "p1", "Alice", "room.village")
+
+	// No encounter
+	status, err := g.GetPlayerStatus("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerStatus failed: %v", err)
+	}
+	if status.InCombat {
+		t.Errorf("expected InCombat=false with no encounter, got true")
+	}
+
+	// Neutral NPC encounter should not report in combat
+	if err := g.startEncounter(p, testNPCs(g, "npc.shady_merchant"), ""); err != nil {
+		t.Fatalf("startEncounter failed: %v", err)
+	}
+	status, err = g.GetPlayerStatus("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerStatus failed: %v", err)
+	}
+	if status.InCombat {
+		t.Errorf("expected InCombat=false for neutral NPC encounter, got true")
+	}
+
+	// Attacking the neutral NPC makes it hostile (give enough HP to survive the hit)
+	p.ActiveEncounter.Enemies[0].CurrentHP = 100
+	p.ActiveEncounter.Enemies[0].MaxHP = 100
+	if _, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
+		t.Fatalf("SimulatePlayerAttack failed: %v", err)
+	}
+	status, err = g.GetPlayerStatus("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerStatus failed: %v", err)
+	}
+	if !status.InCombat {
+		t.Errorf("expected InCombat=true after provoking neutral NPC, got false")
+	}
+
+	// Hostile NPC encounter should report in combat
+	p.ActiveEncounter = nil
+	if err := g.startEncounter(p, testNPCs(g, "npc.goblin"), ""); err != nil {
+		t.Fatalf("startEncounter failed: %v", err)
+	}
+	status, err = g.GetPlayerStatus("p1")
+	if err != nil {
+		t.Fatalf("GetPlayerStatus failed: %v", err)
+	}
+	if !status.InCombat {
+		t.Errorf("expected InCombat=true for hostile NPC encounter, got false")
+	}
+}
+
 func TestResolveItemAndNPCReference(t *testing.T) {
 	g := newTestGame()
 
@@ -713,8 +766,12 @@ func TestSimulatePlayerAttack_NeutralAndKillLoot(t *testing.T) {
 	}
 	clone := p.ActiveEncounter.Enemies[0]
 
-	if _, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
+	firstLog, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant")
+	if err != nil {
 		t.Fatalf("first attack failed: %v", err)
+	}
+	if firstLog.Loot != "" {
+		t.Errorf("expected empty Loot on non-lethal hit, got %q", firstLog.Loot)
 	}
 	if clone.Behavior != "hostile" {
 		t.Errorf("expected neutral clone to turn hostile after taking damage, got %q", clone.Behavior)
@@ -725,8 +782,12 @@ func TestSimulatePlayerAttack_NeutralAndKillLoot(t *testing.T) {
 
 	// Finish off the enemy
 	p.Attack = 50
-	if _, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant"); err != nil {
+	killLog, err := g.SimulatePlayerAttack("p1", "npc.shady_merchant")
+	if err != nil {
 		t.Fatalf("killing attack failed: %v", err)
+	}
+	if killLog.Loot != "Minor Healing Potion" {
+		t.Errorf("expected Loot %q on kill, got %q", "Minor Healing Potion", killLog.Loot)
 	}
 	if p.ActiveEncounter != nil {
 		t.Error("expected ActiveEncounter to be nil after killing last enemy")

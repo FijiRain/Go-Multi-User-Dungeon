@@ -99,6 +99,10 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 	default:
 		combatStatus = "ongoing"
 	}
+	var loot string
+	if enemyDied && enemy.DropID != "" {
+		loot = g.itemName(enemy.DropID)
+	}
 	// Log combat result
 	log := &world.RFCCombatLog{
 		PlayerHP:       playerHP,
@@ -110,6 +114,7 @@ func (g *Game) SimulatePlayerAttack(playerID, target string) (*world.RFCCombatLo
 		DamageReceived: playerHPBefore - playerHP,
 		TargetKilled:   enemyDied,
 		CombatStatus:   combatStatus,
+		Loot:           loot,
 		EncounterPeers: peers,
 		HostileArrival: ambushWon && hasHostileEncounter(player),
 	}

@@ -122,7 +122,7 @@ func (g *Game) GetPlayerStatus(playerID string) (*world.RFCPlayerStatus, error) 
 			groupName = group.Name
 		}
 	}
-	inCombat := player.ActiveEncounter != nil
+	inCombat := hasHostileEncounter(player)
 	status := world.RFCPlayerStatus{
 		MaxHP:     player.MaxHP,
 		CurrentHP: player.CurrentHP,

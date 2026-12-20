@@ -39,6 +39,7 @@ type RFCCombatLog struct {
 	TargetKilled bool   `json:"target_killed"`
 	Defended     bool   `json:"defended,omitempty"`
 	CombatStatus string `json:"combat_status"`
+	Loot         string `json:"loot,omitempty"`
 
 	EncounterPeers []string `json:"-"`
 	HostileArrival bool     `json:"-"`

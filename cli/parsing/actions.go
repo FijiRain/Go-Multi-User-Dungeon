@@ -258,6 +258,9 @@ func formatCombatLog(c world.RFCCombatLog) string {
 	if c.TargetKilled {
 		fmt.Fprintf(&b, "%s was defeated!\n", c.TargetID)
 	}
+	if c.Loot != "" {
+		fmt.Fprintf(&b, "Looted: %s\n", c.Loot)
+	}
 	fmt.Fprintf(&b, "Your HP: %d/%d", c.PlayerHP, c.PlayerMaxHP)
 	if c.TargetID != "" && c.TargetMaxHP > 0 {
 		fmt.Fprintf(&b, " | %s HP: %d/%d", c.TargetID, c.TargetHP, c.TargetMaxHP)

@@ -94,6 +94,9 @@ func formatRoomCombat(player string, c world.RFCCombatLog) string {
 	if c.TargetKilled {
 		parts = append(parts, fmt.Sprintf("%s was defeated!", c.TargetID))
 	}
+	if c.Loot != "" {
+		parts = append(parts, fmt.Sprintf("Looted: %s.", c.Loot))
+	}
 	hp := fmt.Sprintf("%s HP: %d/%d", player, c.PlayerHP, c.PlayerMaxHP)
 	if c.TargetID != "" && c.TargetMaxHP > 0 {
 		hp += fmt.Sprintf(" | %s HP: %d/%d", c.TargetID, c.TargetHP, c.TargetMaxHP)

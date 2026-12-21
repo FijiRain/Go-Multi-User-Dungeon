@@ -1,11 +1,84 @@
 *This project has been created as part of the 42 curriculum by alsimoni, tmoga, chehir.*
 
 # TAP
+A multiplayer retro text adventure (MUD) in Go with a TCP server implementing RFC 42TAP, a terminal CLI client, and a browser-based GUI client.
+
+## Quickstart
+Requires Go (see `go.mod`). From the repository root, start the server in one terminal:
+```bash
+make run-server
+```
+Then connect using either client in a second terminal:
+```bash
+# Terminal CLI client (connects to localhost:6767 by default)
+make run-cli
+
+# Web GUI client (opens on http://localhost:6969)
+make run-gui
+```
+Once connected in the CLI, authenticate with `CONNECT <username>` and type `HELP` or `LOOK` to start exploring.
+
+
+
+## Introduction
+A long time ago, before GTA VI was even a twinkle in Rockstar's eye, university students were still looking for a way to satisfy their innate urge to skip class and sit in front of a screen for hours on end doing absolutely nothing productive. This desire eventually gave birth to *MUD* in 1978 at the University of Essex, and no, I don't mean the stuff you roll around in when you want to feel more in touch with nature (which would not be given digital form until the release of *The Lord of the Rings: Gollum* in 2023).
+
+MUD actually stands for Multi-User Dungeon, and refers to text-based multiplayer RPGs set in a persistent virtual world with which players could interact by typing commands and reading descriptions. People could log in and beat up goblins, trade with NPCs, and socialize with other players, all from the comfort of a beautiful CRT screen.
+
+In the spirit of tradition, we built a MUD of our own complete with 43 rooms, 34 NPCs, 29 items, 8 quests, turn-based combat, and both a CLI and a web GUI client.
+
+
+
+## Table of Contents
+- [Quickstart](#quickstart)
+- [Introduction](#introduction)
+- [Description](#description)
+- [Instructions](#instructions)
+- [Architecture](#architecture)
+- [Protocol Implementation](#protocol-implementation)
+- [Combat System](#combat-system)
+- [Quest System](#quest-system)
+- [World Design](#world-design)
+- [Server Logging](#server-logging)
+- [Group Contributions](#group-contributions)
+- [Building and Running](#building-and-running)
+- [Testing](#testing)
+- [Resources](#resources)
+
+
 
 ## Description
-**TAP (The Answer Protocol)** is a multiplayer retro text adventure (MUD) written in Go. Multiple players connect over TCP to a shared virtual world where they can explore interconnected rooms, chat across different scopes, form groups, pick up or trade items, talk to NPCs, complete quests, and fight enemies in real time.
+**TAP (The Answer Protocol)** is a multiplayer text adventure written in Go. Players connect over TCP to a shared virtual world where they can explore interconnected rooms, chat across different scopes, form groups, pick up or trade items, talk to NPCs, complete quests, and fight enemies.
 
 The project is split into a shared TCP server implementing **RFC 42TAP**, a game/world engine (`internal/`), a shared protocol package (`protocol/`), a CLI client (`cli/`), and a GUI client (`gui/`).
+
+
+
+## Instructions
+
+### Running the Project
+- **Server**: Run `make run-server` (or build with `make build-server` and run `./tap-server`). The server loads world data from `data/`, validates it, and listens on TCP port `6767`.
+- **CLI Client**: Run `make run-cli` to connect to `localhost:6767`, or build with `make build-cli` and pass a custom address (`./tap-cli <host:port>`).
+  - **Command Interface Choice**: The CLI uses direct RFC 42TAP command syntax (Approach 1 in the subject) paired with a response parser (`cli/parsing/`) that formats `OK`, `EVT`, and `ERR` frames into readable text, automatically sends `LOOK` after moving to a new room, and uses `golang.org/x/term` so incoming asynchronous events do not disrupt the active `> ` input line.
+- **GUI Client**: Run `make run-gui` (or `./tap-gui` after `make build-gui`) and open `http://localhost:6969` in your browser. The Go binary serves the embedded frontend (`gui/web/`) and bridges WebSocket traffic to the TCP server.
+
+### Save Data & Persistence
+When the server shuts down gracefully (`Ctrl+C` / `SIGINT` or `SIGTERM`), it automatically writes snapshots to `data/save/`:
+- `data/save/saved_world.json`: Dynamic world state (items picked up or dropped in rooms, NPC state).
+- `data/save/saved_players.json`: Saved player profiles (room location, last safe room, HP/stats, inventory, equipment, gold balance, enemy respawn timers, and ongoing/completed quests).
+
+On startup, the server loads `data/save/saved_world.json` and `data/save/saved_players.json` if they exist, falling back to the static files in `data/` otherwise. To reset all progress and start from a fresh world, delete the `data/save/` directory before launching the server.
+
+### Modifying the Project
+- **World Content**: Edit the static JSON files in `data/` (`rooms.json`, `npcs.json`, `items.json`, `quests.json`). Delete `data/save/saved_world.json` afterward so the server reloads your edits instead of the previous snapshot. On startup, `internal/world/validator.go` checks all IDs, exits, reachability from the start room, map topology, item/NPC/quest references, and circular quest prerequisites, failing fast with clear error messages if anything is invalid.
+- **Game & Protocol Logic**:
+  - `protocol/`: Wire-protocol parser and ABNF error definitions.
+  - `internal/world/`: Core structs, JSON loader, and world validator.
+  - `internal/game/`: Gameplay engine (movement, combat, quests, inventory, dialogue, groups, persistence).
+  - `server/`: TCP listener, command dispatcher, broadcasts, rate limiting, and logging.
+  - `cli/` and `gui/`: Terminal and web clients.
+- After making changes, run `make lint` and `make test` to verify formatting, static checks, and race-free unit tests.
+
 
 
 ## Architecture
@@ -22,8 +95,10 @@ The project is split into a shared TCP server implementing **RFC 42TAP**, a game
   - `broadcast.go`: Helper methods (`broadcastRoom`, `broadcastGroup`, `broadcastAll`, `broadcastStats`) to push asynchronous `EVT` messages.
   - `utils.go`: `log/slog` JSON loggers (`InfLogger`, `ErrLogger`), thread-safe socket writing (`logAndClient`), and the `HELP` command table.
 
+
 ### Routing Choice: Dispatcher + Sub-Handlers
 We chose a central `switch`-based dispatcher in `server/dispatch.go` combined with dedicated handler functions for multi-action domains (`CHAT`, `GROUP`, `QUEST`). For ~25 commands, this keeps command routing straightforward to read and debug while avoiding a single monolithic file by isolating subcommand parsing into `chat.go`, `group.go`, and `handle_quest.go`.
+
 
 ### Concurrency Model
 - **One goroutine per client**: `main()` accepts incoming TCP connections and spawns `go s.clientConnection(client)` so slow or idle clients never block other players.
@@ -33,6 +108,7 @@ We chose a central `switch`-based dispatcher in `server/dispatch.go` combined wi
   - `Client.clientMu` (`sync.Mutex`) wraps every write to `clientCon` inside `logAndClient()`. Because a client goroutine (command reply) and another goroutine (room/global/group event) can write to the same socket at the same time, this mutex prevents interleaved TCP lines. Write errors are logged (`901 SEND_FAILED`) and ignored during broadcasts so one broken connection never interrupts delivery to other players.
   - `internal/game.Game` manages its own `sync.RWMutex` independently. The server avoids calling `s.game` while holding `Server.mu` to prevent lock-ordering deadlocks.
 - **Graceful & abrupt disconnects**: Every client goroutine registers `defer s.clientDisconnection(client)`. On exit (whether via `QUIT`, EOF, read error, or rate-limit kick), the server removes the connection from `allClients`, fetches the player's room and group, removes the player from game state (`RemovePlayer`), and only then broadcasts `EVT ROOM PRESENCE LEAVE`, `EVT GROUP LEAVE` (if other group members remain), and `EVT STATS`.
+
 
 
 ## Protocol Implementation
@@ -84,8 +160,8 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 
 All custom codes stay within the `2xx`/`3xx`/`4xx` ranges (never `9xx`) and are non-fatal except `429 RATE_LIMITED`, which intentionally closes the flooding client's connection after logging the abuse pattern (RFC §7.3 & §9.4).
 
-### Additional Commands (RFC Extensions)
 
+### Additional Commands (RFC Extensions)
 To support equipment slots, consumables, trading, quests, inspection, and in-game help alongside RFC §6.1 mechanics, the server implements the following additional commands:
 
 | Command | Syntax | Success Response | Error Codes | Purpose |
@@ -105,11 +181,12 @@ To support equipment slots, consumables, trading, quests, inspection, and in-gam
 | `BALANCE` | `BALANCE` | `OK <amount>` | `404 PLAYER_NOT_FOUND` | Returns the player's current gold balance as an integer. |
 | `HELP` | `HELP` | `OK {"<command>":"<description>",...}` | — | Returns a JSON object mapping all supported commands and subcommands to brief gameplay descriptions. |
 
-### Additional Events (RFC Extensions)
 
+### Additional Events (RFC Extensions)
 | Event Type | Format | Recipients | Purpose |
 |---|---|---|---|
 | `ROOM COMBAT` | `EVT ROOM COMBAT <username> <combat-log-json>` | Other authenticated players in the combat room | Broadcasts turn-by-turn combat results (`ATTACK`, `DEFEND`, `FLEE` success/failure) to relevant players in the room (RFC §6.1.1 & subject §V.1). |
+
 
 ### Ambiguities Resolved Between Subject Examples and RFC 42TAP
 * **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
@@ -117,6 +194,90 @@ To support equipment slots, consumables, trading, quests, inspection, and in-gam
 * **Quest subcommands (`QUEST` & `QUESTS`):** RFC §6.1.2 leaves quest progression details to each implementation. Instead of a single overloaded `QUEST <npc-name>` command, `QUEST` is split into explicit subcommands (`STATUS`, `ACCEPT`, `SUBMIT`) returning structured single-line JSON payloads, and `QUESTS` returns a sorted JSON array of the player's ongoing quest IDs (`OK ["quest_1",...]`, or `OK []` when none are active).
 * **`TALK` response format:** RFC §5.4.4 defines `OK <dialogue>` (plain text), whereas the subject example (p. 12) shows a JSON object. We follow RFC §5.4.4 (`OK <dialogue>`).
 * **`MOVE` ambush response:** When traveling along a dangerous path triggers a random combat encounter (RFC §6.1.1), `MOVE <direction>` returns `OK ambush` instead of `OK room=<room-id>`, and the player enters the destination room upon winning the encounter.
+
+
+
+## Combat System
+
+### Turn-Based Flow & Initiative
+Combat is player-initiated turn-based:
+- Entering a room with living `hostile` enemies (or triggering a road ambush) starts an active `Encounter` automatically.
+- Friendly NPCs cannot be attacked (`ERR 405 NPC_NOT_HOSTILE`), while `neutral` NPCs remain passive until damaged, at which point they turn `hostile`.
+- **Turn Order**: On each turn, the player's action resolves first (`ATTACK`, `DEFEND`, or a failed `FLEE`), followed immediately by every remaining living `hostile` enemy in the encounter counter-attacking (`runEnemyTurn`). If the player's attack finishes the encounter, no counter-attack occurs.
+
+
+### Stats & Damage Formula
+Players start with `100` HP, `5` Attack, `2` Defense, and starter armor (`item.odd_attire`). Equipping weapons, armor, or trinkets (`EQUIP` / `UNEQUIP`) recalculates stats immediately.
+
+Damage in `internal/game/combat_helpers.go` is calculated in two steps:
+1. Roll base damage with 20% variance (`variance = Attack / 5`) uniformly in `[Attack - variance, Attack + variance]`.
+2. Apply diminishing-returns defense scaling: `damage = max(1, (attackRoll * 20) / (20 + defenderDefense))`
+
+
+### Combat Commands
+- **`ATTACK <enemy>`**: Deals damage to a target in the active encounter. Defeating an enemy grants `DropID` loot and `defeat` quest credit to all participating attackers and starts a per-player respawn timer (`RespawnTime`).
+- **`DEFEND`**: Halves incoming enemy damage (`max(1, damage / 2)`) for the current enemy turn.
+- **`FLEE`**: Attempts to escape in a random cardinal direction (`north`, `east`, `south`, `west`). If that exit exists, the player leaves the encounter and moves there; otherwise, `ERR 417 FLEE_FAILED` is returned and enemies take their turn.
+- **`USE <item>`**: Consumes a healing item to restore HP (capped at `MaxHP`).
+- **`STATUS`**: Displays current HP, stats, and combat state.
+
+
+### Death, Ambushes & Multiplayer Combat
+- **Respawn**: Dropping to `0` HP clears the encounter and respawns the player at their `LastSafeRoomID` with `50%` HP (`MaxHP / 2`).
+- **Road Ambushes**: Paths with `Activity > 0` and `Safety < 1.0` can trigger an ambush (`OK ambush`) spawning 1 to 4 zone-specific enemies (`npc.goblin` in Zone 1, `npc.blighted_sprite` in Zone 2, `npc.ruin_scavenger` in Zone 3, `npc.void_hound` in Zone 4). Winning the ambush completes the move into the destination room.
+- **Solo vs. Group & Bosses**: Solo players fight cloned copies of regular enemies so one fight does not block other players. Groupmates in the same room share the same enemy instance, and bosses (`IsBoss: true`) are shared server-wide (resetting to full HP if all attackers disengage or die). Combat turns are broadcast to the room via `EVT ROOM COMBAT`.
+
+
+
+## Quest System
+
+### Supported Quest Types
+The engine (`internal/game/quests.go`) supports five quest types, with 8 quests implemented across `defeat` (5), `fetch` (2), and `explore` (1):
+- **`defeat`**: Kill a target enemy `Count` times. Credit is awarded to every attacker who participated in the kill. Non-repeatable defeat quests initialize retroactively if the player already killed that enemy.
+- **`fetch`**: Collect `Count` of a target item and return to the quest giver.
+- **`deliver`**: Bring `Count` of a target item to a separate `RecipientNPCID`.
+- **`explore`**: Visit a target room (updated automatically on movement, or retroactively if already there).
+- **`talk`**: Speak with a target NPC via `TALK`.
+
+
+### Progression, Validation & Rewards
+- **Accepting (`QUEST ACCEPT <quest | npc>`)**: Verifies the giver NPC is in the current room, the quest is not already active, not already completed (unless `Repeatable: true`), and all `PrerequisiteIDs` are completed.
+- **Tracking (`QUEST STATUS <quest>`, `QUESTS`)**: Returns JSON progress (`current_progress` vs. `target_requirement`) or lists all active quests. For `fetch` and `deliver` quests, progress is read live from `player.Inventory[targetID]` so dropping, trading, or pre-collecting items always reflects the true count.
+- **Submitting (`QUEST SUBMIT <quest | npc>`)**: Verifies the turn-in NPC (`RecipientNPCID` for `deliver`, `GiverNPCID` otherwise) is in the room and progress meets `Target.Count`. On completion, required quest items are consumed, `RewardItemIDs` and `RewardCurrency` (gold) are granted, and the quest moves from `OngoingQuests` to `CompletedQuests`.
+- **Startup Integrity**: `validateQuests` verifies all givers, recipients, targets, prerequisites, and rewards exist and runs a DFS check to reject circular prerequisite chains.
+
+
+### Design Choice
+Splitting quest interaction into `QUEST ACCEPT`, `QUEST STATUS`, and `QUEST SUBMIT` avoids overloading a single `QUEST <npc>` command when an NPC offers multiple quests or when a player wants to check progress without turning in.
+
+
+
+## World Design
+
+### Regions & Map Layout
+The world (`data/rooms.json`) consists of **43 interconnected rooms** across 4 zones, forming multiple loops with optional side branches (verified automatically on startup):
+- **Zone 1, Starting Area (15 rooms)**: The Main City hub (starting at `City Square`, with a Market, Tavern, Inn, Guild, Alleys, and Northern/Eastern Gates) plus the Northern Outskirts (village, cave, prairie, goblin camp) and Eastern Outskirts (abandoned road, hermit's shack, ruined wall).
+- **Zone 2, Magical Forest (10 rooms)**: Located north of Zone 1. Transitions from whimsical woods into corrupted borderlands toward Zone 4, with optional branches such as the Whispering Glade and Hidden Ent Village.
+- **Zone 3, Ancient City Ruins (13 rooms)**: Branches east of Zone 1, exploring the ruins of the fallen Ancient City and the Floating Island.
+- **Zone 4, Dark Area (5 rooms)**: Located north of Zone 2, serving as the high-difficulty endgame zone leading to the final boss room.
+
+**13 rooms** are designated safe zones (`SafeZone: true`) that automatically update a player's respawn checkpoint (`LastSafeRoomID`). Exits support up to 4 directions (`north`, `east`, `south`, `west`) and carry `Activity` and `Safety` weights so roads near the Main City remain safe while outer paths carry higher ambush risk.
+
+
+### NPC Roles (34 NPCs)
+NPCs in `data/npcs.json` span four distinct roles across `friendly` (20), `neutral` (2), and `hostile` (12) behaviors:
+- **Dialogue & Lore NPCs**: Friendly townsfolk, guards, and travelers who provide world context and hints.
+- **Quest-Givers (6 NPCs)**: Offer main and side quests with prerequisite chains and rewards.
+- **Merchants (9 NPCs)**: Buy and sell weapons, armor, trinkets, and consumables (`SHOP`, `BUY`, `SELL`).
+- **Enemies & Bosses (12 hostile + 2 neutral NPCs)**: Region-scaled monsters, including **3 bosses** (`IsBoss: true`) with shared encounters and unique drops.
+
+
+### Item Distribution (29 Items)
+Items in `data/items.json` include **27 obtainable items** across 6 categories: 10 weapons, 4 armor pieces, 4 trinkets, 4 consumables, 4 quest items, and 3 miscellaneous items. They are distributed through:
+- **In-world room pickups (6 placed items)**: Unique instances in rooms that disappear on `TAKE` and reappear on `DROP` (no duplication), referenceable by ID or multi-word display name.
+- **Merchant inventories**: Gear and healing consumables purchasable with gold.
+- **Enemy drops & quest rewards**: Stronger equipment and progression items earned through combat and quests.
+
 
 
 ## Server Logging
@@ -128,6 +289,7 @@ The server uses Go's standard `log/slog` package with `slog.NewJSONHandler` (no 
 
 Writing directly to `stdout`/`stderr` via `slog` keeps logging lightweight and avoids blocking client handling on disk I/O or extra synchronization.
 
+
 ### Logged Events
 - **Connections & disconnections**: Client IP, timestamp, and username (once authenticated).
 - **Incoming commands**: Every valid line parsed (`ip`, `player`, `action`, `args`).
@@ -135,12 +297,14 @@ Writing directly to `stdout`/`stderr` via `slog` keeps logging lightweight and a
 - **World state changes**: Item movements (`TAKE`, `DROP`, `EQUIP`, `UNEQUIP`, `USE`), shop transactions (`BUY`, `SELL`), NPC interactions (`TALK`), and turn-by-turn combat logs (`ATTACK`, `DEFEND`, `FLEE`).
 - **Quest events**: Quest acceptance (`quest accepted` with initial progress/requirement) and completion (`quest completed` with rewards).
 
+
 ### Abuse Detection & Input Limits
 To protect the server from malformed inputs and spam without penalizing normal gameplay, four guards are enforced:
 - **Maximum line length (1024 bytes)**: Each client reader is sized to 1024 bytes (`bufio.NewReaderSize(conn, 1024)`) and read with `ReadLine()`. When `isPrefix` is true, the server replies `ERR 400 LINE_TOO_LONG` and drains remaining bytes until `\n` in constant memory so an attacker cannot exhaust RAM with an unbounded line.
 - **Control characters**: `protocol.ParseLine` rejects any Unicode control character other than `\r` and `\n` (`ERR 400 FORBIDDEN_CHARACTER`) to prevent terminal escape injection.
 - **Rapid connections (`watchTCPFlood` in `server/main.go`)**: Tracks a per-IP sliding window of connection timestamps (extracting the host with `net.SplitHostPort` so ephemeral ports are ignored). Exceeding **10 connections within 5 seconds** from the same IP logs a `WARN` (`connection flooding detected`) and immediately closes the socket. This threshold still allows launching several local clients on `127.0.0.1` for multiplayer testing.
 - **Command flooding (`watchCmdFlood` in `server/client.go`)**: Runs on every received line *before* `ParseLine` (so spamming empty or malformed lines is also caught) using a per-client sliding window. Exceeding **15 lines within 1 second** logs a `WARN` (`command flooding detected`), sends `ERR 429 RATE_LIMITED`, and disconnects the client. The 15/sec limit leaves room for legitimate GUI refresh bursts (e.g. `LOOK` + `WHO` + `INVENTORY` + `STATUS` sent together) while stopping spam loops immediately.
+
 
 ### Monitoring Server Logs
 Because `stdout` and `stderr` are separated and formatted as JSON, logs can be filtered directly in the terminal:
@@ -151,6 +315,12 @@ go run ./server > server.out.jsonl 2> server.err.jsonl
 # Watch only abuse warnings and errors in real time
 go run ./server 2>&1 >/dev/null | jq 'select(.level == "WARN" or .level == "ERROR")'
 ```
+
+
+
+## Group Contributions
+...
+
 
 
 ## Building and Running
@@ -179,6 +349,7 @@ make clean
 By default, the server loads world data from `data/` and listens on `:6767`.
 
 
+
 ## Testing
 
 ### Automated Tests
@@ -188,9 +359,11 @@ make test
 # Equivalent to: go test -v -race ./...
 ```
 
+
 ### Manual Server Tests (with `nc`)
 Start the server with `make run-server` and test protocol behavior directly from another terminal:
 - **Multiplayer & events**: Open two terminals running `nc localhost 6767`, authenticate with `CONNECT alice` and `CONNECT bob`, and verify `LOOK`, `MOVE`, `CHAT GLOBAL/ROOM/GROUP`, `TAKE`/`DROP`, `GROUP`, and `EVT ROOM PRESENCE` / `EVT STATS` updates.
+- **Combat & quests**: Move to an area with a quest-giver or enemy (for example, north from the Main City toward the Northern Outskirts), run `QUEST ACCEPT <npc>`, `QUESTS`, and `QUEST STATUS <quest>`, engage an enemy with `ATTACK <enemy>`, `DEFEND`, `FLEE`, and `STATUS`, then turn in with `QUEST SUBMIT <npc>` to verify progress tracking, combat broadcasts (`EVT ROOM COMBAT`), respawn at half HP on defeat, and rewards.
 - **1024-byte line limit** *(using a pipe to bypass macOS terminal canonical buffer limits)*:
   ```bash
   printf '%01025d\n' 0 | nc localhost 6767
@@ -208,6 +381,7 @@ Start the server with `make run-server` and test protocol behavior directly from
   Expected: `ERR 429 RATE_LIMITED` followed by disconnection and a `WARN` entry on `stderr`.
 
 
+
 ## Resources
 - [TCP/IP Video](https://www.youtube.com/watch?v=_0thnFumSdA)
 - [TCP in Golang](https://www.youtube.com/watch?v=_FU6QC3q1mk)
@@ -215,9 +389,13 @@ Start the server with `make run-server` and test protocol behavior directly from
 - [A quick intro to MUDs](https://www.youtube.com/watch?v=QzvqSVgc2t4&t=834s)
 
 ### AI Usage
-AI tools were used as a learning and review assistant on the server side for:
+AI tools were used as a learning and review assistant for:
 - Reviewing Go concurrency patterns (`sync.RWMutex`, per-socket mutexes, channels, and race-detector debugging).
 - Auditing RFC 42TAP and subject compliance (error code formatting, edge cases on disconnects and combat room transitions).
 - Assisting with repetitive tasks (formatting custom ABNF error tables, generating the `HELP` command description map, and structuring documentation in this README).
+- Helping create comprehensive unit tests.
+- Identifying potential bugs in the game logic.
+- Playtesting the game by use of an agent swarm.
+- Minor code refactors in the game logic code.
 
-All core server logic, protocol parsing, rate limiting, and command handlers were implemented, tested, and reviewed by the team.
+All core logic, protocol parsing, rate limiting, and command handlers were implemented, tested, and reviewed by the team.

@@ -11,10 +11,10 @@ make run-server
 Then connect using either client in a second terminal:
 ```bash
 # Terminal CLI client (connects to localhost:6767 by default)
-make run-cli
+make run-client
 
 # Web GUI client (opens on http://localhost:6969)
-make run-gui
+make run-client-gui
 ```
 Once connected in the CLI, authenticate with `CONNECT <username>` and type `HELP` or `LOOK` to start exploring.
 

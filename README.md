@@ -325,7 +325,17 @@ go run ./server 2>&1 >/dev/null | jq 'select(.level == "WARN" or .level == "ERRO
 
 
 ## Group Contributions
-...
+
+### chehir - Game Engine & CLI Client
+chehir designed and implemented the core game engine (`internal/world/` and `internal/game/`) as well as the world content in `data/`. This covers the world data structures, JSON loader, startup integrity validator, player state and persistence, room navigation with road ambushes, turn-based solo and shared multiplayer combat, inventory/equipment/consumables, merchant trading, NPC dialogue, group mechanics, and the quest system. In addition, chehir built the terminal CLI client (`cli/`), including the RFC 42TAP response, event, and error parser (`cli/parsing/`) and terminal input handling so incoming asynchronous server events do not interrupt the active command prompt.
+
+
+### tmoga - Server
+tmoga designed and implemented the concurrent TCP server (`server/`) implementing RFC 42TAP. This includes the listener and per-client goroutine lifecycle, authentication state machine, central command dispatcher (`server/dispatch.go`) and dedicated sub-handlers for chat, groups, and quests, as well as the dedicated chat goroutine and thread-safe room, group, and server-wide event broadcasting. tmoga also implemented structured JSON logging via `log/slog` and the server's abuse-prevention safeguards, including 1024-byte line-length enforcement, per-IP connection flood detection, and per-client command rate limiting.
+
+
+### alsimoni - GUI Client & Assets
+alsimoni designed and built the browser-based GUI client (`gui/`) and the game's visual assets (`gui/web/assets/`). On the backend side of the client, this includes the Go HTTP server and WebSocket-to-TCP bridge (`gui/main.go`, `gui/client.go`, `gui/websocket.go`) that embeds and serves the frontend while relaying RFC 42TAP commands and events to and from the game server. On the frontend, alsimoni crafted the web interface (`gui/web/index.html`, `style.css`, `app.js`) along with the room backgrounds, NPC portraits, and world artwork that bring the game's locations and characters to life.
 
 
 

@@ -191,7 +191,7 @@
         "north": {
           "DestinationID": "loc.z1_north_outskirts_1",
           "Name": "Northern Dirt Road",
-          "Activity": 0.05,
+          "Activity": 0.025,
           "Safety": 0.9
         },
         "east": {
@@ -222,7 +222,7 @@
         "east": {
           "DestinationID": "loc.z1_east_outskirts_1",
           "Name": "Old Flagstone Highway",
-          "Activity": 0.05,
+          "Activity": 0.025,
           "Safety": 0.9
         },
         "west": {
@@ -248,19 +248,19 @@
         "north": {
           "DestinationID": "loc.z1_north_outskirts_2",
           "Name": "Windy Prairie Trail",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         },
         "east": {
           "DestinationID": "loc.z1_north_branch_1",
           "Name": "Rocky Cave Path",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         },
         "south": {
           "DestinationID": "loc.northern_gate",
           "Name": "Road to the City",
-          "Activity": 0.05,
+          "Activity": 0.025,
           "Safety": 0.9
         }
       }
@@ -279,7 +279,7 @@
         "west": {
           "DestinationID": "loc.z1_north_outskirts_1",
           "Name": "Cave Mouth",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         }
       }
@@ -296,19 +296,19 @@
         "north": {
           "DestinationID": "loc.z2_forest_1",
           "Name": "Magical Forest Treeline",
-          "Activity": 0.2,
+          "Activity": 0.1,
           "Safety": 0.65
         },
         "south": {
           "DestinationID": "loc.z1_north_outskirts_1",
           "Name": "Village Footpath",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         },
         "west": {
           "DestinationID": "loc.z1_north_branch_2",
           "Name": "Trampled Goblin Track",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.75
         }
       }
@@ -327,7 +327,7 @@
         "east": {
           "DestinationID": "loc.z1_north_outskirts_2",
           "Name": "Prairie Trail",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.75
         }
       }
@@ -344,19 +344,19 @@
         "north": {
           "DestinationID": "loc.z1_east_branch_1",
           "Name": "Overgrown Cabin Path",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         },
         "east": {
           "DestinationID": "loc.z1_east_outskirts_2",
           "Name": "Broken Causeway",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.75
         },
         "west": {
           "DestinationID": "loc.eastern_gate",
           "Name": "Western City Road",
-          "Activity": 0.05,
+          "Activity": 0.025,
           "Safety": 0.9
         }
       }
@@ -375,13 +375,13 @@
         "east": {
           "DestinationID": "loc.z1_east_outskirts_2",
           "Name": "Ridge Shortcut",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.7
         },
         "south": {
           "DestinationID": "loc.z1_east_outskirts_1",
           "Name": "Shack Footpath",
-          "Activity": 0.1,
+          "Activity": 0.05,
           "Safety": 0.8
         }
       }
@@ -400,19 +400,19 @@
         "north": {
           "DestinationID": "loc.z1_east_branch_1",
           "Name": "Rocky Hill Trail",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.7
         },
         "east": {
           "DestinationID": "loc.z3_ruins_1",
           "Name": "Breached City Arch",
-          "Activity": 0.3,
+          "Activity": 0.15,
           "Safety": 0.45
         },
         "west": {
           "DestinationID": "loc.z1_east_outskirts_1",
           "Name": "Abandoned Highway",
-          "Activity": 0.15,
+          "Activity": 0.075,
           "Safety": 0.75
         }
       }
@@ -431,25 +431,25 @@
         "north": {
           "DestinationID": "loc.z2_forest_2",
           "Name": "Sunlit Canopy Trail",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "east": {
           "DestinationID": "loc.z2_forest_3",
           "Name": "Mossy Creek Path",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "south": {
           "DestinationID": "loc.z1_north_outskirts_2",
           "Name": "Prairie Edge",
-          "Activity": 0.2,
+          "Activity": 0.1,
           "Safety": 0.65
         },
         "west": {
           "DestinationID": "loc.z2_forest_4",
           "Name": "Fern-Lined Hollow",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         }
       }
@@ -468,25 +468,25 @@
         "north": {
           "DestinationID": "loc.z2_forest_7",
           "Name": "Withered North Trail",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z2_forest_5",
           "Name": "Misty Bracken Path",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.55
         },
         "south": {
           "DestinationID": "loc.z2_forest_1",
           "Name": "Southern Forest Path",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "west": {
           "DestinationID": "loc.z2_forest_6",
           "Name": "Ancient Rootway",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         }
       }
@@ -505,13 +505,13 @@
         "north": {
           "DestinationID": "loc.z2_forest_5",
           "Name": "Tangled Thicket",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.55
         },
         "west": {
           "DestinationID": "loc.z2_forest_1",
           "Name": "Threshold Path",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         }
       }
@@ -530,13 +530,13 @@
         "north": {
           "DestinationID": "loc.z2_forest_6",
           "Name": "Lantern-Moss Trail",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "east": {
           "DestinationID": "loc.z2_forest_1",
           "Name": "Fern Crossing",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         }
       }
@@ -555,19 +555,19 @@
         "north": {
           "DestinationID": "loc.z2_forest_8",
           "Name": "Blighted Ravine",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "south": {
           "DestinationID": "loc.z2_forest_3",
           "Name": "Glade Footpath",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.55
         },
         "west": {
           "DestinationID": "loc.z2_forest_2",
           "Name": "Clearing Trail",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.55
         }
       }
@@ -586,13 +586,13 @@
         "east": {
           "DestinationID": "loc.z2_forest_2",
           "Name": "Starleaf Path",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "south": {
           "DestinationID": "loc.z2_forest_4",
           "Name": "Moonpool Trail",
-          "Activity": 0.25,
+          "Activity": 0.125,
           "Safety": 0.6
         },
         "west": {
@@ -638,19 +638,19 @@
         "north": {
           "DestinationID": "loc.z2_forest_9",
           "Name": "Ashen Timberline",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "east": {
           "DestinationID": "loc.z2_forest_8",
           "Name": "Charred Hollow",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.3
         },
         "south": {
           "DestinationID": "loc.z2_forest_2",
           "Name": "Southern Clearing Path",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         }
       }
@@ -670,13 +670,13 @@
         "south": {
           "DestinationID": "loc.z2_forest_5",
           "Name": "Duskwood Rise",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "west": {
           "DestinationID": "loc.z2_forest_7",
           "Name": "Blighted Trail",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.3
         }
       }
@@ -695,13 +695,13 @@
         "north": {
           "DestinationID": "loc.z4_dark_1",
           "Name": "Rift Crossing",
-          "Activity": 0.45,
+          "Activity": 0.225,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z2_forest_7",
           "Name": "Blighted Canopy Path",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         }
       }
@@ -720,25 +720,25 @@
         "north": {
           "DestinationID": "loc.z3_ruins_2",
           "Name": "Conservatory Steps",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z3_ruins_3",
           "Name": "Sunken Avenue",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "south": {
           "DestinationID": "loc.z3_ruins_4",
           "Name": "Armory Passage",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "west": {
           "DestinationID": "loc.z1_east_outskirts_2",
           "Name": "Outer Breach",
-          "Activity": 0.3,
+          "Activity": 0.15,
           "Safety": 0.45
         }
       }
@@ -757,13 +757,13 @@
         "east": {
           "DestinationID": "loc.z3_ruins_5",
           "Name": "Windward Stairway",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         },
         "south": {
           "DestinationID": "loc.z3_ruins_1",
           "Name": "Concourse Walkway",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         }
       }
@@ -782,25 +782,25 @@
         "north": {
           "DestinationID": "loc.z3_ruins_5",
           "Name": "Sky Perch Ascent",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         },
         "east": {
           "DestinationID": "loc.z3_ruins_7",
           "Name": "Inner Sanctum Bridge",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z3_ruins_6",
           "Name": "Archive Cloister",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         },
         "west": {
           "DestinationID": "loc.z3_ruins_1",
           "Name": "Concourse Arch",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         }
       }
@@ -821,13 +821,13 @@
         "north": {
           "DestinationID": "loc.z3_ruins_1",
           "Name": "Concourse Archway",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.35
         },
         "east": {
           "DestinationID": "loc.z3_ruins_6",
           "Name": "Cloister Corridor",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         }
       }
@@ -852,19 +852,19 @@
         "east": {
           "DestinationID": "loc.z3_ruins_8",
           "Name": "High Gallery Walk",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "south": {
           "DestinationID": "loc.z3_ruins_3",
           "Name": "Gear Hall Steps",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         },
         "west": {
           "DestinationID": "loc.z3_ruins_2",
           "Name": "Conservatory Terrace",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         }
       }
@@ -883,19 +883,19 @@
         "north": {
           "DestinationID": "loc.z3_ruins_3",
           "Name": "Gear Hall Arch",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         },
         "east": {
           "DestinationID": "loc.z3_ruins_9",
           "Name": "Foundry Tunnel",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_4",
           "Name": "Armory Hallway",
-          "Activity": 0.35,
+          "Activity": 0.175,
           "Safety": 0.3
         }
       }
@@ -914,25 +914,25 @@
         "north": {
           "DestinationID": "loc.z3_ruins_8",
           "Name": "Northern Gallery",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "east": {
           "DestinationID": "loc.z3_ruins_10",
           "Name": "Warden Chamber Doors",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.2
         },
         "south": {
           "DestinationID": "loc.z3_ruins_9",
           "Name": "Southern Foundry Gate",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_3",
           "Name": "Gear Hall Bridge",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         }
       }
@@ -951,13 +951,13 @@
         "south": {
           "DestinationID": "loc.z3_ruins_7",
           "Name": "Sanctum Stair",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_5",
           "Name": "Sky Perch Gallery",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         }
       }
@@ -976,13 +976,13 @@
         "north": {
           "DestinationID": "loc.z3_ruins_7",
           "Name": "Sanctum Ramp",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         },
         "west": {
           "DestinationID": "loc.z3_ruins_6",
           "Name": "Archive Passage",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.25
         }
       }
@@ -1001,7 +1001,7 @@
         "west": {
           "DestinationID": "loc.z3_ruins_7",
           "Name": "Bronze Vault Doors",
-          "Activity": 0.4,
+          "Activity": 0.2,
           "Safety": 0.2
         }
       }
@@ -1087,25 +1087,25 @@
         "north": {
           "DestinationID": "loc.z4_dark_4",
           "Name": "Obsidian Causeway",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "east": {
           "DestinationID": "loc.z4_dark_3",
           "Name": "Shattered Pylon Ridge",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "south": {
           "DestinationID": "loc.z2_forest_9",
           "Name": "Forest Border Trail",
-          "Activity": 0.45,
+          "Activity": 0.225,
           "Safety": 0.2
         },
         "west": {
           "DestinationID": "loc.z4_dark_2",
           "Name": "Cinder Chasm Path",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         }
       }
@@ -1125,13 +1125,13 @@
         "north": {
           "DestinationID": "loc.z4_dark_4",
           "Name": "Dread Spire Approach",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "east": {
           "DestinationID": "loc.z4_dark_1",
           "Name": "Threshold Flats",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         }
       }
@@ -1151,13 +1151,13 @@
         "north": {
           "DestinationID": "loc.z4_dark_4",
           "Name": "Throne Approach",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "west": {
           "DestinationID": "loc.z4_dark_1",
           "Name": "Ashen Flats",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         }
       }
@@ -1176,25 +1176,25 @@
         "north": {
           "DestinationID": "loc.z4_boss_room",
           "Name": "Hollow Throne Threshold",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.05
         },
         "east": {
           "DestinationID": "loc.z4_dark_3",
           "Name": "Pylon Ridge",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "south": {
           "DestinationID": "loc.z4_dark_1",
           "Name": "Obsidian Causeway",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         },
         "west": {
           "DestinationID": "loc.z4_dark_2",
           "Name": "Cinder Scar Trail",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.1
         }
       }
@@ -1213,7 +1213,7 @@
         "south": {
           "DestinationID": "loc.z4_dark_4",
           "Name": "Gate of the Hollow Throne",
-          "Activity": 0.5,
+          "Activity": 0.25,
           "Safety": 0.05
         }
       }

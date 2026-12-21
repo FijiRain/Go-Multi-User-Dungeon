@@ -1,5 +1,8 @@
 all: build
 
+install:
+	@go mod download
+
 lint:
 # applique les conventions de Go à tous les fichiers
 	@gofmt -w .
@@ -20,10 +23,10 @@ build: build-server build-cli build-gui
 run-server:
 	@go run -race ./server
 
-run-cli:
+run-client:
 	@go run -race ./cli
 
-run-gui:
+run-client-gui:
 	@go run -race ./gui
 
 test: # pour lancer les fichiers "_test" si y'en a
@@ -32,4 +35,4 @@ test: # pour lancer les fichiers "_test" si y'en a
 clean:
 	@rm -f tap-server tap-cli tap-gui
 
-.PHONY: all lint build-server build-cli build-gui build run-server run-cli run-gui test clean
+.PHONY: all lint build-server build-cli build-gui build run-server run-client run-client-gui test clean

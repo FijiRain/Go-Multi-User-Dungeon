@@ -58,9 +58,9 @@ The project is split into a shared TCP server implementing **RFC 42TAP**, a game
 
 ### Running the Project
 - **Server**: Run `make run-server` (or build with `make build-server` and run `./tap-server`). The server loads world data from `data/`, validates it, and listens on TCP port `6767`.
-- **CLI Client**: Run `make run-cli` to connect to `localhost:6767`, or build with `make build-cli` and pass a custom address (`./tap-cli <host:port>`).
+- **CLI Client**: Run `make run-client` to connect to `localhost:6767`, or build with `make build-cli` and pass a custom address (`./tap-cli <host:port>`).
   - **Command Interface Choice**: The CLI uses direct RFC 42TAP command syntax (Approach 1 in the subject) paired with a response parser (`cli/parsing/`) that formats `OK`, `EVT`, and `ERR` frames into readable text, automatically sends `LOOK` after moving to a new room, and uses `golang.org/x/term` so incoming asynchronous events do not disrupt the active `> ` input line.
-- **GUI Client**: Run `make run-gui` (or `./tap-gui` after `make build-gui`) and open `http://localhost:6969` in your browser. The Go binary serves the embedded frontend (`gui/web/`) and bridges WebSocket traffic to the TCP server.
+- **GUI Client**: Run `make run-client-gui` (or `./tap-gui` after `make build-gui`) and open `http://localhost:6969` in your browser. The Go binary serves the embedded frontend (`gui/web/`) and bridges WebSocket traffic to the TCP server.
 
 ### Save Data & Persistence
 When the server shuts down gracefully (`Ctrl+C` / `SIGINT` or `SIGTERM`), it automatically writes snapshots to `data/save/`:
@@ -88,7 +88,7 @@ On startup, the server loads `data/save/saved_world.json` and `data/save/saved_p
   - `parser.go`: Validates UTF-8 encoding, rejects control characters (other than `\r` and `\n`), trims whitespace, and splits incoming lines into an uppercase command name and raw arguments.
   - `errors.go`: Defines sentinel errors formatted directly as ABNF error payloads (`<3DIGIT> <MESSAGE>`) so both `server/` and `internal/game/` share the exact same error definitions.
 - **`server/`**: TCP server, session lifecycle, command routing, broadcasting, and logging.
-  - `main.go`: Loads and validates world data from `data/`, initializes `Server`, starts the chat dispatcher goroutine, listens on TCP (`localhost:6767`), and enforces connection rate limiting.
+  - `main.go`: Loads and validates world data from `data/`, initializes `Server`, starts the chat dispatcher goroutine, listens on TCP (`:6767`), and enforces connection rate limiting.
   - `client.go`: Connection state machine (`DISCONNECTED`, `CONNECTED`, `AUTHENTICATED`, `TERMINATED`), 1024-byte line reading, per-client command rate limiting, and cleanup on disconnect.
   - `dispatch.go`: Central `dispatcher` routing parsed commands to `internal/game` methods or specialized handlers (`handleChat`, `handleGroup`, `handleQuest`).
   - `chat.go`, `group.go`, `handle_quest.go`: Subcommand parsing and event delivery for chat scopes, groups, and quests.
@@ -344,6 +344,9 @@ alsimoni designed and built the browser-based GUI client (`gui/`) and the game's
 Requires Go (matching `go.mod`). From the repository root:
 
 ```bash
+# Install dependencies
+make install
+
 # Format and run static checks (gofmt + go vet)
 make lint
 

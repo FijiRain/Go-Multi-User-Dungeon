@@ -25,6 +25,45 @@ const roomBackgrounds = {
     "loc.eastern_gate": "assets/east_gate.jpg",
     "loc.alleys": "assets/alleys.jpg",
     "loc.guild": "assets/guild.jpg",
+
+    "loc.z1_north_outskirts_1": "assets/village.jpg",
+    "loc.z1_north_outskirts_2": "assets/prairie.jpg",
+    "loc.z1_north_branch_1": "assets/cave.jpg",
+    "loc.z1_north_branch_2": "assets/goblin_camp.jpg",
+    "loc.z1_east_outskirts_1": "assets/road.jpg",
+    "loc.z1_east_outskirts_2": "assets/wall.jpg",
+    "loc.z1_east_branch_1": "assets/cabin.jpg",
+
+    "loc.z2_forest_1": "assets/forest_nwe.jpg",
+    "loc.z2_forest_2": "assets/forest_nwe.jpg",
+    "loc.z2_forest_3": "assets/forest_nw.jpg",
+    "loc.z2_forest_5": "assets/forest_nw.jpg",
+    "loc.z2_forest_4": "assets/forest_ne.jpg",
+    "loc.z2_forest_6": "assets/forest_ew.jpg",
+    "loc.z2_ent_village": "assets/ent_village.jpg",
+    "loc.z2_forest_7": "assets/corrupted_forest_1.jpg",
+    "loc.z2_forest_8": "assets/corrupted_forest_2.jpg",
+    "loc.z2_forest_9": "assets/corrupted_forest_3.jpg",
+
+    "loc.z3_ruins_1": "assets/ancient_ruins_1.jpg",
+    "loc.z3_ruins_2": "assets/ancient_ruins_2.jpg",
+    "loc.z3_ruins_3": "assets/ancient_ruins_3.jpg",
+    "loc.z3_ruins_4": "assets/ancient_ruins_4.jpg",
+    "loc.z3_ruins_5": "assets/sky_perch.jpg",
+    "loc.z3_ruins_6": "assets/ancient_ruins_2.jpg",
+    "loc.z3_ruins_7": "assets/ancient_ruins_3.jpg",
+    "loc.z3_ruins_8": "assets/ancient_ruins_4.jpg",
+    "loc.z3_ruins_9": "assets/ancient_ruins_1.jpg",
+    "loc.z3_ruins_10": "assets/ancient_ruins_boss.jpg",
+    "loc.z3_floating_island_1": "assets/sky_island_1.jpg",
+    "loc.z3_floating_island_2": "assets/sky_island_2.jpg",
+    "loc.z3_floating_island_3": "assets/sky_island_3.jpg",
+
+    "loc.z4_dark_1": "assets/dark_area_1.jpg",
+    "loc.z4_dark_2": "assets/dark_area_2.jpg",
+    "loc.z4_dark_3": "assets/dark_area_3.jpg",
+    "loc.z4_dark_4": "assets/dark_area_4.jpg",
+    "loc.z4_boss_room": "assets/dark_area_5.jpg",
 };
 
 const npcSprites = {
@@ -56,6 +95,46 @@ const npcSprites = {
     "npc.guild_receptionist": "assets/guild_receptionist.png",
     '"Honest" Vex': "assets/shady_merchant.png",
     "npc.shady_merchant": "assets/shady_merchant.png",
+    "Innkeeper Oren": "assets/village_innkeeper.png",
+    "npc.village_innkeeper": "assets/village_innkeeper.png",
+    "Farmer Ned": "assets/farmer.png",
+    "npc.troll_quest_villager": "assets/farmer.png",
+    "Goblin": "assets/goblin.png",
+    "npc.goblin": "assets/goblin.png",
+    "Cave Troll": "assets/troll.png",
+    "npc.troll": "assets/troll.png",
+    "Ruin Scavenger": "assets/scavenger.png",
+    "npc.ruin_scavenger": "assets/scavenger.png",
+    "Blighted Sprite": "assets/sprite.png",
+    "npc.blighted_sprite": "assets/sprite.png",
+    "Hermit Silas": "assets/scholar.png",
+    "npc.shack_old_man": "assets/scholar.png",
+    "Trapper Corvus": "assets/trapper.png",
+    "npc.forest_hunter": "assets/trapper.png",
+    "Glowstag": "assets/glowstag.png",
+    "npc.glowstag": "assets/glowstag.png",
+    "Elder Rootweaver": "assets/old_ent.png",
+    "npc.ent_elder": "assets/old_ent.png",
+    "Sapling Peddler Moss": "assets/young_ent.png",
+    "npc.ent_merchant": "assets/young_ent.png",
+    "Sky Griffin": "assets/griffin.png",
+    "npc.sky_griffin": "assets/griffin.png",
+    "Twisted Treant": "assets/treant.png",
+    "npc.twisted_treant": "assets/treant.png",
+    "Rusted Sentinel": "assets/sentinel.png",
+    "npc.rusted_sentinel": "assets/sentinel.png",
+    "Arcane Construct": "assets/construct.png",
+    "npc.arcane_construct": "assets/construct.png",
+    "Void Hound": "assets/hound.png",
+    "npc.void_hound": "assets/hound.png",
+    "Rift Stalker": "assets/stalker.png",
+    "npc.rift_stalker": "assets/stalker.png",
+    "Ancient Automaton": "assets/ancient_automaton.png",
+    "npc.ancient_automaton": "assets/ancient_automaton.png",
+    "Corrupted Automaton": "assets/corrupted_automaton.png",
+    "npc.corrupted_automaton": "assets/corrupted_automaton.png",
+    "The Unbound": "assets/unbound.png",
+    "npc.the_unbound": "assets/unbound.png",
 };
 
 const npcCustomClasses = {
@@ -69,6 +148,28 @@ const npcCustomClasses = {
     "npc.drunkard": "drunk-card",
     "Warden Lyra": "east-guard-card",
     "npc.east_gate_guard": "east-guard-card",
+    "Goblin": "goblin-card",
+    "npc.goblin": "goblin-card",
+    "Cave Troll": "troll-card",
+    "npc.troll": "troll-card",
+    "Blighted Sprite": "sprite-card",
+    "npc.blighted_sprite": "sprite-card",
+    "Sapling Peddler Moss": "young-ent-card",
+    "npc.ent_merchant": "young-ent-card",
+    "Elder Rootweaver": "tall-card",
+    "npc.ent_elder": "tall-card",
+    "Twisted Treant": "tall-card",
+    "npc.twisted_treant": "tall-card",
+    "Rift Stalker": "tall-card",
+    "npc.rift_stalker": "tall-card",
+    "Arcane Construct": "construct-card",
+    "npc.arcane_construct": "construct-card",
+    "Ancient Automaton": "boss-card",
+    "npc.ancient_automaton": "boss-card",
+    "Corrupted Automaton": "boss-card",
+    "npc.corrupted_automaton": "boss-card",
+    "The Unbound": "boss-card",
+    "npc.the_unbound": "boss-card",
 };
 
 const roomNpcOrder = {
@@ -84,6 +185,60 @@ const roomNpcOrder = {
 const itemSprites = {
     "Ancient Summoning Monument": "assets/summoning_monument.png",
     "item.ancient_monument": "assets/summoning_monument.png",
+    "Iron Shortsword": "assets/items/iron_shortsword.png",
+    "item.iron_shortsword": "assets/items/iron_shortsword.png",
+    "Tempered Steel Sword": "assets/items/tempered_steel_sword.png",
+    "item.tempered_steel_sword": "assets/items/tempered_steel_sword.png",
+    "Hummingblade": "assets/items/humming_blade.png",
+    "item.humming_blade": "assets/items/humming_blade.png",
+    "Excalibur": "assets/items/excalibur.png",
+    "item.excalibur": "assets/items/excalibur.png",
+    "Maple Shortbow": "assets/items/oak_shortbow.png",
+    "item.maple_shortbow": "assets/items/oak_shortbow.png",
+    "Recurve Hunting Bow": "assets/items/recurve_hunting_bow.png",
+    "item.recurve_hunting_bow": "assets/items/recurve_hunting_bow.png",
+    "Kestrel": "assets/items/kestrel.png",
+    "item.kestrel": "assets/items/kestrel.png",
+    "Oak Staff": "assets/items/oak_staff.png",
+    "item.oak_staff": "assets/items/oak_staff.png",
+    "Runed Willow Staff": "assets/items/runed_willow_staff.png",
+    "item.runed_willow_staff": "assets/items/runed_willow_staff.png",
+    "Starlight Branch": "assets/items/starlight_branch.png",
+    "item.starlight_branch": "assets/items/starlight_branch.png",
+    "Odd Attire": "assets/items/odd_attire.png",
+    "item.odd_attire": "assets/items/odd_attire.png",
+    "Traveler's Tunic": "assets/items/travelers_tunic.png",
+    "item.travelers_tunic": "assets/items/travelers_tunic.png",
+    "Wayfarer's Garb": "assets/items/wayfarers_garb.png",
+    "item.wayfarers_garb": "assets/items/wayfarers_garb.png",
+    "Hero's Clothes": "assets/items/heros_clothes.png",
+    "item.heros_clothes": "assets/items/heros_clothes.png",
+    "Wolf Fang": "assets/items/wolf_fang.png",
+    "item.wolf_fang": "assets/items/wolf_fang.png",
+    "Poor Man's Shield": "assets/items/poor_mans_shield.png",
+    "item.poor_mans_shield": "assets/items/poor_mans_shield.png",
+    "Lion Heart": "assets/items/lion_heart.png",
+    "item.lion_heart": "assets/items/lion_heart.png",
+    "Ancient Core": "assets/items/ancient_core.png",
+    "item.ancient_core": "assets/items/ancient_core.png",
+    "Minor Healing Potion": "assets/items/minor_healing_potion.png",
+    "item.minor_healing_potion": "assets/items/minor_healing_potion.png",
+    "Healing Potion": "assets/items/healing_potion.png",
+    "item.healing_potion": "assets/items/healing_potion.png",
+    "Greater Healing Potion": "assets/items/greater_healing_potion.png",
+    "item.greater_healing_potion": "assets/items/greater_healing_potion.png",
+    "Heeling Potion": "assets/items/heeling_potion.png",
+    "item.heeling_potion": "assets/items/heeling_potion.png",
+    "Goblin Ear": "assets/items/goblin_ear.png",
+    "item.goblin_ear": "assets/items/goblin_ear.png",
+    "Stolen Tavern Ledger": "assets/items/stolen_ledger.png",
+    "item.stolen_ledger": "assets/items/stolen_ledger.png",
+    "Sky Berry": "assets/items/sky_berry.png",
+    "item.sky_berry": "assets/items/sky_berry.png",
+    "Weathered Stone Tablet": "assets/items/stone_tablet.png",
+    "item.stone_tablet": "assets/items/stone_tablet.png",
+    "Shattered Containment Seal": "assets/items/shattered_seal.png",
+    "item.shattered_seal": "assets/items/shattered_seal.png",
 };
 
 const itemCustomClasses = {
@@ -134,6 +289,8 @@ const groupJoinBtn = document.getElementById("group-join-btn");
 const hpText = document.getElementById("hp-text");
 const combatStatus = document.getElementById("combat-status");
 const hpBarFill = document.getElementById("hp-bar-fill");
+const atkText = document.getElementById("atk-text");
+const defText = document.getElementById("def-text");
 const targetInput = document.getElementById("target-input");
 
 const dialogueBox = document.getElementById("dialogue-box");
@@ -323,7 +480,17 @@ function renderInventory(items) {
         slot.classList.add("inv-slot");
         if (i < items.length) {
             const item = items[i];
-            slot.textContent = item;
+            slot.title = item;
+            const iconSrc = itemSprites[item];
+            if (iconSrc) {
+                const img = document.createElement("img");
+                img.src = iconSrc;
+                img.alt = item;
+                img.classList.add("inv-icon");
+                slot.appendChild(img);
+            } else {
+                slot.textContent = item;
+            }
             if (item === selectedItem) {
                 slot.classList.add("selected");
             }
@@ -397,15 +564,22 @@ refreshEquipBtn.addEventListener("click", () => {
     sendCmd("EQUIPMENT");
 })
 
-function renderStatus(hp, maxHp, status) {
+function renderStatus(hp, maxHp, status, inCombatFlag, attack, defense) {
     hpText.textContent = hp + " / " + maxHp;
-    combatStatus.textContent = status || "healthy";
+    if (attack !== undefined) { atkText.textContent = attack; }
+    if (defense !== undefined) { defText.textContent = defense; }
+    const baseStatus = status || "healthy";
+    const nowInCombat = Boolean(inCombatFlag) || baseStatus.toLowerCase().includes("combat") || baseStatus.toLowerCase() === "ongoing";
+    if (nowInCombat && !baseStatus.toLowerCase().includes("combat")) {
+        combatStatus.textContent = baseStatus.toLowerCase() === "ongoing" ? "In combat" : `${baseStatus} | In combat`;
+    } else {
+        combatStatus.textContent = baseStatus;
+    }
     const pct = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0;
     hpBarFill.style.width = pct + "%";
     if (pct <= 10) {hpBarFill.style.background = "#e74c3c";}
     else if (pct <= 30) {hpBarFill.style.background = "#e7a03c";}
     else {hpBarFill.style.background = "#2ecc71";}
-    const nowInCombat = Boolean(status && status.toLowerCase().includes("combat"));
     if (nowInCombat && !inCombat && dialogueBox.hidden) {
         showDialogue("ENCOUNTER!", "Hostile enemies are here! Use Attack, Defend, or Flee.");
     }
@@ -874,7 +1048,7 @@ connect.addEventListener("click", () => {
                     return ;
                 }
                 if (data.hp !== undefined && data.max_hp !== undefined) {
-                    renderStatus(data.hp, data.max_hp, data.status);
+                    renderStatus(data.hp, data.max_hp, data.status, data.in_combat, data.attack, data.defense);
                     return ;
                 }
                 if (data.combat_status !== undefined || data.damage !== undefined) {
@@ -883,8 +1057,9 @@ connect.addEventListener("click", () => {
                     const status = data.combat_status || data.status || "combat";
                     const dealt = data.damage_dealt ?? data.damage ?? 0;
                     const taken = data.damage_received ?? 0;
+                    const stillFighting = status === "ongoing" || status === "combat";
                     if (pHp !== undefined) {
-                        renderStatus(pHp, pMax, status);
+                        renderStatus(pHp, pMax, status, stillFighting);
                     }
                     showDialogue("Combat", `Dealt: ${dealt} | Target HP: ${data.target_hp ?? "?"} | Taken: ${taken} | Status: ${status}`);
                     if (status === "victory" || status === "defeat" || status === "escaped" || data.target_killed) {
@@ -1008,9 +1183,20 @@ connect.addEventListener("click", () => {
             sendCmd("STATUS");
             return;
         }
+        if (event.data === "OK enemies") {
+            showDialogue("ENCOUNTER!", "Hostile enemies are here! Use Attack, Defend, or Flee.");
+            sendCmd("STATUS");
+            return;
+        }
+        if (event.data.startsWith("EVT ROOM COMBAT ")) {
+            sendCmd("STATUS");
+            sendCmd("LOOK");
+            return;
+        }
         if (event.data.endsWith(" equipped") || event.data.endsWith(" unequipped")) {
             requestInventory();
             sendCmd("EQUIPMENT");
+            sendCmd("STATUS");
             return;
         }
         if (event.data.includes(" HP restored")) {
@@ -1053,6 +1239,8 @@ connect.addEventListener("click", () => {
             hpText.textContent = "-- / --";
             combatStatus.textContent = "idle";
             hpBarFill.style.width = "0%";
+            atkText.textContent = "--";
+            defText.textContent = "--";
             dialogueBox.hidden = true;
             lastTalkTarget = "";
             inCombat = false;

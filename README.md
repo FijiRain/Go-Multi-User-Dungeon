@@ -1,7 +1,5 @@
-*This project has been created as part of the 42 curriculum by alsimoni, tmoga, chehir.*
-
 # TAP
-A multiplayer retro text adventure (MUD) in Go with a TCP server implementing RFC 42TAP, a terminal CLI client, and a browser-based GUI client.
+A multiplayer retro text adventure (MUD) in Go with a TCP server implementing the TAP protocol, a terminal CLI client, and a browser-based GUI client.
 
 ## Quickstart
 Requires Go (see `go.mod`). From the repository root, start the server in one terminal:
@@ -50,7 +48,7 @@ In the spirit of tradition, we built a MUD of our own complete with 43 rooms, 34
 ## Description
 **TAP (The Answer Protocol)** is a multiplayer text adventure written in Go. Players connect over TCP to a shared virtual world where they can explore interconnected rooms, chat across different scopes, form groups, pick up or trade items, talk to NPCs, complete quests, and fight enemies.
 
-The project is split into a shared TCP server implementing **RFC 42TAP**, a game/world engine (`internal/`), a shared protocol package (`protocol/`), a CLI client (`cli/`), and a GUI client (`gui/`).
+The project is split into a shared TCP server implementing the **TAP protocol**, a game/world engine (`internal/`), a shared protocol package (`protocol/`), a CLI client (`cli/`), and a GUI client (`gui/`).
 
 
 
@@ -59,7 +57,7 @@ The project is split into a shared TCP server implementing **RFC 42TAP**, a game
 ### Running the Project
 - **Server**: Run `make run-server` (or build with `make build-server` and run `./tap-server`). The server loads world data from `data/`, validates it, and listens on TCP port `6767`.
 - **CLI Client**: Run `make run-client` to connect to `localhost:6767`, or build with `make build-cli` and pass a custom address (`./tap-cli <host:port>`).
-  - **Command Interface Choice**: The CLI uses direct RFC 42TAP command syntax (Approach 1 in the subject) paired with a response parser (`cli/parsing/`) that formats `OK`, `EVT`, and `ERR` frames into readable text, automatically sends `LOOK` after moving to a new room, and uses `golang.org/x/term` so incoming asynchronous events do not disrupt the active `> ` input line.
+  - **Command Interface Choice**: The CLI uses direct TAP protocol command syntax paired with a response parser (`cli/parsing/`) that formats `OK`, `EVT`, and `ERR` frames into readable text, automatically sends `LOOK` after moving to a new room, and uses `golang.org/x/term` so incoming asynchronous events do not disrupt the active `> ` input line.
 - **GUI Client**: Run `make run-client-gui` (or `./tap-gui` after `make build-gui`) and open `http://localhost:6969` in your browser. The Go binary serves the embedded frontend (`gui/web/`) and bridges WebSocket traffic to the TCP server.
 
 ### Save Data & Persistence
@@ -112,10 +110,10 @@ We chose a central `switch`-based dispatcher in `server/dispatch.go` combined wi
 
 
 ## Protocol Implementation
-The server follows **RFC 42TAP** (UTF-8, line-delimited TCP messages terminated by `\n`, ABNF error syntax `ERR <3DIGIT> <ERROR_MESSAGE>`).
+The server follows the **TAP protocol specification** (UTF-8, line-delimited TCP messages terminated by `\n`, ABNF error syntax `ERR <3DIGIT> <ERROR_MESSAGE>`).
 
-### RFC Deviations and Extensions
-RFC 42TAP intentionally leaves input-validation codes and extended gameplay mechanics (equipment, consumables, combat states, NPC states) unspecified (see RFC §6.1). To maintain strict ABNF compatibility with any RFC-compliant client while providing precise feedback, we introduced the following non-fatal error codes in `protocol/errors.go`:
+### Protocol Deviations and Extensions
+The base TAP specification intentionally leaves input-validation codes and extended gameplay mechanics (equipment, consumables, combat states, NPC states) unspecified (see RFC §6.1). To maintain strict ABNF compatibility with any compliant client while providing precise feedback, we introduced the following non-fatal error codes in `protocol/errors.go`:
 
 | Code | Message | Category | Justification |
 |---|---|---|---|
@@ -156,7 +154,7 @@ RFC 42TAP intentionally leaves input-validation codes and extended gameplay mech
 | `422` | `NO_SELLER_FOR_ITEM` | Shop | Returned when no merchant in the room sells the requested item. |
 | `423` | `INSUFFICIENT_FUNDS` | Shop | Returned when a player does not have enough currency to buy the requested item. |
 | `424` | `ITEM_NOT_SELLABLE` | Shop | Returned when attempting to sell a non-sellable item (such as a quest item). |
-| `429` | `RATE_LIMITED` | Security / Limits | Returned before disconnecting a client that exceeds the command flooding threshold (>15 lines/sec) (RFC §9.4 & subject §V.1). |
+| `429` | `RATE_LIMITED` | Security / Limits | Returned before disconnecting a client that exceeds the command flooding threshold (>15 lines/sec) (RFC §9.4). |
 
 All custom codes stay within the `2xx`/`3xx`/`4xx` ranges (never `9xx`) and are non-fatal except `429 RATE_LIMITED`, which intentionally closes the flooding client's connection after logging the abuse pattern (RFC §7.3 & §9.4).
 
@@ -187,17 +185,17 @@ To support extended combat actions, equipment slots, consumables, trading, quest
 ### Additional Events (RFC Extensions)
 | Event Type | Format | Recipients | Purpose |
 |---|---|---|---|
-| `ROOM COMBAT` | `EVT ROOM COMBAT <username> <combat-log-json>` | Other players sharing the active encounter in the same room (`EncounterPeers`) | Broadcasts turn-by-turn combat results (`ATTACK`, `DEFEND`, `FLEE` success/failure) to co-combatants (groupmates or shared boss attackers) (RFC §6.1.1 & subject §V.1). |
+| `ROOM COMBAT` | `EVT ROOM COMBAT <username> <combat-log-json>` | Other players sharing the active encounter in the same room (`EncounterPeers`) | Broadcasts turn-by-turn combat results (`ATTACK`, `DEFEND`, `FLEE` success/failure) to co-combatants (groupmates or shared boss attackers) (RFC §6.1.1). |
 
 
-### Response & Behavior Deviations from RFC 42TAP
+### Response & Behavior Deviations from the Base TAP RFC
 * **Display names in responses:** While client inputs accept both canonical IDs and display names (RFC §8.3), server responses for `LOOK` (`exits`, `items`, `npcs`, `enemies`), `MOVE` (`OK room=<room-name>`), `TAKE` (`OK taken=<item-name>`), `DROP` (`OK dropped=<item-name>`), `INVENTORY`, `EQUIPMENT`, `EQUIP`, `UNEQUIP`, `USE`, `SHOP`, and `QUESTS` return human-readable display names rather than canonical IDs so clients can render them directly without an extra lookup table.
 * **`LOOK` extra `"enemies"` field:** In addition to the RFC §5.1.2 fields (`room`, `players`, `items`, `npcs`), `LOOK` includes an optional `"enemies"` array (omitted when empty) listing hostile NPCs present in the room or active encounter so clients can distinguish combat targets from friendly NPCs.
 * **`MOVE` targets, ambushes, and combat arrival:** `MOVE` accepts a destination room ID, room name, or exit path name in addition to cardinal directions (RFC §5.1.3). When traveling along a dangerous path triggers a random combat encounter (RFC §6.1.1), `MOVE` returns `OK ambush` and moves the player into the destination room upon winning. When entering a room with hostile enemies, the server sends a second `OK enemies` line after `OK room=<room-name>`.
-* **`WHO` response format:** RFC §5.2.2 specifies `OK players=<count>`, whereas the project subject example (p. 12) shows `OK { "room": ["alice", "bob"], "server": 5 }` and the GUI specification (p. 11) requires both room and server player counters. We adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
+* **`WHO` response format:** Instead of returning only a total count (`OK players=<count>`, RFC §5.2.2), we adopted the JSON format `OK {"room":[...],"server":<count>}` (counting authenticated players only, per RFC §1.2) so both CLI and GUI clients receive room and server player counts in a single response, while `EVT STATS players=<count>` continues to push live server-wide counts.
 * **Named groups & invite response (`GROUP CREATE` / `GROUP INVITE` / `GROUP JOIN` / `EVT GROUP INVITE`):** Rather than anonymous leader-keyed groups (RFC §5.3), groups have explicit player-chosen names: `GROUP CREATE <group-name>`, `GROUP JOIN <group-name>`, and `EVT GROUP INVITE <leader> <group-name>` so invited players know both who invited them and which group name to join. `GROUP INVITE <username>` replies `OK invited=<username>` instead of bare `OK` (RFC §5.3.2).
 * **Quest subcommands (`QUEST` & `QUESTS`):** RFC §6.1.2 leaves quest progression details to each implementation. Instead of a single overloaded `QUEST <npc-name>` command, `QUEST` is split into explicit subcommands (`STATUS`, `ACCEPT`, `SUBMIT`) returning structured single-line JSON payloads. `QUESTS` returns a sorted JSON array of the player's ongoing quest display names (`OK ["Quest Name",...]`, or `OK []` when none are active) rather than active-and-completed object entries (RFC §5.4.8).
-* **`TALK` response format:** RFC §5.4.4 defines `OK <dialogue>` (plain text), whereas the subject example (p. 12) shows a JSON object. We follow RFC §5.4.4 (`OK <dialogue>`).
+* **`TALK` response format:** Returns plain-text dialogue (`OK <dialogue>`) following RFC §5.4.4.
 * **`STATUS` extended JSON fields:** Alongside RFC §5.4.6's `hp`, `max_hp`, and `status`, `STATUS` includes `attack`, `defense`, `in_combat`, and optional `group_id` so clients can display full combat and group state in one call.
 * **Combat responses (`ATTACK` / `DEFEND` / `FLEE`):** Instead of the minimal example payload in RFC §5.4.5, combat commands return a unified `RFCCombatLog` JSON object (`player_hp`, `player_max_hp`, `target_id`, `target_hp`, `target_max_hp`, `damage_dealt`, `damage_received`, `target_killed`, `defended`, `combat_status`, `loot`). When a combat turn results in a room change (ambush victory, escape, or respawn), the server follows the combat JSON with `OK room=<room-name>` (and `OK enemies` if the new room has hostile NPCs). A failed `FLEE` sends `ERR 417 FLEE_FAILED` followed by `OK <combat-log-json>` so the client receives the enemy counter-attack result.
 
@@ -327,15 +325,15 @@ go run ./server 2>&1 >/dev/null | jq 'select(.level == "WARN" or .level == "ERRO
 ## Group Contributions
 
 ### chehir - Game Engine & CLI Client
-chehir designed and implemented the core game engine (`internal/world/` and `internal/game/`) as well as the world content in `data/`. This covers the world data structures, JSON loader, startup integrity validator, player state and persistence, room navigation with road ambushes, turn-based solo and shared multiplayer combat, inventory/equipment/consumables, merchant trading, NPC dialogue, group mechanics, and the quest system. In addition, chehir built the terminal CLI client (`cli/`), including the RFC 42TAP response, event, and error parser (`cli/parsing/`) and terminal input handling so incoming asynchronous server events do not interrupt the active command prompt.
+chehir designed and implemented the core game engine (`internal/world/` and `internal/game/`) as well as the world content in `data/`. This covers the world data structures, JSON loader, startup integrity validator, player state and persistence, room navigation with road ambushes, turn-based solo and shared multiplayer combat, inventory/equipment/consumables, merchant trading, NPC dialogue, group mechanics, and the quest system. In addition, chehir built the terminal CLI client (`cli/`), including the TAP protocol response, event, and error parser (`cli/parsing/`) and terminal input handling so incoming asynchronous server events do not interrupt the active command prompt.
 
 
 ### tmoga - Server
-tmoga designed and implemented the concurrent TCP server (`server/`) implementing RFC 42TAP. This includes the listener and per-client goroutine lifecycle, authentication state machine, central command dispatcher (`server/dispatch.go`) and dedicated sub-handlers for chat, groups, and quests, as well as the dedicated chat goroutine and thread-safe room, group, and server-wide event broadcasting. tmoga also implemented structured JSON logging via `log/slog` and the server's abuse-prevention safeguards, including 1024-byte line-length enforcement, per-IP connection flood detection, and per-client command rate limiting.
+tmoga designed and implemented the concurrent TCP server (`server/`) implementing the TAP protocol. This includes the listener and per-client goroutine lifecycle, authentication state machine, central command dispatcher (`server/dispatch.go`) and dedicated sub-handlers for chat, groups, and quests, as well as the dedicated chat goroutine and thread-safe room, group, and server-wide event broadcasting. tmoga also implemented structured JSON logging via `log/slog` and the server's abuse-prevention safeguards, including 1024-byte line-length enforcement, per-IP connection flood detection, and per-client command rate limiting.
 
 
 ### alsimoni - GUI Client & Assets
-alsimoni designed and built the browser-based GUI client (`gui/`) and the game's visual assets (`gui/web/assets/`). On the backend side of the client, this includes the Go HTTP server and WebSocket-to-TCP bridge (`gui/main.go`, `gui/client.go`, `gui/websocket.go`) that embeds and serves the frontend while relaying RFC 42TAP commands and events to and from the game server. On the frontend, alsimoni crafted the web interface (`gui/web/index.html`, `style.css`, `app.js`) along with the room backgrounds, NPC portraits, and world artwork that bring the game's locations and characters to life.
+alsimoni designed and built the browser-based GUI client (`gui/`) and the game's visual assets (`gui/web/assets/`). On the backend side of the client, this includes the Go HTTP server and WebSocket-to-TCP bridge (`gui/main.go`, `gui/client.go`, `gui/websocket.go`) that embeds and serves the frontend while relaying TAP protocol commands and events to and from the game server. On the frontend, alsimoni crafted the web interface (`gui/web/index.html`, `style.css`, `app.js`) along with the room backgrounds, NPC portraits, and world artwork that bring the game's locations and characters to life.
 
 
 
@@ -410,7 +408,7 @@ Start the server with `make run-server` and test protocol behavior directly from
 ### AI Usage
 AI tools were used as a learning and review assistant for:
 - Reviewing Go concurrency patterns (`sync.RWMutex`, per-socket mutexes, channels, and race-detector debugging).
-- Auditing RFC 42TAP and subject compliance (error code formatting, edge cases on disconnects and combat room transitions).
+- Auditing TAP protocol compliance (error code formatting, edge cases on disconnects and combat room transitions).
 - Assisting with repetitive tasks (formatting custom ABNF error tables, generating the `HELP` command description map, and structuring documentation in this README).
 - Helping create comprehensive unit tests.
 - Identifying potential bugs in the game logic.
